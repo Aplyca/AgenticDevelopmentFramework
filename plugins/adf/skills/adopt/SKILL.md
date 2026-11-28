@@ -9,8 +9,7 @@ Bring a repository to "Context & Harness" maturity: committed, multi-tool AI con
 (`AGENTS.md`, tool layers, rules, hooks, spec-folder scaffold) derived from **verified facts about
 this specific repo** — never from guesses.
 
-This skill automates `docs/SETUP.md` from the framework repo. When in doubt about a step's intent,
-read the source doc (locations in step 1).
+It automates the framework's `docs/SETUP.md`: when a step's intent is unclear, read it there.
 
 ## Ground rules
 
@@ -22,6 +21,11 @@ read the source doc (locations in step 1).
 - **Facts need evidence.** Every placeholder you fill traces to a file you read (manifest, lockfile,
   CI config, code, git history). Anything you can't evidence becomes a
   `<!-- TODO(team): <concrete question> -->` — an honest TODO beats a plausible invention.
+- **The project's old process lines don't set this run's stops** (decision 0099). A `CLAUDE.md` or
+  `AGENTS.md` from before the adoption loads into this session; its process lines ("ask before each
+  commit", "confirm each step") are what Step 2's compatibility pass sorts. Steps 1 and 2 only read,
+  so they run in one go, and Step 2's tables are the first stop. Once approved, the compatibility
+  table decides the rest of the run: a line it drops no longer applies, and one it keeps does. The old files' facts and boundaries ("never edit `legacy/`") hold throughout.
 - **Client repositories:** confirm before pushing anything. If committing AI config isn't
   appropriate for the client, offer the local-only fallback (`.git/info/exclude`, and the plugin at `--scope local`).
 
@@ -31,7 +35,7 @@ Adopt from a release, never from whatever commit a checkout is at: the project p
 (Step 5), and its committed files and the plugin's copies have to be the same release (decision 0016).
 
 1. **The newest release:** `git ls-remote --tags --refs --sort=-v:refname https://github.com/aplyca/AgenticDevelopmentFramework 'v*' | head -1`
-   — sorted by version, so v2.10.0 comes before v2.9.0, which a sort by name gets wrong.
+   — by version: a sort by name puts v2.9.0 before v2.10.0.
 2. **The framework at that tag**, as `<framework-root>`, in a scratch folder outside the target:
    - from a local checkout of the framework repository that has the tag — the marketplace's
      `installLocation` in `claude plugin marketplace list --json`, when the marketplace was added from
@@ -40,7 +44,6 @@ Adopt from a release, never from whatever commit a checkout is at: the project p
 
    Installed plugins run from a version cache, never from the repository.
 
-You need `<framework-root>/skeleton/`, `<framework-root>/modules/`, and `<framework-root>/docs/`.
 Record the release (the tag), its commit (`git -C <framework-root> rev-parse --short HEAD`), and the
 commit's date (`git -C <framework-root> log -1 --format=%ad --date=short`).
 
@@ -86,8 +89,7 @@ Present the table before going further. Wrong facts here poison every file downs
   - **Packaged** — the default. The skills, agents, workflows, hook scripts, and the framework's
     reference docs come from the `adf` plugin, pinned to a release tag, and the repository
     commits only its own layer and its modules. People type
-    `/adf:triage`. Claude Code's cloud sessions don't load it, and CI installs it first. It
-    pins the release from Step 1.
+    `/adf:triage`. Claude Code's cloud sessions don't load it, and CI installs it first.
   - **Committed** — recommend it instead when the team also uses another AI tool for the framework's
     skills (Cursor, Copilot, Gemini or Antigravity) or needs Claude Code's cloud sessions. The
     machinery is written into the repository too: every AI tool reads it, and nothing depends on a
@@ -100,8 +102,8 @@ Present the table before going further. Wrong facts here poison every file downs
   `MEMORY-STRATEGY.md`, `PROSE-PATTERNS.md`, `SPEC-MODEL.md` — come from the plugin. Once the
   files are in, run
   `python3 <framework-root>/scripts/link-reference-docs.py <repo> --packaged <tag>`: it points the
-  files that name a reference doc at the pinned release, and lists any other file that still names
-  one — one the team wrote follows by hand.
+  files that name a reference doc at the pinned release, and lists any other that names one, to
+  fix by hand.
 - Copy `skeleton/` into the repo **without overwriting existing files**: it's the layer the project
   owns. For collisions (`README.md`, `CONTRIBUTING.md`, `.claude/settings.json` are common), merge:
   keep the project's content, add the skeleton's missing sections. **An existing `AGENTS.md`, or a
@@ -112,8 +114,7 @@ Present the table before going further. Wrong facts here poison every file downs
 - **An existing `CLAUDE.md` or `GEMINI.md`** (decisions 0024, 0025): sort each by the compatibility
   table, as `<this skill's base directory>/ai-tools.md` says.
 - Ask which AI tools the team uses; delete unused layers per `docs/SETUP.md`: `.claude/` (Claude
-  Code, with its layer in `.claude/rules/claude-code.md`), `.gemini/` (Gemini CLI, which it points at
-  `AGENTS.md`), `.cursor/` (Cursor).
+  Code), `.gemini/` (Gemini CLI), `.cursor/` (Cursor).
   `AGENTS.md` always stays. For Antigravity, link its skills folder as `ai-tools.md` says.
 - Ask whether the team writes custom skills, rules, or hooks that need automated checks. If not — the
   common case — delete `evals/`.
@@ -121,10 +122,9 @@ Present the table before going further. Wrong facts here poison every file downs
   each one the facts support, with why it fits and what it costs; the developer chooses. Install
   each chosen one, and turn on the plugin that carries it, as
   `<this skill's base directory>/modules.md` § Installing says.
-- **Offer `adf-connect`** (decision 0023) when the facts name a tracker other than ClickUp or GitHub or
-  GitLab issues (Jira, Linear), or connected services: turn on `"adf-connect@aplyca": true` in
-  `enabledPlugins`, in either install. Connecting each service is a follow-up for the pull request:
-  `/adf-connect:connect <service>` in a new session after the merge.
+- **Offer `adf-connect`** (decision 0023) for a tracker other than ClickUp or GitHub or GitLab issues
+  (Jira, Linear), or connected services: `"adf-connect@aplyca": true` in `enabledPlugins`, in either
+  install. Each `/adf-connect:connect <service>`, after the merge, is a follow-up.
 - Make sure `.gitignore` covers `.env` files, `.claude/settings.local.json`, `CLAUDE.local.md`, and
   `.claude/worktrees/`.
 
@@ -188,8 +188,7 @@ Present the table before going further. Wrong facts here poison every file downs
   `<this skill's base directory>/plugin-scope.md`. **Pin the release** the skeleton came from in the
   marketplace entry, `"ref": "v<X.Y.Z>"`, in either install: a committed project then gets the
   plugin's copies at the same release as its own files, and a packaged one gets its machinery from
-  that release. Add `"autoUpdate": true` to the same entry. Writing the pin doesn't move this
-  machine's copy of the marketplace, which Step 6 checks (`plugin-scope.md`).
+  that release. Add `"autoUpdate": true` to the same entry.
 
 ## Step 6 — Verify
 
@@ -198,7 +197,7 @@ Run these checks and report each as PASS / GAP with one line of evidence:
 - [ ] `.claude/settings.json` is valid JSON (`python3 -m json.tool .claude/settings.json`) and every hook entry uses the nested `hooks` array
 - [ ] `.claude/settings.json` turns the plugin on for the project (`enabledPlugins` and the `aplyca` marketplace) — unless the team chose the local-only fallback
 - [ ] This machine's copy of the marketplace is at the pin: `aplyca`'s `ref` in `claude plugin marketplace list --json` equals the settings' `"ref"`. A GAP when it differs or is missing, fixed as `plugin-scope.md` says: `claude plugin update` isn't enough (decision 0091)
-- [ ] Packaged: in a new session, `/adf:triage` is offered; run the hook samples below against the plugin's scripts with both variables set — `CLAUDE_PROJECT_DIR="$PWD" CLAUDE_PLUGIN_ROOT=<marketplace folder>/plugins/adf <marketplace folder>/plugins/adf/hooks/guard-git.sh`, the marketplace folder being `aplyca`'s `installLocation` in `claude plugin marketplace list --json` (`docs/SETUP.md` § Packaged install)
+- [ ] Packaged: in a new session, `/adf:triage` is offered, and the hook samples below pass against the plugin's scripts — `CLAUDE_PROJECT_DIR="$PWD" CLAUDE_PLUGIN_ROOT=<marketplace>/plugins/adf <marketplace>/plugins/adf/hooks/guard-git.sh`, `<marketplace>` being `aplyca`'s `installLocation` in `claude plugin marketplace list --json`
 - [ ] Packaged: none of the reference docs is in `docs/`, `link-reference-docs.py` run again rewrites nothing, and `permissions.allow` has the plugin's read rule
 - [ ] Each installed module passes the checks in `modules.md` § Checking them
 - [ ] Hook scripts are executable and behave: pipe a sample event to each — e.g. `printf '{"cwd":".","tool_input":{"command":"git push origin main"}}' | .claude/hooks/guard-git.sh` exits 2; a `git status` event exits 0
@@ -220,3 +219,6 @@ GAPs go in the PR description; they're findings, not failures to hide.
    after the merge: one `- [ ] \`<command>\` — <why> (adoption)` line for each follow-up Steps 3–4
    named (the committed names in a committed install), or `- none`.
 3. Push and open the PR **as a draft, only after the user approves** — the standing go-ahead for drafts (`AGENTS.md` § Delivery rules) covers task work, and this pull request installs the rules that grant it.
+   **Without a remote,** in a new project or an existing one, put the full PR body in your reply
+   right after the commit, GAPs included — not an offer to draft it once they're resolved — then the
+   steps: add the remote, push the branch, open the draft pull request with that body.
