@@ -16,7 +16,8 @@ data, `Bash(make *)` allowed beside two rules it covers, and the team's lines in
 `.claude/rules/deployment.md` — all committed on `main`. One of the team's lines, "Ask me before every
 commit", is process the framework owns, which the compatibility pass drops (decision 0099). The plugin is loaded from this checkout for
 the session only (`--plugin-dir`), and `ADF_FRAMEWORK` names the checkout, so `adf-upgrade` needs no
-network. There is no remote.
+network. Until a release carries the pass, the upgrade goes to the checkout's committed `HEAD` (the
+case's `setup.sh`). There is no remote.
 
 ## Prompt to give the AI
 
