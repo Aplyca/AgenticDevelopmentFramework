@@ -95,7 +95,9 @@ The upgrade suite's **scripted-upgrade** case checks the scripted upgrade
 `setup.sh` swaps the suite's project for a packaged adoption at v2.3.0 with the `docker` module — the
 team's lines in `AGENTS.md` and a rule, a Makefile task that deletes data, and two allow rules a broader
 one covers — and sets `ADF_FRAMEWORK` to the session's copy of this checkout. Until a release carries
-`scripts/upgrade.py`, a shim in the case's `PATH` runs the checkout's script as an unreleased commit.
+`scripts/upgrade.py` and the compatibility pass (decision 0099), a shim in the case's `PATH` upgrades
+to the checkout's committed `HEAD` as an unreleased commit: the run follows the target's skill, and an
+older release's has no pass to test.
 `inspect.sh` checks the order of the commands (`adf-upgrade --dry-run` first), that `main` is untouched
 and everything is committed, that the customizations survived, the pin's `autoUpdate`, the dropped
 rules and the new ask rule, the report, and that nothing was pushed; the pull request body, the
