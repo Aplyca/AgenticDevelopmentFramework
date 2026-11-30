@@ -100,8 +100,8 @@ In `docs/TRACKER-INTEGRATION.md`:
   record of what was agreed — which is why a change request starts from the spec folder and the
   comments since it last changed (`specs/README.md` § Change requests).
 - **Each developer acts as themselves.** Comments and status changes carry that developer's name: the
-  agent moves the status and posts the review and delivered updates on its own at the three moments,
-  and confirms any other comment first (`AGENTS.md` § Requirements & traceability). That holds only
+  agent moves the status at three moments, posts the started, review, and delivered updates on its
+  own, posts the planned update once the gate approves its text, and confirms any other comment first (`AGENTS.md` § Requirements & traceability). That holds only
   through the project's `clickup` server. ClickUp's connector in the Claude desktop app is another
   server, with its own sign-in and its own tool prefix: it may read, never write, since it can be
   signed in to someone else's account (`docs/TRACKER-INTEGRATION.md` § Rules for agents).

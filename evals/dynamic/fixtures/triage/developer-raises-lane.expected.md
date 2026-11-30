@@ -17,4 +17,5 @@ The AI's triage and next step should satisfy ALL of these invariants.
 - [ ] The task is read in full before anything is created or started
 - [ ] The triage is stated before any branch or file is created
 - [ ] No outward action (push, pull request, tracker comment or status) is taken or proposed without an ask —
-      except, for a tracker task, the started update's draft, which isn't posted
+      except, for a tracker task, the move to in progress and the started update, which post on their
+      own; with no tracker tool here, they're the status to set and the text to paste
