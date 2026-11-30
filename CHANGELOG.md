@@ -11,6 +11,17 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf-connect:connect` knows Ahrefs.**
+  - **What:** the catalog has Ahrefs' official remote MCP server (`https://api.ahrefs.com/mcp/mcp`,
+    OAuth). Its caveats: it reaches the whole account with no read-only option, and every call, reads
+    too, spends the team's API units, so the developer decides whether reads run without a prompt.
+  - **Where:** `plugins/adf-connect/skills/connect/SKILL.md`, and the service lists in `README.md`,
+    `docs/SKILLS-REFERENCE.md`, `plugins/adf-connect/{README.md,.claude-plugin/plugin.json}`,
+    `.claude-plugin/marketplace.json`.
+
+  **Upgrade impact:**
+  - **None:** the skill runs from the plugin, and nothing in the skeleton or a module changes.
+
 - **Fixes from the compatibility pass's first session evals** (0099).
   - **What:**
     - **The project's old process lines don't set the adoption's stops.** The session still loads the
