@@ -8,9 +8,10 @@ issue. A draft that stays one leaves the task where it is, with no review update
   the moment, through the project's tracker tool, read back, forward only; the status alone, in a
   call of its own. The task the developer handed this session is theirs to move, assigned to them or
   not. One line says so.
-- **The review update** (`/adf:stakeholder-update review`): the business outcome, for the
-  requester — what changes for them, the preview and what to test there — with the pull request link
-  for reference, which relates the two. It posts on its own, and the report shows its text.
+- **The review update** (`/adf:stakeholder-update review`): for the task's followers, what to try on
+  the preview and what turned out different from the earlier updates — not the problem or the
+  solution again — with the pull request link for reference, which relates the two. It posts on its
+  own, and the report shows its text.
   Questions for the requester are a second message, a draft for the developer's yes; so is every
   message when § Stakeholder updates says *Updates post: on the developer's yes*.
 - **Can't write** — no tracker tool, or only one built into the host app: the report opens with the
@@ -22,7 +23,7 @@ question come last.
 
 Before the report, check:
 
-- [ ] Once the pull request was ready, the task moved to the review status on its own, and the review update — the business outcome, the preview and what to test there, the pull request for reference — was posted and shown in the report
+- [ ] Once the pull request was ready, the task moved to the review status on its own, and the review update — the preview and what to test there, what turned out different, the pull request for reference — was posted and shown in the report
 - [ ] Nothing that asks the requester for something was posted without the developer's explicit yes on the exact text; with no tracker tool that can write, the report opened with the status to set and the text to paste
 
 ## Rationalizations (do not accept these)

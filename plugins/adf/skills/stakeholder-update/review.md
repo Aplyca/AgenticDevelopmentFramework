@@ -6,9 +6,10 @@ system, and what they can try. How it was built, tested, and should be reviewed 
 request, for the developer.
 
 ```markdown
-Hi <names>,
+Hi all,
 
-<Topic> is ready for you to try. <What changes for visitors or users, in one or two sentences.>
+<Topic> is ready to try. <What turned out different from the earlier updates — only when something
+did.>
 
 You can try it on the [preview](<the stable preview address, when there is one>):
 
@@ -25,6 +26,9 @@ For reference, the change is in this [pull request](<link>).
 Thanks!
 ```
 
+- **Add only what's new.** The earlier updates told the problem, the outcome, and the solution; the
+  steps show what changed. A task with no earlier update on it says what changes for visitors or
+  users in the first paragraph instead.
 - **With no preview,** say where they'll see it once it's live, and leave the steps out.
 - **Requesters can't open pull requests** (`docs/TRACKER-INTEGRATION.md` § Stakeholder updates):
   word the last line for the team — "For the team's reference: <link>".
@@ -32,7 +36,7 @@ Thanks!
   message, a draft for the developer's yes:
 
   ```markdown
-  Hi <names>,
+  Hi all,
 
   <N> questions on <topic>:
 
@@ -40,3 +44,10 @@ Thanks!
 
   Thanks!
   ```
+
+## Rationalizations (do not accept these)
+
+| Agent says... | Why it's wrong |
+|---|---|
+| "I'll explain the problem and the fix again, so it stands alone" | The earlier updates told them; followers read the thread. Say what to try and what turned out different. |
+| "I'll link the PR in every update so they can see the work" | Only the review update carries it, for reference. Elsewhere, link pages they can act on. |

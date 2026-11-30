@@ -130,14 +130,16 @@ not a research project.
    the status: move the task to the project's in-progress status now, on your own — no yes needed,
    and no skill to load — as `docs/TRACKER-INTEGRATION.md` § Rules for agents says: the task's own
    status for the moment, through the project's tracker tool, read back,
-   forward only; the status alone, in a call of its own. The task the developer handed this session is theirs to move,
-   assigned to them or not. One line says so. With no
-   tracker tool, or only one built into the host app, you can't write: open your message with the
-   status for the developer to set. Then a message (`/adf:stakeholder-update started`), only when
-   it's worth the requester's time — what you understood and will deliver, the questions only they
-   can answer, a finding. Its draft ends the turn's last message, for the developer's yes; the work
-   goes on meanwhile. If the pull request turns ready in the same turn, the review update replaces
-   it.
+   forward only; the status alone, in a call of its own. The task the developer handed this session
+   is theirs to move, assigned to them or not. One line says so. Then the started update
+   (`/adf:stakeholder-update started`), posted on its own, for the task's followers: the problem as
+   you understood it, the expected outcome, what's not included, and — fast and careful lanes — the
+   solution; the full lane's waits for the plan's approval. An unclear request gets it too: what you
+   understood so far, and that questions are open. Questions only the requester can answer are a
+   second message, a draft that ends the turn's last message for the developer's yes; the work goes
+   on meanwhile. With no tracker tool, or only one built into the host app, you can't write: write
+   the update all the same, and open your message with the status to set and its text to paste. An
+   answer-only task has no started update: its answer is its message.
 
 7. **Keep checking while you work.** If a trigger appears, a test outside the area fails, or no test
    can prove a behavior change — move up a lane, keeping what's done, and tell the developer. Into
@@ -179,7 +181,8 @@ one a new session (`/adf:dispatch` too).
 | "It's a request for something new, so it isn't built yet" | Requests often describe something that exists under another name, or that was declined with a reason. Search by concept and read the *Out of scope* sections first. |
 | "This looks new, I'll analyze it from scratch" | When the task points at a feature or delivered work, check `specs/` and `git log` first. Re-analyzing delivered work silently drops what was built or redoes it. |
 | "The task is vague, I'll fill in reasonable details" | Gaps about what is wanted are questions — and they rule out the fast lane. |
-| "I'll leave the status for the developer to move" | The board should show the task started. Move it to in progress yourself, forward only; only the message waits for a yes. |
+| "I'll leave the status for the developer to move" | The board should show the task started. Move it to in progress yourself, forward only, and post the started update; only a question waits for a yes. |
+| "The started update can wait until I know more" | The start is when a misreading is cheapest to correct. Post what you understood now; the full lane's solution follows at the gate. |
 
 ## Red flags (stop and reassess)
 
@@ -200,7 +203,7 @@ one a new session (`/adf:dispatch` too).
 - [ ] Every task — answers and the fast lane too — got a descriptive session name before any other step; in the desktop app, the session's title names the task; in a terminal, the triage line opens with it, for the session-title hook
 - [ ] The session's model and effort fit the lane — switched in the desktop app unless the developer chose them or the task was nearly done; named in a terminal
 - [ ] Every gap about what is wanted is a question, not an assumption
-- [ ] A tracker task moved to in progress on its own, and its turn ended with the started message's draft — only when it's worth sending — and nothing else changed on the tracker without the developer's yes
+- [ ] A tracker task moved to in progress on its own and got its started update, posted on its own (an answer-only task excepted) — the problem as understood, the outcome, what's out, and the solution outside the full lane; questions for the requester were a draft, and nothing else changed on the tracker without the developer's yes
 - [ ] A stakeholder's reply open to more than one reading got its readings and their cost, a recommendation, and a confirming reply that carries the unanswered questions — and nothing was built before it was confirmed
 
 ## Principles

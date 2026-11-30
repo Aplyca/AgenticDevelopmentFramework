@@ -70,7 +70,22 @@ Triage — Newsletter signup on article pages (https://tracker.example.com/t/MKT
 ```
 
 Triage is stated, not approved: the agent carries on, and Sam can redirect it. It moves MKT-412 to
-in progress on its own — a status move needs no yes; a message to Dana would. The session-start
+in progress on its own and posts the started update for the task's followers — what the team
+understood and what they'll get. It's the full lane, so the approach waits for the gate:
+
+> Hi all,
+>
+> We're working on the newsletter signup for article pages. As we understand it, readers should be
+> able to subscribe from every article, with the wording editable in Contentful so you can test
+> versions of it, and each signup going to your Mailchimp list.
+>
+> What you'll get: a signup section on every article page, with text you can change in Contentful
+> without waiting for a release. We'll share the approach once the plan is agreed.
+>
+> Thanks!
+
+It names no one: everyone following MKT-412 reads it. The open questions go to `/write-spec`'s
+clarification round, not into this update. The session-start
 hook had already reported that the checkout was on `main`, a protected branch, so `/write-spec`
 starts by creating `feat/newsletter-signup` — the branch slug matches the folder slug, which is how
 branch, folder, and pull request find each other.
@@ -248,6 +263,22 @@ is only known once the plan exists. The agent stops and shows:
 > **Docs first.** The admin guide and the copy defaults for marketing, and the usage guide's draft
 > on MKT-412. After the code: the runbook and a paragraph in `docs/ARCHITECTURE.md`.
 >
+> **Stakeholder update.** Approving the plan posts this on MKT-412:
+>
+> > Hi all,
+> >
+> > The plan for the newsletter signup is agreed. Every article page will end with a short signup
+> > section: readers enter their email address and go straight into your Mailchimp list, and anyone
+> > already on it is told so. The heading, text, button, and messages come from a new entry in
+> > Contentful, so you can change them whenever you like.
+> >
+> > We kept a few things out of this task: a confirmation email before someone is added, a
+> > preferences page, and topic choices.
+> >
+> > Next, we'll share a preview for you to try once it's ready.
+> >
+> > Thanks!
+>
 > **What follows.** On approval I go straight on to the docs and the implementation. To run them
 > cheaper, first compact and pick Sonnet (the two commands below), then approve.
 >
@@ -264,14 +295,15 @@ Sam read the change surface and the assumptions, and corrected two things:
 > **AI:** Updated. `plan.md`: A4 rewritten and Rollout reordered — deploy first, Sam seeds the
 > entry as a draft, marketing publishes on 2026-06-22. `spec.md`: Deployment, a new
 > clarification, and the usage guide's first step. T001 gains "Turning the form on and off". T041 is the runbook only, and
-> `docs/ARCHITECTURE.md` moved to "Not touched". Nothing else in the change surface changed.
-> Approve?
+> `docs/ARCHITECTURE.md` moved to "Not touched". Nothing else in the change surface changed, and
+> the stakeholder update stands. Approve?
 >
 > **Sam:** Approved.
 
 Two corrections, two minutes. After the first commit, the same corrections would have meant
 rewriting docs and redoing a deploy plan. On approval, the agent sets the status, records the
-sign-off, ticks T000, and commits the folder — locally; nothing is pushed:
+sign-off, ticks T000, and commits the folder — locally; nothing is pushed — then posts the planned
+update Sam approved with the plan on MKT-412:
 
 ```yaml
 status: approved
@@ -814,8 +846,8 @@ description's *How to review and test* and *Verified / not verified* sections wi
 been tested, and by whom; ran `gh pr ready 142`; and requested the reviewers `CONTRIBUTING.md`
 names — never Sam, the author. It stopped the local app it had kept running for fixes. On the
 tracker, it moved MKT-412 to in review, and the review update posted on its own
-(`/stakeholder-update review`): what readers will get, the preview and what Dana can try there,
-and the pull request for reference — its text shown in the agent's report. With every criterion
+(`/stakeholder-update review`): the preview and what to try there, and the pull request for
+reference — not the problem or the plan again — its text shown in the agent's report. With every criterion
 tested, the agent marks a pull request ready on its own, with nobody asking; here, what it couldn't
 test held the draft until a person had. A teammate reviewed it, and it was squash-merged on
 2026-06-15.
@@ -838,17 +870,11 @@ The merge to `main` deploys, so the change is live: the delivered update posts o
 usage guide's comment is brought up to date from the spec — it now opens **Usage guide**, no longer
 a draft — the task moves to delivered, and the agent's report shows the text it posted:
 
-> Hi Dana,
+> Hi all,
 >
-> Here's a quick update on the newsletter signup form.
->
-> Readers will be able to subscribe at the end of every article: they enter their email address and
-> go straight into your Mailchimp audience. Everything they read — the heading, the text, the button,
-> and the three messages (thanks, already subscribed, something went wrong) — comes from the new
-> Newsletter Signup entry in Contentful, so you can change it whenever you like.
->
-> The form is live but switched off: it appears within five minutes of publishing that entry, and
-> disappears if you unpublish it. The [entry](https://app.contentful.com/spaces/SPACE_ID/entries/ENTRY_ID)
+> The newsletter signup is live, switched off until you publish its entry: the section appears on
+> every article within five minutes of publishing the Newsletter Signup entry, and disappears if you
+> unpublish it. The [entry](https://app.contentful.com/spaces/SPACE_ID/entries/ENTRY_ID)
 > is ready as a draft with our suggested text, for the 22nd. The steps for switching it on and
 > changing the wording are in the
 > [usage guide](https://tracker.example.com/t/MKT-412?comment=COMMENT_ID) on this task.
@@ -862,13 +888,13 @@ a draft — the task moves to delivered, and the agent's report shows the text i
 > Thanks!
 
 No code, no branch names, no pull request links, nothing about how it was tested — pages and the
-CMS entry Dana will use. That's the ticket: business communication with the requester. The review
+CMS entry marketing will use — and nothing the started and planned updates already said. That's the ticket: business communication with the requester. The review
 instructions and the tests stayed in the pull request, for Sam.
 
 One thing needed an answer from Dana, and a message that asks the requester for something is the
 developer's to send. So it's a second message, a draft in chat:
 
-> Hi Dana,
+> Hi all,
 >
 > 1 question on the newsletter signup form:
 >

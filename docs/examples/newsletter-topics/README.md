@@ -520,16 +520,14 @@ Its check finds nothing left. The change is live, so the delivered step
 up to date with its topics step, and moves the task to delivered; the agent's report shows the
 text:
 
-> Hi Dana and Lee,
+> Hi all,
 >
-> Here's a quick update on newsletter topics.
->
-> Readers can now pick the topics they're interested in when they sign up, and their choices are
+> Newsletter topics are live. Readers can now pick the topics they're interested in when they sign up, and their choices are
 > saved to your Mailchimp groups, ready for segmenting the Thursday digest. Picking a topic is
 > optional. As Lee asked, everyone now sees the same thank-you message, whether or not they were
 > already on the list — and people already on the list who pick topics get those topics added.
 >
-> This is live. The form looks exactly as before until topics are added to the
+> The form looks exactly as before until topics are added to the
 > [Newsletter Signup entry](https://app.contentful.com/spaces/SPACE_ID/entries/ENTRY_ID); they
 > appear within five minutes of publishing. The
 > [usage guide](https://tracker.example.com/t/MKT-412?comment=COMMENT_ID) on this task now has the
@@ -548,7 +546,7 @@ text:
 The question for Dana and Lee is a second message — a draft, posted on Sam's yes to its text and
 its assignee:
 
-> Hi Dana and Lee,
+> Hi all,
 >
 > 1 question on newsletter topics:
 >
