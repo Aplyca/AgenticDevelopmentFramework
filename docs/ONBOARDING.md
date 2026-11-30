@@ -52,7 +52,7 @@ The full lane flows:
 | Verify | `/implement`, `/review` | Docs reconciled; evidence in `tasks.md` § Gate results | `docs:` |
 | Local check | The agent, on the local environment | It walks the changed flow before any push | — |
 | Deliver | `/open-pr` | A **draft** pull request: spec folder, tracker task, verified / not verified, the local check and review; tested and reviewed on the preview, marked ready with the review instructions in its description, and the reviewers requested; then where you review it — the preview | — |
-| Keep the requester informed — started, in review, delivered | `/stakeholder-update` (from `/triage` and `/open-pr`, or when asked) | The task's status and the requester's update on the ticket — the outcome posts on its own and is shown to you; a question for them waits for your yes | — |
+| Keep the stakeholders informed — started, planned (full lane), in review, delivered | `/stakeholder-update` (from `/triage`, the approval gate, and `/open-pr`, or when asked) | The task's status and the followers' update on the ticket — each update adds only what's new and is shown to you; the planned one is approved at the gate; a question for the requester waits for your yes | — |
 
 It all lives in `specs/NNN-<slug>/` (`spec.md`, `plan.md`, `tasks.md`), copied from
 `specs/_templates/`; the slug joins folder, branch (`<type>/<slug>`), and pull request.
@@ -322,10 +322,12 @@ framework's own [decision records](decisions/README.md) are examples.
   exact text, every time, and so does any write on another task.
 - **Link, don't copy** — the tracker and the repository have different audiences and access.
 
-Tracker-originated work — light changes included — updates the requester at three moments: started
-(after triage), in review (once the pull request is ready, with the preview and what to test), and
-delivered (once the change is live). The started message is a draft; the other two post on their
-own unless `docs/TRACKER-INTEGRATION.md` says *Updates post: on the developer's yes*. **Exercise:** `/stakeholder-update` for the signup (paste the Day 2 brief
+Tracker-originated work — light changes included — updates the task's followers at four moments:
+started (after triage: the problem as understood, the outcome, what's out, and outside the full lane
+the solution), planned (the full lane's approved solution, its draft shown at the gate), in review
+(once the pull request is ready, with the preview and what to test), and delivered (once the change
+is live). Each names no one and adds only what's new. All but the planned one post on their own
+unless `docs/TRACKER-INTEGRATION.md` says *Updates post: on the developer's yes*. **Exercise:** `/stakeholder-update` for the signup (paste the Day 2 brief
 if there's no tracker task). Check for business language, verified claims, and your status words —
 "in review", "in acceptance testing", "live". Post nothing.
 ([TRACKER-INTEGRATION.md](../skeleton/docs/TRACKER-INTEGRATION.md))

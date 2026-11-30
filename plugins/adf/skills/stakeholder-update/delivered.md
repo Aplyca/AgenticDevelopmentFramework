@@ -4,10 +4,10 @@
 (`SKILL.md` § Live), or the answer is given — and fills it in by its style rules.
 
 ```markdown
-Hi <names>,
+Hi all,
 
-<Topic> is live. <Why it wasn't working, or what was needed, in one or two sentences.> To fix it, we
-<what we did, with links>. <What visitors or users get now, with the live page.>
+<Topic> is live. <What visitors or users get now, with the live page.> <What turned out different
+from the earlier updates — only when something did.>
 
 <How to use it: the [usage guide](<link>) — only when the task has one.>
 
@@ -18,6 +18,9 @@ We noticed a few things along the way:
 Thanks!
 ```
 
+- **Add only what's new.** The earlier updates told why it wasn't working or what was needed, and
+  what we'd do. A task with no earlier update on it — it started before these updates, or the
+  tracker wasn't connected — says both first, in one or two sentences, with links.
 - **An answer-only task:** the update is the answer, in the client's terms; drop "is live" and what
   doesn't apply. It's a draft, posted on the developer's yes.
 - **Asked for before it's live:** say what's live and what's pending, in the project's status words,

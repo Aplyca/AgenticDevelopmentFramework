@@ -93,6 +93,9 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
    - **Assumptions and risks** — every one, plainly.
    - **Verification** — the test strategy in a few lines, a test layer the project lacks, and what will be checked manually.
    - **Docs** — what will be written before code.
+   - **Stakeholder update** — for a tracker task, the planned update's draft
+     (`/adf:stakeholder-update planned`): the approved solution in the followers' terms. Say that
+     approving the plan posts it on the task.
    - **What follows** — on approval you run on, with no stop but for a decision, through the docs
      and the implementation to a pull request ready for review. When the session is on Opus and
      dozens of calls will follow, offer the optional cost step, taken before approving: *"To run the rest cheaper, first `/compact Keep the lane, the spec folder
@@ -102,13 +105,16 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
      two, or a planning conversation that's still short — name only the model.
    - End with: *"No implementation code until you approve. Reply with changes, or approve."*
 
-10. **Wait.** Fold every change the developer asks for into the files, and show the result again.
+10. **Wait.** Fold every change the developer asks for into the files — and into the planned update's
+    draft when it changes what it says — and show the result again.
 
 11. **On approval:**
     - set `status: approved` in `spec.md`, and add an `approvals:` line — `YYYY-MM-DD · <role> · initial scope` (or `· CR N`), naming the approver's role (developer, tech lead), never their name;
     - tick T000;
     - commit the folder: `spec: approve <slug> scope and plan` (or `spec: approve <slug> CR N`). Don't push.
-      A CR on an open pull request is committed on that same branch.
+      A CR on an open pull request is committed on that same branch;
+    - post the planned update on the tracker task, the exact text the developer approved at the gate
+      (`/adf:stakeholder-update planned`, step 6) — the approval was its yes.
 
 12. **Go on — in this session, in this turn:** `/adf:write-docs specs/<NNN>-<slug>/` when Phase 1
     has tasks — and `/adf:end-user-docs` for an end-user page, `/adf:stakeholder-update guide` for
@@ -166,6 +172,7 @@ outside the table, is recorded in `plan.md` and the pull request, and work goes 
 - [ ] `@adf:spec-analyzer` (or `/adf:deep-spec-analysis`) ran for non-trivial work, and its confirmed gaps are fixed
 - [ ] The gate was presented — scope, change surface, assumptions — and the developer explicitly approved
 - [ ] `status: approved` and an `approvals:` line naming a role are set; the folder is committed with `spec:`, not pushed
+- [ ] For a tracker task, the gate showed the planned update's draft, and the approval posted that exact text
 - [ ] The next phase started in the same turn — no stop for a compaction or a model switch
 - [ ] No personal name and no quoted tracker text in `plan.md` or `tasks.md`; a shared contract is named, with the consumer's re-check after each base sync
 

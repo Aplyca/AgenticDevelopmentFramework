@@ -11,6 +11,43 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **Stakeholder updates at triage and the gate, each adding only what's new, for the task's followers** ([decision 0100](docs/decisions/0100-stakeholder-updates-at-triage-and-the-gate.md)).
+  - **What:**
+    - **The started update always posts, on its own,** right after `/adf:triage` moves the task to
+      in progress: the problem as the team understood it, the expected outcome, what's not
+      included, and — in the fast and careful lanes — the solution. It was optional and a draft that
+      waited for a yes, which an unattended run often never gave. An answer-only task still has none.
+    - **A planned update in the full lane.** `/adf:write-plan`'s approval gate shows its draft — the
+      approved solution in the followers' terms, and what changed since the started update — and the
+      approval posts it. It adds no stop.
+    - **Each update adds only what's new.** The problem is told once, in the started update; the
+      solution once, in the started or the planned update. The review update says what to try and
+      what turned out different; the delivered update, that it's live and what users get. Either
+      retells the problem or the solution only when no earlier update on the task did.
+    - **Updates are for the task's followers:** they open with "Hi all" and name no one. A question
+      only one person can answer is assigned to them. A mention goes in only when the developer asks.
+    - **Questions for the requester** stay a second message, a draft for the developer's yes. Under
+      *Updates post: on the developer's yes*, the started update is a draft too.
+    - The review update no longer replaces the started one when the pull request turns ready in the
+      same turn: the started update has already posted.
+  - **Where:** `plugins/adf/skills/stakeholder-update/` (`SKILL.md`, `started.md`, `review.md`,
+    `delivered.md`, `posting.md`, and the new `planned.md`), `plugins/adf/skills/triage/SKILL.md`,
+    `plugins/adf/skills/write-plan/SKILL.md`, `plugins/adf/skills/open-pr/{SKILL,tracker}.md`,
+    `skeleton/AGENTS.md`, `skeleton/docs/TRACKER-INTEGRATION.md`, `modules/clickup/MODULE.md`,
+    `README.md`, `docs/ONBOARDING.md`, `docs/SKILLS-REFERENCE.md`, both worked examples,
+    `evals/static/check-skills.sh`, and the triage session fixtures.
+
+  **Upgrade impact:**
+  - **Overwrite:** the `stakeholder-update`, `triage`, `write-plan`, and `open-pr` skills (packaged
+    projects get them with the plugin).
+  - **Merge:** `AGENTS.md` § Requirements & traceability — the **Keep the stakeholders informed**
+    line replaces **Keep the requester informed**. `docs/TRACKER-INTEGRATION.md` — the **Yours, on
+    the task the developer gave this session** and **Confirm before any other write** bullets, the
+    § Stakeholder updates table with its new **Planned** row and the paragraph after it, and the
+    **Updates post** setting's wording; keep the project's filled-in settings. With the `clickup`
+    module, its *Good to know* note on what the agent posts.
+  - **Tasks already in progress** keep the updates they have; the next one adds only what's new.
+
 - **`/adf-connect:connect` knows Ahrefs.**
   - **What:** the catalog has Ahrefs' official remote MCP server (`https://api.ahrefs.com/mcp/mcp`,
     OAuth). Its caveats: it reaches the whole account with no read-only option, and every call, reads
