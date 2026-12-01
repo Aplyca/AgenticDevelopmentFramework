@@ -140,7 +140,9 @@ the run stood, not these steps.
    - `/adf:review` came back clean, or its findings were fixed — and so did your review on the
      preview, when there was one;
    - CI finished green, or the project has none;
-   - nothing a criterion depends on is listed under *Not verified*.
+   - nothing a criterion depends on is listed under *Not verified*;
+   - nothing new on the tracker task changes what was agreed — read again once an hour has passed
+     (`docs/TRACKER-INTEGRATION.md` § Rules for agents).
 
    Until then it stays a draft. A failing check or criterion that's yours to fix: fix it on the
    branch, walk the flow locally again, push, refresh the description (`/adf:open-pr refresh`),

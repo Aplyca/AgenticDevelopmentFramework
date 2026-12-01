@@ -10,8 +10,9 @@ or comment, or carries an image. What each needs depends on the tracker's tools:
 - **Links to other tasks or comments** go out as plain links when the tools can't make the
   tracker's preview (§ Stakeholder updates): ask the developer to paste each one that should show
   as a preview in the tracker's editor, and read the comment again once they have.
-- **Images:** as `<this skill's base directory>/screenshots.md` § Posting them says — in a draft
-  the developer approved, they paste each one over its placeholder.
+- **Images:** as `<this skill's base directory>/screenshots.md` § Posting them says — inline when
+  the tool can show them; otherwise, in a draft the developer approved, they paste each one over its
+  placeholder.
 
 ## Rationalizations (do not accept these)
 

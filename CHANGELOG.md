@@ -11,6 +11,41 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The task is read again after an hour, screenshots go in when the followers need to see, and the description keeps the sections the project names** ([decision 0101](docs/decisions/0101-reread-after-an-hour-screenshots-when-needed-description-sections.md)).
+  - **What:**
+    - **Checkpoints read the task again once an hour has passed since the last read** — before the
+      approval gate, before the pull request is marked ready, and before each stakeholder update; at
+      once when the developer says it changed. Each read reports its time. New information before
+      the gate goes into the spec or a gate question; after it, a change to what was agreed is the
+      developer's call, and the pull request stays a draft until they decide. A new **Read again
+      after** setting changes the interval.
+    - **Screenshots only when the followers need to see a change** — a layout or flow to validate,
+      a before and after, a choice between designs — never for back-end work or as proof. Around
+      three to an update; an extra one says why it's there. The agent checks each one instead of
+      showing it to the developer first, and an update that posts on its own carries them inline
+      where the tracker's tool can (**Images in comments**).
+    - **Description sections:** a new setting names the sections the agent keeps in a task's
+      description — e.g. *Done when*, *Not included*, *Links* — below the requester's text, which
+      stays as it is. Their first text is approved at the gate (full lane) or as a draft beside the
+      started update; then the agent keeps them current at each moment. Every edit reads the
+      description right before; a description an edit would damage goes to the developer to paste.
+  - **Where:** `plugins/adf/skills/stakeholder-update/` (`SKILL.md`, `screenshots.md`, `posting.md`,
+    `review.md`, and the new `description.md`), `plugins/adf/skills/triage/SKILL.md`,
+    `plugins/adf/skills/write-plan/SKILL.md`, `plugins/adf/skills/open-pr/SKILL.md`,
+    `skeleton/docs/TRACKER-INTEGRATION.md`, `modules/clickup/MODULE.md`, `docs/SKILLS-REFERENCE.md`,
+    and `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **Overwrite:** the `stakeholder-update`, `triage`, `write-plan`, and `open-pr` skills (packaged
+    projects get them with the plugin).
+  - **Merge:** `docs/TRACKER-INTEGRATION.md` — § Rules for agents gains the **Read the task again**
+    bullet, and its **Yours**, **Confirm before any other write**, and **Link back** bullets change;
+    § Stakeholder updates gains a sentence on screenshots and description sections, the
+    **Images in comments** setting's wording changes, and two settings are new: **Description
+    sections** (leave it out to keep descriptions the requester's alone) and **Read again after**.
+    Keep the project's filled-in settings. With the `clickup` module, its **Images in comments**
+    note changes and a **Description sections** note is new.
+
 - **Stakeholder updates at triage and the gate, each adding only what's new, for the task's followers** ([decision 0100](docs/decisions/0100-stakeholder-updates-at-triage-and-the-gate.md)).
   - **What:**
     - **The started update always posts, on its own,** right after `/adf:triage` moves the task to
