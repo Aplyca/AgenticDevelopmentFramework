@@ -78,7 +78,10 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
    - every pre-implementable doc, end-user page, and usage guide → a Phase 1 task;
    - every file named in a task appears in the change surface;
    - no conflict with the constitution, and no contradiction between spec and plan;
-   - assumptions listed; open questions empty.
+   - assumptions listed; open questions empty;
+   - for a tracker task, nothing on it that the spec misses — read it again once an hour has passed
+     since the last read (`docs/TRACKER-INTEGRATION.md` § Rules for agents): new information goes
+     into the spec, or becomes a question at the gate.
 
 8. **Get an independent check for non-trivial work.** Run `@adf:spec-analyzer` on the folder — an
    isolated, read-only agent that tries to find what the plan missed. For high-stakes changes (auth,
@@ -94,8 +97,9 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
    - **Verification** — the test strategy in a few lines, a test layer the project lacks, and what will be checked manually.
    - **Docs** — what will be written before code.
    - **Stakeholder update** — for a tracker task, the planned update's draft
-     (`/adf:stakeholder-update planned`): the approved solution in the followers' terms. Say that
-     approving the plan posts it on the task.
+     (`/adf:stakeholder-update planned`): the approved solution in the followers' terms — and, when
+     the project keeps **Description sections**, their text for the task's description. Say that
+     approving the plan posts them on the task.
    - **What follows** — on approval you run on, with no stop but for a decision, through the docs
      and the implementation to a pull request ready for review. When the session is on Opus and
      dozens of calls will follow, offer the optional cost step, taken before approving: *"To run the rest cheaper, first `/compact Keep the lane, the spec folder
@@ -114,7 +118,8 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
     - commit the folder: `spec: approve <slug> scope and plan` (or `spec: approve <slug> CR N`). Don't push.
       A CR on an open pull request is committed on that same branch;
     - post the planned update on the tracker task, the exact text the developer approved at the gate
-      (`/adf:stakeholder-update planned`, step 6) — the approval was its yes.
+      (`/adf:stakeholder-update planned`, step 6) — the approval was its yes — and write the
+      description's sections it approved with it.
 
 12. **Go on — in this session, in this turn:** `/adf:write-docs specs/<NNN>-<slug>/` when Phase 1
     has tasks — and `/adf:end-user-docs` for an end-user page, `/adf:stakeholder-update guide` for

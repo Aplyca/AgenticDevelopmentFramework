@@ -51,3 +51,4 @@ Thanks!
 |---|---|
 | "I'll explain the problem and the fix again, so it stands alone" | The earlier updates told them; followers read the thread. Say what to try and what turned out different. |
 | "I'll link the PR in every update so they can see the work" | Only the review update carries it, for reference. Elsewhere, link pages they can act on. |
+| "I'll add how I tested it, so they trust the result" | That's technical communication, and it lives in the pull request. The ticket says what changes for them and what to try. |

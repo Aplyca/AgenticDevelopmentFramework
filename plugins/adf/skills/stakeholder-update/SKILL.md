@@ -92,10 +92,11 @@ moves) — no draft, no message — and stop.
 
 **With the argument `guide`,** read `<this skill's base directory>/guide.md`, follow it, and stop.
 
-1. **Gather context.** Read the tracker task — description and every comment: who asked, what was
-   agreed, and the updates already posted — the pull request, and the spec folder if there is one
-   (what was decided and why, change requests). Include all the work done for the task: content entered in the CMS,
-   settings changed, and data fixed, as well as code. If you're unsure what non-code work was done,
+1. **Gather context.** Read the tracker task — again once an hour has passed since the last read
+   (`docs/TRACKER-INTEGRATION.md` § Rules for agents) — description and every comment: who asked,
+   what was agreed, and the updates already posted — the pull request, and the spec folder if there
+   is one. Include all the work done for the task: content entered in the CMS, settings changed, and
+   data fixed, as well as code. If you're unsure what non-code work was done,
    ask the developer. Name the moment — the argument, or where the work is — and read its template
    with these reads: `<this skill's base directory>/started.md`, `planned.md`, `review.md`, or
    `delivered.md`.
@@ -109,10 +110,9 @@ moves) — no draft, no message — and stop.
 3. **Write the update** for its moment, following the style rules and the moment's template (step 1),
    in the language the client uses on the task.
 
-4. **Take the screenshots** — only when a picture shows the client something words can't, such as
-   the fix working. Read `<this skill's base directory>/screenshots.md` first and follow it: shots
-   taken read-only, from the preview or the live site, and shown to the developer before they're
-   used. In a draft, a line of its own marks where each goes: `[Screenshot N: <what it shows>]`.
+4. **Take the screenshots** — only when the followers need to see a change to validate or
+   understand it, such as a new layout to approve; around three. Read
+   `<this skill's base directory>/screenshots.md` first and follow it.
 
 5. **Decide how it goes out.**
    - **A started, review, or delivered update that only informs** posts on its own (step 6). If it
@@ -153,6 +153,8 @@ moves) — no draft, no message — and stop.
      connected then, or the release came after the wrap-up — move it now, by `status.md`. At
      delivered, when `/adf:wrap-up` called this, leave the move to it: it makes it after this post.
    - **At delivered,** bring the usage guide up to date when the task has one (`guide.md`).
+   - **Description sections** — when § Stakeholder updates lists some, keep them with the update:
+     read `<this skill's base directory>/description.md` first.
 
 ## Style rules
 
@@ -193,7 +195,6 @@ moves) — no draft, no message — and stop.
 | "I'll draft the review update and wait for a yes, to be safe" | A drafted outcome report leaves the ticket empty until someone says yes. Verified, it posts on its own, and the report shows its text. Only a message that asks the requester for something waits. |
 | "It has one question, so I'll post it all and assign it" | A question or an assignment is the developer's call. Post the outcome; the question is a second message, a draft. |
 | "I'll also put it on the pull request, so the team has it" | The pull request is for the developer: review instructions and tests. A second copy of the client's text drifts from the one they read. |
-| "I'll add how I tested it, so they trust the result" | That's technical communication, and it lives in the pull request. The ticket says what changes for them and what to try. |
 | "The developer isn't assigned to the task, so I'll leave it alone" | The task they handed this session is theirs to move and update. Only another task asks first. |
 | "The tracker isn't connected — I'll mention it at the end" | Then the ticket stays empty and nobody notices. Open the report with what to set and the text to paste. |
 | "It posted without an error, so it's right" | Read it back. Mentions, links, and formatting can come out differently from what you wrote. |
@@ -221,7 +222,8 @@ moves) — no draft, no message — and stop.
 - [ ] The prose pass ran on the text before it was shown or posted
 - [ ] No technical detail or internal links in the client text — the pull request only in the review update; nothing was posted on the pull request
 - [ ] A started, review, or delivered update that only informs was posted on its own, and the report shows its text and link; the planned update, on the gate's approval of its text; a message that asks the requester for something, an answer, or any message under *Updates post: on the developer's yes* was a draft, posted only on a yes to its exact text and assignee
-- [ ] Screenshots, if any, were taken read-only, of single elements, shown to the developer, and handed over as files
+- [ ] Screenshots, if any, were needed — a change to see, not proof — around three, read-only, checked, and posted inline or handed over
+- [ ] With § Description sections, they were read right before the edit, kept below the requester's text, and read back
 - [ ] Nothing else changed on the tracker — assignee, priority, due date, time entries, another task — without explicit approval
 - [ ] A comment was posted through the project's tracker tool, as the account the developer was told, and read back: author, text, and assignee as written
 - [ ] With no tool that can write, the report opened with the status to set and the text to paste

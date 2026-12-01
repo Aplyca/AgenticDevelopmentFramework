@@ -45,15 +45,19 @@ In `docs/TRACKER-INTEGRATION.md`:
      call that changes only the status passes without a prompt, while one that also edits an
      assignee, a date, or the description still asks. If a status-only move still prompts, the
      call carries a field `STATUS_MOVE_FIELDS` doesn't list: add the task identifier's name there.
-     `clickup_create_comment` posts the review and delivered updates, and prompts: the prompt shows
+     `clickup_create_comment` posts the updates, and prompts: the prompt shows
      the text before it goes out. A developer who doesn't want that prompt allows the tool in
      their own `.claude/settings.local.json`.
    - **Usage guide:** a comment on the task — `clickup_create_comment` posts the draft, and
      `clickup_update_comment` brings it up to date once the change is live, which is safe while the
      guide holds no mention, link preview, or pasted image.
-   - **Images in comments:** the comment tool can't show an image inline, so the update carries a
-     `[Screenshot N: <what it shows>]` line where each image goes, and the developer pastes the image
-     over it in ClickUp. Read back, a pasted image shows as a line with its file name.
+   - **Images in comments:** the comment tool can't show an image inline, so an update that posts on
+     its own goes without its screenshots, handed to the developer as files, and a draft carries a
+     `[Screenshot N: <what it shows>]` line where each image goes, for the developer to paste the
+     image over in ClickUp. Read back, a pasted image shows as a line with its file name.
+   - **Description sections:** `clickup_update_task` writes them through `markdown_description`,
+     which drops a description's mentions and link previews (**Editing posted text**): a
+     description that holds one gets the sections' text for the developer to paste.
    - **Mentions and assignment:** `clickup_create_comment` posts the comment; for a threaded reply,
      `reply_to_id` takes the thread's root comment, not its latest reply. A mention that notifies —
      confirmed in threaded replies — is `[@Name](#user_mention#<numeric user id>)`, and the
