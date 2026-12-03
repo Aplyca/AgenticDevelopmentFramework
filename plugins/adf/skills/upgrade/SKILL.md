@@ -22,8 +22,9 @@ release's tree once step 2 of *The scripted upgrade* hands over to that copy.
   the upgrade goes on.
 - **Approve what needs a person** (decision 0046). The upgrade changes files only on its own branch,
   and the draft pull request is the full record. Clean merges and scripted steps apply without a plan
-  row. The developer approves the module choices, each conflict's resolution, and each
-  permission-rule change, before anything is committed.
+  row. The developer approves the module choices and each permission-rule change in the first round,
+  before anything runs, and each conflict's resolution and the compatibility table before anything
+  is committed. A permission change that only shows up later joins that second approval.
 - **Modules are offered, never imposed.** Recommend the ones the facts support; the developer chooses.
 - **An upgrade needs a nameable benefit.** If the user can't name one, say so and suggest
   cherry-picking the one or two changes they actually want.
@@ -47,8 +48,10 @@ manual procedure (Steps 1–6) is for what it refuses.
    that copy from here on.
 3. **What it brings, and the modules.** Summarize the report's Releases for the developer, with a
    nameable benefit (the ground rules). Offer the modules under Needs you → Modules by the rules in
-   *What to offer*, and the other install or the plugin setting when they fit. The developer chooses:
-   the first approval.
+   *What to offer*, and the other install or the plugin setting when they fit. Show the report's
+   **Permission changes** with them, in plain words — what stops prompting, what starts — and the
+   rules each offered module would add (its `MODULE.md`). The developer chooses: the first approval,
+   which covers those rules too, so the delivery needn't stop for them again.
 4. **Branch:** `chore/skeleton-upgrade-<NEW_SHA>`. With `parallel-agents` installed or just chosen,
    in a worktree of its own (the ground rules; *What to offer* › *If the developer chooses
    parallel-agents*), and the rest runs there; otherwise in place, `git switch -c`. Commit on it the
@@ -73,10 +76,12 @@ manual procedure (Steps 1–6) is for what it refuses.
      `<this skill's base directory>/../adopt/compatibility.md` and run it on the merged files against
      this release's rules. A rule the release adds can collide with a project line that merged
      cleanly.
-7. **One approval** covers the conflict resolutions, the compatibility table, the permission
-   changes — each rule the report or you added or removed that changes what runs without a prompt —
-   and the draft pull request. Revert a rule the developer rejects. Dropped allow rules a broader one
-   covers change nothing that runs, and need none.
+7. **One approval** covers the conflict resolutions, the compatibility table, any permission
+   change step 3 didn't show — each rule the report or you added or removed that changes what runs
+   without a prompt — and the draft pull request. Revert a rule the developer rejects. Dropped allow
+   rules a broader one covers change nothing that runs, and need none. With nothing left to approve
+   — no conflict, no table row, every permission change approved at step 3 — there's no stop:
+   deliver.
 8. **Deliver** (*Verify and deliver*, 2–5): commit, write the PR body from the report — the
    releases, what needs a person and how it was resolved, each clean merge with its hunk count, the
    migrations, the dropped rules, the compatibility table under `## Compatibility` (what the pass

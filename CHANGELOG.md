@@ -11,6 +11,21 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:upgrade` asks about the permission changes in its first round** (0046).
+  - **What:** the first round shows the permission changes with the module choices — from the dry
+    run's report, or, in the manual procedure, from the skeleton's settings between the two
+    releases — in plain words: what stops prompting and what starts. That approval covers them, so
+    the delivery no longer stops a second time for rules the developer could have approved up
+    front. The approval before the commit keeps the conflict resolutions, the compatibility table,
+    and any permission change found only while applying; with none of them, the upgrade commits and
+    delivers without a stop. The v2.13.0 upgrade session eval found the second stop: a switch to the
+    packaged install built everything and then waited, uncommitted.
+  - **Where:** `plugins/adf/skills/upgrade/{SKILL,manual}.md`, `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **None:** `/adf:upgrade` runs from the plugin in either install, and nothing in the skeleton or a
+    module changes.
+
 ## v2.13.0 — 2026-12-02 — The agent runs on after the gate, and the ticket keeps the followers informed
 
 A minor release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): nothing stops working

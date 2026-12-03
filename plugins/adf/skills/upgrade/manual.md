@@ -120,9 +120,13 @@ module's `scripts/agent/` → `ops/agent/`) follow the changelog's migration not
 ## Step 4 — Present what needs a person
 
 The manual procedure keeps the same gate as the script (decision 0046). Before Step 5, the developer
-approves the module choices. After it, before the commit, they approve the conflict resolutions, the
-compatibility table, and the permission changes, with the changelog's migration steps, the newly chosen modules' customize
-steps, the plugin setting when it's being added, and an install switch with its PDR. List each clean
+approves the module choices and the permission changes, with the changelog's migration steps, the
+newly chosen modules' customize steps, the plugin setting when it's being added, and an install
+switch with its PDR. Read the permission changes before anything runs: the skeleton's
+`.claude/settings.json` from OLD_SHA to NEW_SHA, against the project's, and the rules each chosen
+module's installer adds — in plain words, what stops prompting and what starts. After Step 5, before
+the commit, they approve the conflict resolutions, the compatibility table, and any permission
+change found only then. With nothing left to approve, deliver without a stop. List each clean
 merge with its hunk count, and the customizations each merge kept (the target file vs the OLD_SHA
 version), so the reviewer knows where to look; they need no plan row.
 
