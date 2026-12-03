@@ -11,6 +11,16 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+## v2.13.1 — 2026-12-02 — The upgrade asks about permission changes once
+
+A patch release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): a fix that changes no
+workflow. `/adf:upgrade` shows the permission changes in its first round, with the module choices, so
+an upgrade no longer builds everything and then waits, uncommitted, for a second approval.
+
+**Upgrading from v2.13.0:** run `/adf:upgrade`, then the upgrade report's commands on each machine.
+Nothing in the skeleton or a module changes; the pin moves to `v2.13.1`. From v2.12.0 or earlier,
+v2.13.0's upgrade steps still apply.
+
 - **`/adf:upgrade` asks about the permission changes in its first round** (0046).
   - **What:** the first round shows the permission changes with the module choices — from the dry
     run's report, or, in the manual procedure, from the skeleton's settings between the two
