@@ -29,7 +29,7 @@ if [ "${1:-}" = "--all" ]; then
     echo "Dynamic evals — manual cases to run"
     echo "----------------------------------------"
     echo ""
-    echo "Dynamic evals require an AI tool (Claude Code, Cursor, etc.) and aren't run automatically."
+    echo "Dynamic evals require an AI tool (Claude Code, Codex, etc.) and aren't run automatically."
     echo "Run each fixture manually following the steps in dynamic/run-dynamic.md."
     echo ""
     echo "Available fixtures:"

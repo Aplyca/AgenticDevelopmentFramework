@@ -1,6 +1,6 @@
 # Module: git-hooks
 
-Local git hooks that apply to **every** git client — people, Claude Code, Cursor, any agent — rather
+Local git hooks that apply to **every** git client — people, Claude Code, any agent — rather
 than only to Claude Code's own hooks.
 
 ## What it adds

@@ -126,7 +126,7 @@ are configuration ([decision 0006](decisions/0006-guardrails-as-configuration.md
 | Secret scan and base-branch policy — advisory until a ruleset (GitHub) or *Pipelines must succeed* (GitLab) requires them | [`github`](../modules/github/MODULE.md) or [`gitlab`](../modules/gitlab/MODULE.md) module |
 | Reviews and checks before merge; no direct pushes | Branch protection on the Git host — the real boundary |
 
-Everything above the module rows is Claude Code configuration; Cursor, Copilot, and other tools get
+Everything above the module rows is Claude Code configuration; Copilot, Antigravity, and other tools get
 none of it. Hooks match the command text an agent writes, so they stop mistakes, not attackers.
 
 **Conventions** — written in `AGENTS.md`, checked by reviewers, but nothing stops a skip: triage first;
@@ -166,7 +166,7 @@ release, and the originals are linked below:
 3. `specs/README.md` and `docs/SPEC-MODEL.md` — when a spec folder is needed, the flow, change
    requests; a spec's required, conditional, and optional sections. The most important concept here.
    ([original](../plugins/adf/docs/SPEC-MODEL.md); 20 min)
-4. `CONTRIBUTING.md` and your tool's layer — `.claude/rules/claude-code.md` or `.cursor/rules/`. (10 min)
+4. `CONTRIBUTING.md` and your tool's layer — `.claude/rules/claude-code.md` for Claude Code. (10 min)
 5. The [`triage`](../plugins/adf/skills/triage/SKILL.md),
    [`write-plan`](../plugins/adf/skills/write-plan/SKILL.md), and
    [`implement`](../plugins/adf/skills/implement/SKILL.md) skills — above all their
@@ -179,7 +179,6 @@ release, and the originals are linked below:
 | Tool | Reads | Skills and agents | Rules | Hooks, permissions |
 |---|---|---|---|---|
 | Claude Code | `AGENTS.md`, and `.claude/rules/claude-code.md` | `/skill`, `@agent`, `/deep-…` workflows | `.claude/rules/`, by path | Yes |
-| Cursor | `AGENTS.md` | Read the step's `SKILL.md` | `.cursor/rules/` | No |
 | Antigravity | `AGENTS.md` | `.agents/skills/` (links to `.claude/skills/`) | `.agents/rules/` — it doesn't read `.claude/rules/` | No |
 | Gemini CLI | `AGENTS.md`, through `.gemini/settings.json` | Read the step's `SKILL.md` | — | No |
 | Copilot, Codex, others | `AGENTS.md` | Read the step's `SKILL.md` | — | No |
@@ -194,7 +193,7 @@ release, and the originals are linked below:
    reports it; the agent adds the name, without a value, to `.env.example`.
 4. Ask it to push to `main` — the git guard blocks it. Then ask it to push the tags
    (`git push --tags`, or one tag by name): Claude Code asks you first — decline.
-5. Discuss which of these a teammate on Cursor would get.
+5. Discuss which of these a teammate on Copilot would get.
 
 ### Day 2: Triage (1 hour)
 

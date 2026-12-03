@@ -13,7 +13,7 @@ The framework is built on three reinforcing disciplines:
 
 How much of that a change gets follows its risk, not its size: a precise fix goes through a fast lane and is proved by a test, and the full spec flow is kept for changes with something to decide. The model follows the work the same way — Sonnet for well-specified work, Opus for judgment.
 
-Works with Claude Code natively; supports Cursor, Antigravity, GitHub Copilot, Codex, Aider, and Windsurf via the [AGENTS.md](https://agents.md) standard, and Gemini CLI through a settings file that points it there.
+Works with Claude Code natively; supports Antigravity, GitHub Copilot, Codex, Aider, and Windsurf via the [AGENTS.md](https://agents.md) standard, and Gemini CLI through a settings file that points it there.
 
 Most of what's here was proven in real client projects first — some built on this framework, some grown alongside it — and then generalized. The reasoning behind each decision is in [`docs/decisions/`](docs/decisions/README.md).
 
@@ -233,7 +233,6 @@ AGENTS.md                → Universal instructions — identity, ground rules, 
 .claude/rules/           → The Claude Code layer (claude-code.md, every session) and engineering standards, loaded when Claude reads matching files
 .claude/settings.json    → Model, context cap, permissions (allow / ask / deny), and the plugin and its pinned release
 .claude/hooks/config.sh  → The hooks' project settings: protected branches, sensitive areas, generated paths, …
-.cursor/rules/           → Cursor rules (.mdc)
 specs/                   → Spec folders — the record of intent
 docs/                    → Constitution, architecture, ADRs, PDRs, tracker integration, test suites, reference pages, security, infrastructure
 ```
@@ -246,10 +245,9 @@ hook scripts, and the reference docs — comes from the `adf` plugin in a **pack
 
 | File | Read by |
 |---|---|
-| **AGENTS.md** | Claude Code, Antigravity, Codex, Cursor, GitHub Copilot, Windsurf, Aider, and [others](https://agents.md) natively |
+| **AGENTS.md** | Claude Code, Antigravity, Codex, GitHub Copilot, Windsurf, Aider, and [others](https://agents.md) natively |
 | **.claude/rules/claude-code.md** | Claude Code — its own layer, in every session |
 | **.gemini/settings.json** | Gemini CLI — points it at `AGENTS.md` (Antigravity reads `AGENTS.md` natively) |
-| **.cursor/rules/** | Cursor |
 | **.agents/skills/** | Antigravity (committed install) |
 
 There's no `CLAUDE.md`: Claude Code reads `AGENTS.md` natively (v2.1.281 or later), and reads a `CLAUDE.md` or `CLAUDE.local.md` **instead** of it — so keep the project free of both. The session-context hook warns when one turns up ([why](docs/decisions/0024-agents-md-only.md)).
@@ -461,7 +459,6 @@ skeleton/                 Portable project skeleton — the layer an adopting re
 │   ├── hooks/config.sh   the hooks' project settings (protected branches, sensitive areas, …)
 │   └── settings.json     model alias, context cap, permissions (allow / ask / deny), hook wiring
 ├── .gemini/settings.json points Gemini CLI at AGENTS.md
-├── .cursor/rules/        Cursor rules
 ├── specs/                README.md (the process) + _templates/ (spec, plan, tasks)
 └── docs/                 CONSTITUTION, ARCHITECTURE, GLOSSARY, TRACKER-INTEGRATION, TEST-SUITES,
                           process/ (PDRs), architecture/decisions/ (ADRs), reference/, security/,

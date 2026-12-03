@@ -1,6 +1,6 @@
 # 0018: The packaged install is the default
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0102](0102-no-cursor-layer.md) — Cursor is no longer supported, so it's not among the tools that make committed the recommendation
 - **Date:** 2026-10-04
 - **Amends:** [0016](0016-packaged-install.md) — which install `/adopt` recommends
 

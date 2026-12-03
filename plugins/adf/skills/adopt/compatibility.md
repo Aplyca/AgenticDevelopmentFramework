@@ -10,7 +10,7 @@ between the two, and the framework's process never runs (decision 0099).
 ## Which lines
 
 The project's own lines in `AGENTS.md` (and every nested one), `CLAUDE.md`, `GEMINI.md`,
-`.cursor/rules/`, `.claude/rules/`, and `.agents/rules/`, meaning the lines the skeleton's copy of the
+`.claude/rules/`, `.agents/rules/`, and any other AI tool's rule files, meaning the lines the skeleton's copy of the
 file doesn't have:
 
 - **At adoption:** every line of each file the project had before the copy, compared with
@@ -75,7 +75,7 @@ Before writing anything, show one table, with the can't-tell rows carrying their
 | `CLAUDE.md:4` | Tests: `pnpm test` | Project fact | `AGENTS.md` § Quick reference |
 | `CLAUDE.md:12` | Ask me before every commit. | Process | Dropped: commits are the standing go-ahead (§ Delivery rules) |
 | `CLAUDE.md:15` | A person marks PRs ready for review. | Override | The CUSTOMIZE note in § Delivery rules |
-| `.cursor/rules/team.mdc:8` | Confirm before editing more than one file. | Can't tell | A stop the team needs (a PDR), or a habit? |
+| `.claude/rules/team.md:8` | Confirm before editing more than one file. | Can't tell | A stop the team needs (a PDR), or a habit? |
 
 The developer answers the questions and approves the table in one round: at adoption, beside the
 facts table (Step 2), before anything is copied; at an upgrade, in the approval that covers the

@@ -8,7 +8,7 @@ Best for: small teams, occasional eval runs, no CI integration yet.
 
 ```
 1. Pick a fixture: e.g. fixtures/triage/answer-only.input.md
-2. Open your AI tool (Claude Code, Cursor, etc.) with the framework loaded
+2. Open your AI tool (Claude Code, Codex, etc.) with the framework loaded
 3. Paste the input prompt
 4. Run the skill: /adf:triage [the prompt content]
 5. Save the AI's output as <case-name>.actual.md (gitignored)

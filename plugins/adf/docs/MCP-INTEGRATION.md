@@ -1,6 +1,6 @@
 # MCP integration
 
-How to expose this project's specs, ADRs, runbooks, and other knowledge artifacts as **Model Context Protocol (MCP) resources** so AI tools (Claude Code, Cursor, Antigravity, others) can query them via a uniform protocol instead of file reads.
+How to expose this project's specs, ADRs, runbooks, and other knowledge artifacts as **Model Context Protocol (MCP) resources** so AI tools (Claude Code, Antigravity, others) can query them via a uniform protocol instead of file reads.
 
 This is **optional**. The framework works without MCP. But for projects with a large `specs/` directory, many ADRs, or multiple runbooks, exposing them as queryable MCP resources turns "find all specs touched in the last week" or "give me the Security section of every spec in the marketing area" from a manual file-walk into a single AI-readable query.
 
@@ -28,7 +28,7 @@ MCP solves this by giving you a server that can:
 **Yes:**
 - You have ≥30 specs and section-level queries are getting tedious
 - Multiple teams / multiple AI tools query the same spec corpus
-- You want consistent access across Claude Code, Cursor, and Antigravity without each tool implementing its own parsing
+- You want consistent access across Claude Code and Antigravity without each tool implementing its own parsing
 - You need authenticated access (e.g., specs that include sensitive client info)
 
 **No / not yet:**
@@ -166,10 +166,6 @@ project only:
 ```
 
 In Claude Code, the resources appear in the resource picker and can be referenced via `mcp://specs/<name>` URIs. Resource definitions are deferred — only the resource names consume context until you read one.
-
-### Cursor
-
-Cursor supports MCP servers via the Settings → MCP Servers UI. Add the same command/args. Cursor's discovery mechanism is similar — resources surface in the AI's context-picker.
 
 ### Antigravity / Gemini
 

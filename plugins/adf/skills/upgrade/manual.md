@@ -112,7 +112,8 @@ are an example of the specification, not the project's stack. For `e2e`, the fol
 is `/unit set up`, and `/unit audit` when the release changed its `SPECIFICATION.md`.
 
 Files deleted upstream: propose deletion only if the target's copy is unmodified from OLD_SHA;
-otherwise flag for the user. Never delete `.agents/skills`: the link to `.claude/skills` left the
+otherwise flag for the user — e.g. the `.cursor/rules/*.mdc` files that left the skeleton (decision
+0102). Never delete `.agents/skills`: the link to `.claude/skills` left the
 skeleton because the Claude Directory accepts no symlinks, and `/adf:adopt` now creates it. Files that moved
 (`R` in `--name-status`, e.g. `specs/_template.md` → `specs/_templates/`, or the parallel-agents
 module's `scripts/agent/` → `ops/agent/`) follow the changelog's migration notes.

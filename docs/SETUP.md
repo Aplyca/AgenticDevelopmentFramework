@@ -68,7 +68,6 @@ Remove the layers your team doesn't use:
 | Claude Code | `.claude/` (its layer is `.claude/rules/claude-code.md`) | the directory |
 | Antigravity | `AGENTS.md`, which it reads natively, and the `.agents/skills` link below | — |
 | Gemini CLI | `.gemini/settings.json`, which points it at `AGENTS.md` | `.gemini/` |
-| Cursor | `.cursor/rules/` | the directory |
 | Custom skills, rules, or hooks that need regression tests | `evals/` | the directory (the common case) |
 
 There's no `GEMINI.md` ([decision 0025](decisions/0025-no-gemini-md.md)): Antigravity reads `AGENTS.md` natively, and loads
@@ -216,7 +215,7 @@ module's `/dispatch` ([decision 0020](decisions/0020-every-task-through-dispatch
 `adf` plugin, pinned to a release tag. A development module's skills come the same way from
 `adf-dev` — `docker`'s `/dev-env`, `e2e`'s `/e2e`, `unit`'s `/unit` ([decision 0023](decisions/0023-plugins-by-concern.md)). The repository commits its own
 layer as above, and every module's other files.
-Choose it when the team works in Claude Code only. Cursor, Copilot, and Gemini users would get
+Choose it when the team works in Claude Code only. Copilot and Gemini users would get
 `AGENTS.md` and the rules but no skills, and Claude Code's cloud sessions don't load the plugin.
 
 It pins a release tag ([decision 0017](decisions/0017-semantic-versioning.md)):
@@ -226,7 +225,7 @@ v1.0.0 or later; its entry in [`CHANGELOG.md`](../CHANGELOG.md) says what it bri
 **What changes from the steps above:**
 
 1. **Copy less** (steps 1 and 2). Copy the skeleton, but don't run `build-committed.py`: the plugins
-   carry the machinery, the modules' skills included. Leave out `.gemini/`, `.agents/`, and `.cursor/`.
+   carry the machinery, the modules' skills included. Leave out `.gemini/` and `.agents/`.
    Modules copy as usual, except a module's scripts its `module.json` lists as `commands`, which the
    plugin carries in `bin/` ([decision 0027](decisions/0027-worktree-scripts-as-plugin-commands.md)):
    for `parallel-agents`, leave out everything in `ops/agent/` but `worktree.conf`, the project's
