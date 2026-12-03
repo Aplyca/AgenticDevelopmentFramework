@@ -11,6 +11,69 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+## v2.13.0 — 2026-12-02 — The agent runs on after the gate, and the ticket keeps the followers informed
+
+A minor release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): nothing stops working
+until a team acts. Some behaviors change on upgrade:
+- After the approval gate, the agent runs to a pull request ready for review and stops only for a
+  decision.
+- After a compaction, the run picks up where it stood.
+- Adoption and every upgrade sort the project's own instructions against the framework's process,
+  in a table the developer approves first.
+- A tracker task gets a started update at triage, posted on its own, and in the full lane a planned
+  update at the gate. Each update is for the task's followers and adds only what's new.
+- The task is read again at the gate, before ready, and before each update, once an hour has
+  passed. Screenshots go in only when the followers need to see a change.
+
+- **The agent runs on after the gate** (0097). The approval authorizes every task, the docs, the
+  full gate, the local check, and `/adf:open-pr` through marking the pull request ready. The agent
+  sets Sonnet itself where the app allows it and never stops for the model. The gate offers an
+  optional `/compact` before approving, for a cheaper run.
+- **A compaction keeps the run on course** (0098). The session-context hook says, after a
+  compaction, the next unticked task and that the approval still holds. Every `SKILL.md` stays within
+  19,000 bytes, so it comes back whole, and four skills move rare cases into reference files.
+- **A compatibility pass for the project's own instructions** (0099). `/adf:adopt` and
+  `/adf:upgrade` sort each line of `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and the rules: a project
+  fact moves to its section, process the framework owns goes, a deliberate override is kept or
+  recorded as a PDR, and a line it can't classify is asked about once. `/adf:context-audit` reports a
+  PROCESS finding.
+- **Stakeholder updates at triage and the gate** (0100). The started update says the problem as
+  understood, the outcome, and what's out — and the solution outside the full lane. The full lane's
+  planned update is approved with the plan. Updates open with "Hi all" and name no one; a question
+  for the requester is still a draft for the developer's yes.
+- **The task read again, screenshots when needed, and description sections** (0101). Checkpoints
+  read the task again only once an hour has passed, and a change to what was agreed after the gate
+  is the developer's call. Around three screenshots to an update, checked by the agent, inline where
+  the tracker can carry them. An opt-in **Description sections** setting lets the agent keep
+  sections such as *Done when* and *Links* below the requester's text.
+- **`/adf-connect:connect` knows Ahrefs,** and the compatibility pass's first session evals brought
+  fixes to `/adf:adopt`.
+
+**Upgrading from v2.12.0:**
+
+1. **Run `/adf:upgrade`.** One draft pull request moves the pin to `v2.13.0` and merges the changed
+   lines the entries below list:
+   - `AGENTS.md` — the approval-gate step, § Working economically's session bullet, and the **Keep
+     the stakeholders informed** line;
+   - `.claude/rules/claude-code.md` — the Full row's Model cell and § Cost model;
+   - `docs/TRACKER-INTEGRATION.md` — the rules for agents, the § Stakeholder updates table, and its
+     settings, keeping the project's filled-in values.
+
+   The upgrade runs the compatibility pass and shows its table: approve each row, move it to
+   another class, or answer its question. In a committed install, it also writes the skills, agents,
+   workflows, and hook scripts.
+2. **After the merge, run the upgrade report's commands on each machine,** from the project's
+   folder. They add the marketplace at `v2.13.0`, update each plugin, restore
+   `.claude/settings.json`, and list the plugins' versions.
+3. **Check three tracker settings** in `docs/TRACKER-INTEGRATION.md` § Stakeholder updates:
+   - **Images in comments** now says how the tool shows an image inline, when it can;
+   - **Description sections** is new and opt-in: leave it out to keep descriptions the requester's
+     alone;
+   - **Read again after** is new: an hour unless the project sets another interval.
+
+From v2.11.0 or earlier, one upgrade takes every release since, and each release's own upgrade steps
+still apply.
+
 - **The task is read again after an hour, screenshots go in when the followers need to see, and the description keeps the sections the project names** ([decision 0101](docs/decisions/0101-reread-after-an-hour-screenshots-when-needed-description-sections.md)).
   - **What:**
     - **Checkpoints read the task again once an hour has passed since the last read** — before the

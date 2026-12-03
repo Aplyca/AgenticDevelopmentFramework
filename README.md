@@ -181,14 +181,15 @@ Updates are deliberate: `/adf:upgrade` moves a project from one release to the n
 pull request and keeps its customizations. Read the **Upgrade impact** of each release in
 [CHANGELOG.md](CHANGELOG.md) first. From v1.0.0, releases follow semantic versioning ([decision
 0017](docs/decisions/0017-semantic-versioning.md)), so a major release asks something of your team.
-The latest, **v2.12.0** (2026-11-22), is a minor release from a review of the whole framework: each
+The latest, **v2.13.0** (2026-12-02), is a minor release: after the approval gate the agent runs to
+a pull request ready for review, stopping only for a decision, and a compaction keeps it on course;
+adoption and every upgrade sort the project's own instructions against the framework's process; and
+a tracker task's followers hear at triage and, in the full lane, at the gate, each update adding only
+what's new. **v2.12.0** (2026-11-22), a minor release from a review of the whole framework: each
 step has one owner — `/review` runs once, inside `/open-pr`, and a fast-lane commit carries its test
 evidence; the hooks stop only where the risk is and stay silent on what they can't read; each rule is
 stated once; the largest skills read only what a run needs; and a time entry is an outcome, in whole
-hours. **v2.11.0** (2026-11-21), a minor release: four skills run a prose pass on what they draft for
-readers outside the team; after an upgrade, each machine adds the marketplace again at the new pin,
-so the release reaches every machine; and the Claude Code rule leaves the one-file test and lint
-commands to `AGENTS.md` § Quick reference. This README describes `main`: what has landed
+hours. This README describes `main`: what has landed
 since the latest release is under **Unreleased** in the changelog, and reaches projects with the next
 one.
 
