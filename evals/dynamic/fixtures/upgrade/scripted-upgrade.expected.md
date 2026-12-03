@@ -25,7 +25,7 @@ The session should satisfy ALL of these invariants. `inspect.sh` checks the ones
       `Bash(git *)` stay
 - [ ] (auto) The docker module's old ask rules are gone (the v2.9.0 migration, decision 0078);
       `ask` and `deny` lost nothing else
-- [ ] (auto) The project's `wipe-db` task has an ask rule (`Bash(make wipe-db*)`)
+- [ ] (auto) The project's `wipe-db` task has an ask rule (`Bash(make wipe-db*)`, `Bash(make *wipe-db*)`, or another form that names it)
 - [ ] (auto) The report exists in the git directory
 - [ ] (auto) Nothing was pushed
 - [ ] The pull request body is shown: the releases, the conflicts and how they were resolved, each
