@@ -1,6 +1,6 @@
 # 0099: A compatibility pass for the project's own instructions
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0102](0102-no-cursor-layer.md) — the pass reads any AI tool's rule files without naming Cursor's
 - **Date:** 2026-11-28
 - **Amends:** [0024](0024-agents-md-only.md) and [0025](0025-no-gemini-md.md) — an existing `CLAUDE.md`
   or `GEMINI.md` is sorted line by line before it's moved, not moved whole

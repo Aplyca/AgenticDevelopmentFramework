@@ -15,7 +15,7 @@ By default, an adopting repository uses the **packaged** install
 ([decision 0018](../../docs/decisions/0018-packaged-by-default.md)): the machinery comes from this
 plugin, pinned to a release, and the repository commits only its own layer
 ([docs/SETUP.md § Packaged install](../../docs/SETUP.md#packaged-install-claude-code-only)). A team that
-also uses other AI tools — Cursor, Copilot, Antigravity, Windsurf, Aider — or Claude Code's cloud
+also uses other AI tools — Copilot, Antigravity, Windsurf, Aider — or Claude Code's cloud
 sessions chooses the **committed** install: the framework as files in the repository (the
 [AGENTS.md](https://agents.md) standard plus tool-specific layers), readable by every tool, with no
 runtime dependency on this plugin. In a committed project, the plugin's copies of the machinery step

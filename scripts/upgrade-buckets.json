@@ -50,7 +50,6 @@
     "docs/PROSE-PATTERNS.md",
     "docs/SPEC-MODEL.md",
     "docs/process/0000-pdr-template.md",
-    ".cursor/rules/*.mdc",
     "specs/_templates/*",
     "ops/agent/*.sh",
     ".github/workflows/secret-scan.yml",

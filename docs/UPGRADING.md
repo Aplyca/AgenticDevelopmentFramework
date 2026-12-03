@@ -75,7 +75,6 @@ committed one takes the new release's copies from `scripts/build-committed.py` (
 | `docs/PROSE-PATTERNS.md` | Framework reference doc — a packaged project has none: the plugin carries it |
 | `docs/PARALLEL-AGENTS.md` | The `parallel-agents` module's guide, a framework reference doc — a packaged project has none: the plugin carries it ([decision 0044](decisions/0044-parallel-agents-guide-in-the-plugin.md)). Up to v2.4.0 the module copied it into the project, to merge: the first upgrade past that splits the copy, and keeps what the team recorded in `docs/SHARED-SERVICES.md` |
 | `docs/process/0000-pdr-template.md` | The PDR template |
-| `.cursor/rules/*.mdc` | Cursor mirrors of the rules |
 | `specs/_templates/*` | The spec-folder templates (`spec.md`, `plan.md`, `tasks.md`) — merge instead if your team customized them. Your filled-in specs are project-owned |
 | Module scripts | `ops/agent/*.sh` (`scripts/agent/` before decision 0032: move the folder with `git mv`, then copy), `.github/workflows/secret-scan.yml`, `.gitlab/ci/adf.yml` (the `gitlab` module's gate jobs; its settings are in `.gitlab-ci.yml`, under Merge) — a packaged project has no worktree scripts once its release's plugin carries them as commands (`adf-worktree-new`, decision 0027); `worktree.conf` stays, under Merge |
 

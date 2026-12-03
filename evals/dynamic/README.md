@@ -172,7 +172,7 @@ script under its earlier name, `run-triage-evals.sh`).
 ### Manual (zero setup)
 
 1. Open the fixture's `input.md`.
-2. Paste the prompt into your AI tool (Claude Code, Cursor, etc.).
+2. Paste the prompt into your AI tool (Claude Code, Codex, etc.).
 3. Run the relevant skill (`/write-spec`, etc.) on the prompt.
 4. Compare the AI's output against `expected.md`'s invariants by hand.
 5. Note pass/fail and which invariants were missed.

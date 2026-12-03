@@ -9,7 +9,7 @@ This repository ships prompts, rules, hooks, permission settings, and templates 
 - Behavior in the `adf` plugin (`/adf:adopt`, `/adf:upgrade`, or the hooks it carries) that writes, pushes, or discloses data without the user's approval.
 - Guidance in `skeleton/docs/security/` or `skeleton/.claude/rules/security.md` that is incorrect in a way that introduces vulnerabilities.
 
-Vulnerabilities in the AI tools themselves (Claude Code, Cursor, Copilot, and so on) should be reported to their vendors.
+Vulnerabilities in the AI tools themselves (Claude Code, Copilot, and so on) should be reported to their vendors.
 
 ## Supported versions
 

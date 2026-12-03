@@ -90,7 +90,7 @@ Returns exit 0 if all checks pass, non-zero on any failure. Suitable for CI.
 
 ### Dynamic (manual)
 1. Open the fixture: `evals/dynamic/fixtures/write-spec/api-only-feature.input.md`
-2. Paste the input into your AI tool (Claude Code, Cursor, etc.)
+2. Paste the input into your AI tool (Claude Code, Codex, etc.)
 3. Run the relevant skill
 4. Compare the output against `simple-feature.expected.md`
 5. Note any divergence — file an issue or fix the skill

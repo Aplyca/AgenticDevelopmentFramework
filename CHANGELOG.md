@@ -11,6 +11,27 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The framework drops Cursor support** ([decision 0102](docs/decisions/0102-no-cursor-layer.md)).
+  - **What:** the skeleton no longer ships `.cursor/rules/` (eight `.mdc` mirrors of the workflow
+    skills), and nothing names Cursor as a supported tool: the README, `docs/SETUP.md`,
+    `docs/UPGRADING.md`, `docs/ONBOARDING.md`, `MCP-INTEGRATION.md`, `MEMORY-STRATEGY.md`,
+    `/adf:adopt`, `/adf:context-audit`, and `/adf:deep-context-audit`. The compatibility pass reads
+    any AI tool's rule files a project already has. `AGENTS.md` still works in Cursor as in any tool
+    that reads it.
+  - **Where:** `skeleton/.cursor/` (deleted), `scripts/upgrade-buckets.json`,
+    `plugins/adf/skills/{adopt,context-audit,upgrade}/`, `plugins/adf/workflows/deep-context-audit.js`,
+    `plugins/adf/docs/`, the docs and evals named above.
+
+  **Upgrade impact:**
+  - **Deleted:** `.cursor/rules/{architecture-review,code-review,documentation,git-workflow,implementation,security-review,spec-writing,testing}.mdc`.
+    `/adf:upgrade` deletes each one that's identical to the old release's copy, and `.cursor/rules/`
+    once it's empty. A project that removed `.cursor/` at adoption sees nothing.
+  - **Migration:** by hand — an `.mdc` the project edited is listed under *needs you*, not deleted.
+    Keep it as the team's own Cursor rule, which the framework no longer updates, or delete it.
+    Either way, a line in it that sets process goes through the compatibility pass.
+  - **Overwrite:** `docs/MCP-INTEGRATION.md` and `docs/MEMORY-STRATEGY.md` on a committed install;
+    packaged, they come with the plugin.
+
 ## v2.13.1 — 2026-12-02 — The upgrade asks about permission changes once
 
 A patch release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): a fix that changes no

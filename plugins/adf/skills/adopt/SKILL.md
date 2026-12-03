@@ -78,7 +78,7 @@ Build a facts table (`fact → evidence file:line`):
 - **Sensitive areas** — ask: which parts of the code need care whatever the size of the change (billing, auth, migrations, data exports…)? Past incidents and fragile modules are good evidence
 - **CI & enforcement** — what pipelines exist, what branch protection is known; if none, record that as a fact
 - **The project's own instructions** (decision 0099) — an existing `AGENTS.md`, `CLAUDE.md`,
-  `GEMINI.md`, `.cursor/rules/`, or `.claude/rules/`: read `<this skill's base directory>/compatibility.md`
+  `GEMINI.md`, `.claude/rules/`, or another AI tool's rule files: read `<this skill's base directory>/compatibility.md`
   and run its pass. Its table goes beside the facts table, with its questions in the same round.
 
 Present the table before going further. Wrong facts here poison every file downstream.
@@ -91,7 +91,7 @@ Present the table before going further. Wrong facts here poison every file downs
     commits only its own layer and its modules. People type
     `/adf:triage`. Claude Code's cloud sessions don't load it, and CI installs it first.
   - **Committed** — recommend it instead when the team also uses another AI tool for the framework's
-    skills (Cursor, Copilot, Gemini or Antigravity) or needs Claude Code's cloud sessions. The
+    skills (Copilot, Gemini or Antigravity) or needs Claude Code's cloud sessions. The
     machinery is written into the repository too: every AI tool reads it, and nothing depends on a
     plugin.
 
@@ -107,14 +107,14 @@ Present the table before going further. Wrong facts here poison every file downs
 - Copy `skeleton/` into the repo **without overwriting existing files**: it's the layer the project
   owns. For collisions (`README.md`, `CONTRIBUTING.md`, `.claude/settings.json` are common), merge:
   keep the project's content, add the skeleton's missing sections. **An existing `AGENTS.md`, or a
-  rule in `.cursor/rules/` or `.claude/rules/`, merges by the compatibility table** Step 2 showed and
+  rule in `.claude/rules/` or another AI tool's rule files, merges by the compatibility table** Step 2 showed and
   the developer approved: each line where the table put it.
 - **Committed:** write the machinery from the plugins, as
   `<this skill's base directory>/committed.md` says. Packaged: skip it.
 - **An existing `CLAUDE.md` or `GEMINI.md`** (decisions 0024, 0025): sort each by the compatibility
   table, as `<this skill's base directory>/ai-tools.md` says.
 - Ask which AI tools the team uses; delete unused layers per `docs/SETUP.md`: `.claude/` (Claude
-  Code), `.gemini/` (Gemini CLI), `.cursor/` (Cursor).
+  Code), `.gemini/` (Gemini CLI).
   `AGENTS.md` always stays. For Antigravity, link its skills folder as `ai-tools.md` says.
 - Ask whether the team writes custom skills, rules, or hooks that need automated checks. If not — the
   common case — delete `evals/`.
