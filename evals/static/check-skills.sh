@@ -942,6 +942,10 @@ check_practices() {
     ! grep -rqF '<names>' "$SKILLS_DIR/stakeholder-update" || missing+=("/stakeholder-update: no template greets by name (0100)")
     file_contains "$SKELETON/AGENTS.md" 'each adding only what.s new' || missing+=("AGENTS.md: each stakeholder update adds only what's new, for the followers (0100)")
     file_contains "$SKELETON/docs/TRACKER-INTEGRATION.md" '\*\*Planned\*\* — the full lane.s plan is approved' || missing+=("TRACKER-INTEGRATION.md: the planned moment (0100)")
+    # The upgrade asks about the permission changes in its first round (0046).
+    file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" '\*\*Permission changes\*\* with them, in plain words' || missing+=("/upgrade: the first round shows the permission changes (0046)")
+    file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" 'every permission change approved at step 3' || missing+=("/upgrade: no second stop when nothing is left to approve (0046)")
+    file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/manual.md" 'Read the permission changes before anything runs' || missing+=("/upgrade manual.md: the permission changes are approved before Step 5 (0046)")
     # The task read again after an hour, screenshots when needed, description sections (0101).
     file_contains "$SKELETON/docs/TRACKER-INTEGRATION.md" '\*\*Read the task again at each checkpoint, once an hour has passed since the last read\*\*' || missing+=("TRACKER-INTEGRATION.md: checkpoints read the task again once an hour has passed (0101)")
     file_contains "$SKELETON/docs/TRACKER-INTEGRATION.md" '\*\*Read again after:\*\*' || missing+=("TRACKER-INTEGRATION.md: the Read again after setting (0101)")
