@@ -114,14 +114,18 @@ a way to check the result?**
 
 - **One task per session, one session per task; `/clear` before the next.** A cleared conversation
   starts at ~60k tokens; a long one can carry 200k+ on every call.
-- **Cap the conversation: `"autoCompactWindow": 300000`.** Opus and Sonnet run with a 1M
-  window, and Claude Code compacts them by default only near it (about 967k tokens), so routine
-  sessions grow far past what the task needs — and every call pays for it. On one adopting project,
-  calls carried about 289k tokens on average, and re-reading and re-caching that context was 83% of
-  the cost. The skeleton's `.claude/settings.json` sets the window to 300k: room for a phase to
-  finish, at about two thirds of the saving a 200k window would bring, with half the compactions. A
-  developer who needs more sets it in `.claude/settings.local.json` or passes `--autocompact` for one
-  launch; the project file outranks `/autocompact`.
+- **Let Claude Code's `auto` window bound the conversation.** Opus, Sonnet, and Fable run with a
+  1M window. Before v2.1.334, Claude Code compacted them only near it (about 967k tokens), so
+  routine sessions grew far past what the task needed — and every call paid for it. On one adopting
+  project, calls carried about 289k tokens on average, and re-reading and re-caching that context
+  was 83% of the cost. From v2.1.334, a session on `auto`, the window Anthropic tunes per model,
+  compacts a 1M model near 400K tokens (at about 367k). The project sets no window, so the
+  developer's own holds: `/autocompact` shows it, `/autocompact 300k` compacts sooner for the
+  current model, `/autocompact auto` goes back to the tuned window, and `--autocompact` sets one
+  launch. Keep Claude Code current: an older version, or 1M kept at its one-time prompt, compacts
+  near the full window again. A team that wants one window for everyone commits
+  `"autoCompactWindow"` in `.claude/settings.json` — which then overrides each developer's
+  `/autocompact`.
 - **What a compaction keeps** (Claude Code's docs, "What survives compaction"): the instructions and
   unscoped rules, re-read from disk; the five most recently changed files; each invoked skill, the
   most recent first, 25,000 tokens in all; and the session-start hooks' output.
@@ -181,7 +185,7 @@ agent goes straight on to the docs and the implementation, in the same session a
 - **The model:** the next phases fit Sonnet. In the desktop app the agent sets it itself where the
   app allows it; elsewhere, or where the app refuses, it keeps the current model and says so. A
   switch is never a reason to stop.
-- **The conversation:** no manual compaction. The 300k cap compacts it when it grows, and the spec
+- **The conversation:** no manual compaction. Claude Code compacts it on its own when it grows, and the spec
   folder carries the task.
 
 The cheaper run is the developer's option, taken at the gate before approving; the gate's message

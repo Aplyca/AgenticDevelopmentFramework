@@ -331,8 +331,8 @@ it named:
 ```
 
 Sam took it, then approved. Had Sam simply approved, the agent would have switched to Sonnet itself
-where the app allows it, or kept its model and said so, and gone on either way; the project's 300k
-cap compacts the conversation when it grows. Step 5 starts at once.
+where the app allows it, or kept its model and said so, and gone on either way; Claude Code compacts
+the conversation on its own when it grows. Step 5 starts at once.
 
 ---
 

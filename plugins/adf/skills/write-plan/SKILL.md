@@ -132,7 +132,7 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
       (`set_session_model` on `self`) and say so in a line. Where the app refuses, and in a terminal
       or another tool, keep the current model, say so in one line, and go on — never stop for it. A
       switch re-reads the conversation once, uncached, so skip it with a task or two left.
-    - **The conversation.** No manual compaction: the project's 300k cap compacts it when it grows,
+    - **The conversation.** No manual compaction: Claude Code compacts it on its own when it grows,
       and the folder, the ticks in `tasks.md`, and the commits carry the task through. A developer
       who wanted the cheaper run took the gate's optional step before approving (step 9).
     - **Never start another session for these phases** — not a new one, not a child — unless the
@@ -157,7 +157,7 @@ outside the table, is recorded in `plan.md` and the pull request, and work goes 
 | "I'll keep the assumptions in mind" | An assumption that isn't written down can't be checked at the gate — it becomes an invented requirement. |
 | "The developer approved the spec earlier, so the plan is approved too" | The gate approves scope **and** change surface together. Spec-level agreement isn't sign-off on the files. |
 | "This change request is small — I'll reuse the old plan" | Add the CR's own plan and tasks to the folder; the delta is what gets approved. |
-| "Approved — I'll stop so the developer can compact and switch the model" | The approval was the one stop. Switch the model yourself where the client allows it, otherwise keep it; the 300k cap compacts the conversation. Go on to the next phase. |
+| "Approved — I'll stop so the developer can compact and switch the model" | The approval was the one stop. Switch the model yourself where the client allows it, otherwise keep it; Claude Code compacts the conversation on its own. Go on to the next phase. |
 
 ## Red flags (stop and reassess)
 

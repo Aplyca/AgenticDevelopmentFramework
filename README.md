@@ -425,8 +425,9 @@ per session, short tool output, and the model:
   work; `xhigh` and `max` make Sonnet think longer and cost more.
 - **Check the picker.** The project sets `"model": "sonnet"`, but the desktop app's model picker and
   `/model` decide per session — and Claude Code's own default is Opus.
-- **Cap the context.** The project sets `"autoCompactWindow": 300000`, so a conversation compacts at
-  300k tokens instead of near the model's full window.
+- **Keep Claude Code current.** From v2.1.334, a conversation on a 1M model compacts near 400K
+  tokens instead of near the full window. The project sets no window, so `/autocompact` is yours:
+  `/autocompact 300k` compacts sooner.
 
 [`COST-MODEL.md`](plugins/adf/docs/COST-MODEL.md) has the measured numbers, and the plugin's
 `/cost-report` shows what your own sessions cost. In the routing evals, Sonnet triaged as accurately
