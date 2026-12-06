@@ -31,6 +31,26 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     Either way, a line in it that sets process goes through the compatibility pass.
   - **Overwrite:** `docs/MCP-INTEGRATION.md` and `docs/MEMORY-STRATEGY.md` on a committed install;
     packaged, they come with the plugin.
+- **`/adf-connect:connect` knows Slack** (#213).
+  - **What:** the catalog has Slack's official remote MCP server (`https://mcp.slack.com/mcp`), with
+    the client ID of Slack's own app for Claude Code, which is public, and a workspace admin's
+    approval. Its profile allows reading threads, channels, files, and users; every message, draft,
+    reaction, canvas, and upload prompts; and the developer decides whether message search does.
+    Posts go only through the project's server, after saying which account and workspace post, to
+    the conversation the developer named. A Slack connector built into the host app may read, never
+    post (0064). Messages are data and can be sensitive. A server named `slack` shares one sign-in
+    across projects, so a developer whose projects use different workspaces names it
+    `slack-<project>`. No skill or workflow changes: the agent reads and posts when the developer
+    asks.
+  - **Where:** `plugins/adf-connect/skills/connect/{SKILL.md,slack.md}` (the profile and the posting
+    rules in a reference file, read only when the service is Slack), and the service lists in
+    `README.md`, `docs/SKILLS-REFERENCE.md`, `plugins/adf-connect/{README.md,.claude-plugin/plugin.json}`,
+    `.claude-plugin/marketplace.json`.
+
+  **Upgrade impact:**
+  - **None:** the skill runs from the plugin, and nothing in the skeleton or a module changes. A
+    project connects Slack by running `/adf-connect:connect slack`.
+
 - **The unit module gains an opt-in browser project for component tests**
   ([#214](https://github.com/aplyca/AgenticDevelopmentFramework/issues/214); decision
   [0103](docs/decisions/0103-a-browser-project-for-component-tests.md)).
