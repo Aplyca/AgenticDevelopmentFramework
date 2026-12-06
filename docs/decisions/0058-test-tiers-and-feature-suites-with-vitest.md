@@ -1,6 +1,6 @@
 # 0058: Tests run by tier and by feature suite; Vitest is the preferred engine for unit and integration tests
 
-- **Status:** accepted; amended by [0069](0069-a-run-is-as-small-as-the-question.md) (`@smoke` runs after a phase that changed shared code, not while iterating; each run waits for its point)
+- **Status:** accepted; amended by [0069](0069-a-run-is-as-small-as-the-question.md) (`@smoke` runs after a phase that changed shared code, not while iterating; each run waits for its point) and [0103](0103-a-browser-project-for-component-tests.md) (an opt-in `browser` project for component tests in a real browser)
 - **Date:** 2026-10-28
 
 ## Context

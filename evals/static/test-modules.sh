@@ -473,14 +473,16 @@ check "make build, docker mode: rebuilds the images, the tools' too, then brings
     "echo \"\$out\" | grep -q 'compose --profile tools build\$' && echo \"\$out\" | sed '1,/--profile tools build/d' | grep -q 'deps'"
 out=$(stack make -n build DEV_MODE=native SERVICES=none 2>&1)
 check "make build, native mode: installs the dependencies on the host, as make deps does (C3)" "echo \"\$out\" | grep -q 'CUSTOMIZE: the install command'"
-check "compose.yaml: the tools service is in the tools profile, built from the Dockerfile's tools stage (D6)" \
-    "grep -A1 '^  tools:' '$TPL/compose.yaml' | grep -q 'profiles: \\[tools\\]' && grep -q 'target: tools' '$TPL/compose.yaml' && grep -q '^FROM dev AS tools' '$TPL/ops/docker/web/Dockerfile'"
+check "compose.yaml: the tools service is in the tools profile, built from the Dockerfile's tools stage, which builds on the dependency install (D6)" \
+    "grep -A1 '^  tools:' '$TPL/compose.yaml' | grep -q 'profiles: \\[tools\\]' && grep -q 'target: tools' '$TPL/compose.yaml' && grep -q '^FROM base AS tools' '$TPL/ops/docker/web/Dockerfile' && grep -q '^FROM base AS dev' '$TPL/ops/docker/web/Dockerfile' && grep -q '^FROM <image>:<version> AS runtime' '$TPL/ops/docker/web/Dockerfile' && grep -q '^FROM runtime AS base' '$TPL/ops/docker/web/Dockerfile'"
 check "compose.yaml: neither the app nor the tools service gets the Docker socket or the host's network (D5)" \
     "! grep -qE 'docker\\.sock|network_mode|privileged|pid: host' '$TPL/compose.yaml'"
 check "compose.yaml: the app and the tools hide the worktrees nested in the checkout behind an empty tmpfs (D5)" \
     "[ \$(grep -c '^    tmpfs:\$' '$TPL/compose.yaml') -eq 2 ] && [ \$(grep -c '^      - /app/.claude/worktrees\$' '$TPL/compose.yaml') -eq 2 ]"
 check "compose.yaml: the app and the tools mount this checkout's dependency volume; only the tools mount the shared cache, external with a fixed name (D7)" \
     "[ \$(grep -c '^      - deps:' '$TPL/compose.yaml') -eq 2 ] && [ \$(grep -c '^      - deps-cache:' '$TPL/compose.yaml') -eq 1 ] && sed -n '/^  deps-cache:/,\$p' '$TPL/compose.yaml' | grep -q '^    name: ' && sed -n '/^  deps-cache:/,\$p' '$TPL/compose.yaml' | grep -q '^    external: true'"
+check "Dockerfile: the image's install keeps the package manager's cache in a cache mount, out of the layer every image starts from (D7)" \
+    "sed -n '/^FROM runtime AS base/,/^FROM /p' '$TPL/ops/docker/web/Dockerfile' | grep -q '^RUN --mount=type=cache,target=<package manager cache> <install command>\$'"
 # D7: the shared cache is external, so no checkout's down -v removes it and none owns it; each task
 # that starts the tools creates it first, by the name compose.yaml gives it, after the guard (C6).
 d7=""
@@ -507,7 +509,11 @@ out=$(stack make -n prod 2>&1)
 check "make prod, docker mode: builds and serves the prod profile's web-prod beside the dev server, then make urls (C11)" \
     "echo \"\$out\" | grep -q 'compose --profile prod up -d --build --wait web-prod\$' && echo \"\$out\" | grep -q 'urls' && echo \"\$out\" | sed '/--profile prod up/,\$d' | grep -q 'guard.sh'"
 check "make prod, docker mode: the service is in the prod profile, so make up never starts it (C11)" \
-    "grep -A1 '^  web-prod:' '$TPL/compose.yaml' | grep -q 'profiles: \\[prod\\]' && grep -q 'target: prod' '$TPL/compose.yaml' && grep -q '^FROM dev AS prod' '$TPL/ops/docker/web/Dockerfile'"
+    "grep -A1 '^  web-prod:' '$TPL/compose.yaml' | grep -q 'profiles: \\[prod\\]' && grep -q 'target: prod' '$TPL/compose.yaml' && grep -q '^FROM dev AS build' '$TPL/ops/docker/web/Dockerfile'"
+check "make prod, docker mode: the production image starts over from the runtime and copies the built app in one layer (C11)" \
+    "sed -n '/^FROM runtime AS prod/,\$p' '$TPL/ops/docker/web/Dockerfile' | grep -q '^COPY --from=build /app ./'"
+check "make prod, docker mode: the build stage drops the development dependencies after the build, as a deploy does (C11)" \
+    "sed -n '/^RUN <build command>/,\$p' '$TPL/ops/docker/web/Dockerfile' | grep -q '^RUN <prune command>'"
 out=$(stack make -n stop 2>&1)
 check "make stop, docker mode: stops the stack, the production build too, and removes nothing (0071)" \
     "echo \"\$out\" | grep -q 'compose --profile prod stop\$' && ! echo \"\$out\" | grep -qE ' down| rm |-v( |\$)' && echo \"\$out\" | sed '/--profile prod stop/,\$d' | grep -q 'guard.sh'"

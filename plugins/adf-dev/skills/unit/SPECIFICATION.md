@@ -21,6 +21,7 @@ A project that departs from one on purpose records it, with the reason, in
 |---|---|
 | **Unit test** | One module through its public interface, with only the system's boundary mocked |
 | **Integration test** | Several of the app's own modules, or a module and a real local dependency (a test database), together; no browser |
+| **Browser test** | A component in a real browser engine, with no backend behind it: what a simulated DOM can't show — layout, a media query, focus, the keyboard (B) |
 | **Tier** | How soon a test must run: `@smoke`, `@critical`, or regression |
 | **Feature suite** | The feature or module a test verifies; its folder |
 
@@ -36,12 +37,17 @@ own runner and follows T and U below; the module doesn't apply, and a departure 
   dependency too, at a version Vitest's `peerDependencies` accepts: without it, Vitest stops at start-up
   with `Cannot find package 'vite'`. Its configuration is `vitest.config.ts`.
 - **S2.** Two Vitest **projects** in that configuration: `unit` (`*.test.ts`, `*.test.tsx`) and
-  `integration` (`*.int.test.ts`), so `--project integration` runs the slower layer alone.
+  `integration` (`*.int.test.ts`), so `--project integration` runs the slower layer alone — and a
+  third, `browser` (`*.browser.test.ts`, `*.browser.test.tsx`), where the project opts in (B). Each
+  file runs in one project: `unit` excludes the others' files, keeping Vitest's default excludes
+  (`...configDefaults.exclude`), which a project's own `exclude` replaces.
 - **S3.** Tests live in their feature suite's folder — `tests/<suite>/`, or beside the code in
   `src/<suite>/` when the project colocates — never in a folder named for the layer (`unit/`).
   One test file per module or behavior, named after it.
 - **S4.** The test environment is `node` unless the feature suite renders components, where it's `jsdom` or
-  `happy-dom` for that feature suite's files only. Coverage is a report (`@vitest/coverage-v8`), never a gate
+  `happy-dom` for that feature suite's files only. A behavior a simulated DOM can't show — layout, a
+  media query, focus, the keyboard — is a browser test (B), never a jsdom test that mocks
+  `matchMedia` or focus: that proves the mock. Coverage is a report (`@vitest/coverage-v8`), never a gate
   that decides done: a test is judged by what it asserts (`.claude/rules/testing.md`).
 - **S5.** Integration tests own their data and use a dedicated test database or in-memory store,
   never the developer's own; no real third party (`.claude/rules/testing.md` § External service
@@ -63,8 +69,10 @@ own runner and follows T and U below; the module doesn't apply, and a departure 
   which every version supports.
 - **T3.** Scripts in `package.json`:
   - `test` — `vitest run`, the regression run;
-  - `test:smoke` — `vitest run -t @smoke`;
-  - `test:critical` — `vitest run -t "@smoke|@critical"`;
+  - `test:smoke` — `vitest run -t @smoke`; with a browser project,
+    `vitest run --project unit --project integration -t @smoke` (B4);
+  - `test:critical` — `vitest run -t "@smoke|@critical"`; with WebKit, it names `unit`,
+    `integration`, and `browser` the same way (B4);
   - `test:regression` — `vitest run`, so a pipeline names the tier it means;
   - `test:watch` — `vitest`, for a developer.
 
@@ -94,12 +102,79 @@ own runner and follows T and U below; the module doesn't apply, and a departure 
 - **U4.** An end-to-end flow that spans feature suites is tagged `@suite:<name>` for each in `e2e/`
   (`/adf-dev:e2e`); unit and integration tests need no feature suite tag, since their folder is it.
 
+## Browser project — `B` (opt-in)
+
+A project without one meets every other requirement as written.
+
+- **B1.** **For critical UI, on the developer's yes.** A project adds the `browser` project when a
+  component's behavior needs a real browser to prove — a complex form's keyboard flow, a modal's
+  focus trap, a responsive layout, a difference between engines. It holds that component's many
+  states, which would be slow end to end; the end-to-end suite keeps the flows across pages, with
+  the backend behind them (`/adf-dev:e2e`). Utility functions, hooks, and components that need no
+  layout or browser API stay in `unit`.
+- **B2.** **The engine:** Vitest browser mode with the Playwright provider. `@vitest/browser-playwright`,
+  at Vitest's own version, and its required peer `playwright` are dev dependencies pinned exactly
+  (S1), with the UI framework's render package where components need one (`vitest-browser-react`,
+  `vitest-browser-vue`, `vitest-browser-svelte`). The project's `browser` settings: `enabled: true`,
+  `provider: playwright()`, `headless: true` — Vitest's default opens a window outside CI, and a
+  container has no display — and `screenshotDirectory` set to a git-ignored folder
+  (`test-results/vitest/`), so a failure's screenshot is kept and never committed.
+- **B3.** **Each browser is an instance that names its project:** Chromium always,
+  `{ browser: 'chromium', name: 'browser' }`; WebKit only where Safari matters,
+  `{ browser: 'webkit', name: 'browser-webkit' }`. An instance's own `name` is its project's, so
+  `--project browser` runs the Chromium tests alone. Playwright's WebKit on Linux is a WebKit build,
+  not Safari: it catches engine differences, and a green run isn't Safari sign-off. A change that must
+  work in Safari is checked there by a person, and `tasks.md` § Gate results says so.
+- **B4.** **A browser test is `@critical` at most:** a browser takes more than a second to start (T4).
+  Vitest collects a browser project's tests inside the browser, so a name filter alone still starts
+  it: `test:smoke` names the projects it runs (T3), and a smoke run never starts a browser. With
+  WebKit, `test:critical` names `unit`, `integration`, and `browser`, and `browser-webkit` runs with
+  the regression tier: it doubles the browser's time, and an engine difference rarely needs every
+  pull request.
+- **B5.** **Tests use the page the way a person does:** elements found by role and accessible name,
+  label, or text (`page.getByRole`), and assertions on what a person perceives — shown, hidden,
+  focused, at a viewport size (`page.viewport()`) — never a CSS class or a computed style
+  (`.claude/rules/testing.md` § What NOT to test). Visual comparison (`toMatchScreenshot`) isn't part
+  of it; a project that adds it records the departure.
+- **B6.** **Docker mode,** with the `docker` module: the browser runs in the `tools` service, which
+  shares the app's dependency volume (`/adf-dev:dev-env`'s D6, D7).
+  - **A glibc image** — Debian or Ubuntu, a release Playwright supports — for the Dockerfile's
+    `runtime` stage, which every other stage starts from. Playwright's browsers don't run on musl
+    (Alpine), and the native binaries some toolchains install (SWC, esbuild) differ between musl and
+    glibc, so the app and the tools can't share one volume across them. The production image moves
+    too: it runs the app the `build` stage installed on that image.
+  - **The browser in the `tools` stage only,** never in `runtime`, `base`, or `dev`, which the app's
+    service and the production build start from:
+    `ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, outside the checkout and the dependency volume
+    that mount over `/app`, then
+    `RUN npx --no-install playwright install --with-deps --only-shell chromium` — a headless run
+    uses the headless shell — and, with B3's WebKit, `webkit` too. The `tools` stage
+    builds on the dependency install, not on the code (D6), so the browser's layers are rebuilt only
+    when the lockfile changes, and every checkout with the same lockfile shares them.
+  - **`make deps` builds the tools image first** (`$(COMPOSE) build tools`, cached while the
+    lockfile is unchanged), so a new `playwright` in the lockfile brings its browser. Without it,
+    the next run stops with `Executable doesn't exist`.
+  - **The `tools` service** gets `shm_size: 1gb`, since Docker's 64 MB default starves Chromium, and
+    `init: true`, which reaps the browser's processes. Never `ipc: host`: it shares the host's IPC
+    namespace with the container `make run` runs any command in (D5).
+- **B7.** **Native mode, or no `docker` module:** the browsers are installed on the host, at the
+  version the lockfile pins. Native `make build` runs `npx --no-install playwright install chromium`
+  (and `webkit`) after the dependency install; without the `docker` module,
+  `docs/getting-started/DEV-SETUP.md` names that command.
+- **B8.** **CI:** the job that runs `test:critical` installs the browser first —
+  `npx --no-install playwright install --with-deps --only-shell chromium` — or runs in the
+  Playwright image of the same version (`mcr.microsoft.com/playwright:v<version>-noble`). With
+  WebKit, the regression job installs `webkit` too.
+
 ## Test first — `F`
 
 - **F1.** **Red before the code**, at every tier and in every lane
   (`.claude/rules/testing.md` § Red, then green).
-- **F2.** **The lowest layer that proves it:** a rule is a unit test; modules that must agree, an
-  integration test; the whole stack in a browser, an end-to-end test (`/adf-dev:e2e`, F2).
+- **F2.** **The lowest layer that proves it:** a rule is a unit test in `node`; a component that
+  needs no layout or browser API, a unit test in `jsdom` or `happy-dom`; one that does, a browser
+  test (B); modules that must agree, an integration test; the whole stack in a browser, an
+  end-to-end test (`/adf-dev:e2e`, F2). Without a browser project, a behavior only a browser shows
+  is tested end to end.
 - **F3.** **Run what you change** (`.claude/rules/testing.md` § Verification budget): the tests you
   wrote or changed while iterating, by name (`npx --no-install vitest run <file> -t "<name>"`) or their
   file when it runs in seconds — with the `docker` module, through `make test` with the one-file
@@ -116,6 +191,8 @@ own runner and follows T and U below; the module doesn't apply, and a departure 
 | The tests, the configuration | `tests/`, `src/`, `vitest.config.ts` |
 | The feature suites | `docs/TEST-SUITES.md` |
 | The engine's version | `package.json`, exactly |
+| Which browsers the browser project runs | `vitest.config.ts`, its instances (B3) |
+| The browser's version | `playwright` in `package.json`, exactly; the image and each install take it from there (B6–B8) |
 | How to run a tier or a feature suite | `AGENTS.md` § Quick reference, and `make help` |
 | The conventions every session follows, and the project's departures | `.claude/rules/testing.md` § Tiers and feature suites |
 
@@ -127,5 +204,7 @@ project has, and the change:
 1. **Layout:** S1–S5.
 2. **Tiers:** T1–T6 — the scripts exist, each tier's run passes, every smoke test is tagged and fast.
 3. **Feature suites:** U1–U4 — every folder under the test roots is in `docs/TEST-SUITES.md`, and the reverse.
+4. **Browser project,** where there is one: B1–B8 — `npm test -- --project browser` passes (in
+   Docker mode, through `make test`, after `make deps`), and a smoke run starts no browser.
 
 The F requirements are how tests get written; a review checks them on each change.

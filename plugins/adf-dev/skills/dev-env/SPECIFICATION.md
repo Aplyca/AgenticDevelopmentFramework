@@ -162,13 +162,16 @@ a project misses. A project that departs from one on purpose records it, with th
   and start commands on the host, or switches modes, to get one (M10).
   - **Docker mode:** a service `<APP>-prod` in Compose's `prod` profile, so `make up` never starts
     it, built from the app Dockerfile's `prod` stage, with no source mount, and published on
-    `APP_PROD_PORT` (P1, P2). `make prod` builds and starts it beside the dev server.
+    `APP_PROD_PORT` (P1, P2). `make prod` builds and starts it beside the dev server. The stage
+    starts over from the runtime image and copies in, in one layer, the app its `build` stage built,
+    with the development dependencies dropped where the deploy drops them: the image holds nothing
+    the server doesn't run.
   - **Native mode:** `NATIVE_PROD_CMD`, the production build and server listening on `$APP_PORT`,
     runs through `native.sh` in place of the dev server, on its port, until the next `make up`.
   - `make urls` shows it, `make logs` prints its log (`s=<APP>-prod` in Docker mode), and
     `make stop` and `make down` stop it.
 
-  A project without a production-like run deletes the task, the service, and the stage. Then an
+  A project without a production-like run deletes the task, the service, and the two stages. Then an
   agent that needs one says so, and asks.
 - **C12.** **One word for each state of the local environment** — Docker's own — in the tasks, the
   docs, and what an agent says ([decision 0071](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0071-stop-the-local-environment-once-ready.md)):
@@ -287,15 +290,20 @@ a project misses. A project that departs from one on purpose records it, with th
 - **D4.** Data lives in named volumes.
 - **D5.** The app's service and the tools service get nothing of the host but the checkout. Their
   volumes are the checkout and named volumes — never the Docker socket, the home directory, or
-  another path outside the checkout — and neither is `privileged` or has `pid: host` or
-  `network_mode: host`. The worktrees nested in the checkout, `.claude/worktrees/`, are hidden
+  another path outside the checkout — and neither is `privileged` or has `pid: host`, `ipc: host`,
+  or `network_mode: host`. A browser in `tools` gets `shm_size` instead (the `unit` specification's
+  B6). The worktrees nested in the checkout, `.claude/worktrees/`, are hidden
   behind an empty `tmpfs` mounted over that folder: they're other checkouts, and in the main
   checkout the mount would hand every one of them, `.env` included, to the container. `make run` runs any command in the tools service without a prompt (C10),
   and the app's code runs in the app's, so what either reaches is what an agent reaches. A project whose app needs one of those adds `Bash(make run *)` to
   `permissions.ask` in `.claude/settings.json` and records the exception. No hook checks this: the audit does.
 - **D6.** **Docker mode's tools run in a service of their own, `tools`:**
   - in Compose's `tools` profile, so `make up` never starts it, built from the app Dockerfile's
-    `tools` stage — the app's runtime and dependencies, and whatever only the checks need;
+    `tools` stage — the app's runtime and dependencies, and whatever only the checks need. The stage
+    builds on the dependency install (`FROM base`), not on the app's image (`dev`): the checkout is
+    mounted over it, so it needs no copy of the code, a code change never rebuilds what it adds,
+    and every checkout with the same lockfile shares its layers. With the `unit` module's browser
+    project, the browser is among what it adds (that specification's B6);
   - with the whole checkout mounted where the app's service mounts it, so a check sees every file as
     it is on disk, tests and config the app's mount leaves out included;
   - with the app's variables, in container form, so a test or a migration reaches the backing
@@ -315,6 +323,9 @@ a project misses. A project that departs from one on purpose records it, with th
     whose `down -v` deletes it with any profile, and every other project warns on each run. The tasks
     that start the tools create it first when it's missing (`docker volume create`, which changes
     nothing when it's there), reading its name from `compose.yaml`;
+  - the image's install, in the Dockerfile's `base` stage, keeps the package manager's cache in a
+    BuildKit cache mount, never in its layer: every image starts from that layer, and the builder
+    keeps the cache for the next install;
   - the folder on the host where the dependency volume mounts stays, empty: it's the mount point.
 - **D8.** **A tool that needs more of the host than D5 allows** — the Docker socket, host networking,
   a path outside the checkout, such as a local backend's CLI that starts containers of its own —
@@ -385,7 +396,7 @@ a project misses. A project that departs from one on purpose records it, with th
 | The app on the host while it runs | `ops/native/.run/` |
 | Which services Claude Desktop's Browser lists | the `claude.browser: "true"` label in `compose.yaml` (P8) |
 | Their rows, while they run | `.claude/launch.json`, untracked, kept by the tasks that start and stop them (P8) |
-| How the production build is built and served | the Dockerfile's `prod` stage and `<APP>-prod` in `compose.yaml`; `NATIVE_PROD_CMD` in `ops/native/Makefile` |
+| How the production build is built and served | the Dockerfile's `build` and `prod` stages and `<APP>-prod` in `compose.yaml`; `NATIVE_PROD_CMD` in `ops/native/Makefile` |
 | How a person sets up and starts the stack, and problems met before | `docs/getting-started/DEV-SETUP.md` |
 | The commands an agent runs — start and stop, one test or file | `AGENTS.md` § Quick reference |
 | The project's conventions, its deployment targets, and anything it changed here, with why | `.claude/rules/deployment.md` |

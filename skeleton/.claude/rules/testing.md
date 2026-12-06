@@ -14,9 +14,11 @@ paths:
 - **Test what a requirement needs, once.** Every test maps to an acceptance criterion, an edge case,
   or a testable requirement (§ When to write tests). A check one test already makes isn't made
   again, in another test or another layer.
-- **At the cheapest layer that proves it:** a rule or a calculation in a unit test; parts that must
-  agree — modules, a database, a service's contract — in an integration test; the whole stack, used
-  the way a person uses it, in an end-to-end test (§ End-to-end). A higher layer shows a lower
+- **At the cheapest layer that proves it:** a rule or a calculation in a unit test; a component in a
+  simulated DOM, until it needs what only a browser has — layout, a media query, focus, the keyboard
+  — then in a browser test where the project has one; parts that must agree — modules, a database, a
+  service's contract — in an integration test; the whole stack, used the way a person uses it, in an
+  end-to-end test (§ End-to-end). A simulated DOM with `matchMedia` or focus mocked proves the mock. A higher layer shows a lower
   layer's behavior once, in its flow, and doesn't test it again.
 - **Repeat a check across variants** — screens, locales, roles, inputs — only where each variant runs
   code of its own. Otherwise one representative shows it.
@@ -49,7 +51,8 @@ paths:
 
 ## What NOT to test
 - Implementation details or internal state.
-- CSS classes or styling specifics.
+- CSS classes or styling specifics. A responsive layout is tested by what a person perceives at a
+  viewport size — the menu becomes a button — not by its styles.
 - Third-party library internals.
 - Anything not described in a spec or requirement.
 
@@ -101,7 +104,7 @@ Tests run in steps and by feature, so a run is as small as the question.
 - **A sanity check is not a tier:** it's the feature suite a change touches, run once when a phase ends. Which run comes when is § Verification budget; name each tier you ran in `tasks.md` § Gate results.
 - **Never retag or skip a failing test** to a later tier to get green.
 
-With the `unit` module (Vitest for unit and integration tests, `/unit`), a tier is `npm run test:smoke` or `npm run test:critical`, regression is `npm test`, and a feature suite is a path (`npm test -- tests/billing`). This project's commands, and anything it does differently, with why:
+With the `unit` module (Vitest for unit and integration tests, `/unit`), a tier is `npm run test:smoke` or `npm run test:critical`, regression is `npm test`, and a feature suite is a path (`npm test -- tests/billing`). Where the project has a browser project, its tests are `*.browser.test.tsx` beside the others, `@critical` at most, and `--project browser` runs them alone. This project's commands, and anything it does differently, with why:
 <!-- e.g. `make test tier=critical suite=billing`, `make e2e tier=smoke` -->
 
 ## End-to-end

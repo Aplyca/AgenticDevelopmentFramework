@@ -10,6 +10,8 @@ specification. The requirement IDs below are the specification's.
    `ops/native/` — never over a file that's there. Then fill every `CUSTOMIZE` from facts you
    verified, so the result meets the specification for this project:
    - the app's service, its container port, its Dockerfile, and its dev command;
+   - the Dockerfile's `base` stage (D7): the manifests, the install, and the path of the package
+     manager's cache in the install's cache mount;
    - each backing service the code uses (its client library, the variable its URL comes from),
      pinned, with a healthcheck the app's `depends_on` waits on;
    - every variable the code reads: by name in `.env.example`, and in container form in its
@@ -28,10 +30,11 @@ specification. The requirement IDs below are the specification's.
      passes `t` to the test runner as its filter, and `lint` and `format` pass `f` as the files
      (C3). Each from the project's package manifest, README, or docs — never a guess at the stack.
      A project that never runs natively keeps `ops/native/Makefile` as the template wrote it;
-   - the production build, `make prod` (C11): the Dockerfile's `prod` stage — the build command and
-     the production server, as the project's deploy runs them — `web-prod`'s port and
+   - the production build, `make prod` (C11): the Dockerfile's `build` and `prod` stages — the build
+     command, the step that drops the development dependencies, and the production server, as the
+     project's deploy runs them, and an `ENV` the server needs set in `prod` — `web-prod`'s port and
      `environment:`, and `NATIVE_PROD_CMD`. A project with no production-like run deletes the task
-     in both mode files, the service, and the stage.
+     in both mode files, the service, and the two stages.
 
    Then `chmod +x ops/docker/guard.sh ops/docker/launch-json.sh ops/native/native.sh`, and make sure
    `.gitignore` has `.env`, `ops/native/.run/`, and `.claude/launch.json` (P8).
