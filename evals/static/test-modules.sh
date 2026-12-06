@@ -481,6 +481,8 @@ check "compose.yaml: the app and the tools hide the worktrees nested in the chec
     "[ \$(grep -c '^    tmpfs:\$' '$TPL/compose.yaml') -eq 2 ] && [ \$(grep -c '^      - /app/.claude/worktrees\$' '$TPL/compose.yaml') -eq 2 ]"
 check "compose.yaml: the app and the tools mount this checkout's dependency volume; only the tools mount the shared cache, external with a fixed name (D7)" \
     "[ \$(grep -c '^      - deps:' '$TPL/compose.yaml') -eq 2 ] && [ \$(grep -c '^      - deps-cache:' '$TPL/compose.yaml') -eq 1 ] && sed -n '/^  deps-cache:/,\$p' '$TPL/compose.yaml' | grep -q '^    name: ' && sed -n '/^  deps-cache:/,\$p' '$TPL/compose.yaml' | grep -q '^    external: true'"
+check "Dockerfile: the image's install keeps the package manager's cache in a cache mount, out of the layer every image starts from (D7)" \
+    "sed -n '/^FROM runtime AS base/,/^FROM /p' '$TPL/ops/docker/web/Dockerfile' | grep -q '^RUN --mount=type=cache,target=<package manager cache> <install command>\$'"
 # D7: the shared cache is external, so no checkout's down -v removes it and none owns it; each task
 # that starts the tools creates it first, by the name compose.yaml gives it, after the guard (C6).
 d7=""

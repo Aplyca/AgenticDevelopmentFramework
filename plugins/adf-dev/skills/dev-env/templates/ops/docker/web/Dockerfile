@@ -13,10 +13,12 @@ WORKDIR /app
 
 # The dependencies. CUSTOMIZE: the manifests, then the install, so the layer is rebuilt only when
 # they change. It fills a new dependency volume (compose.yaml's deps); make deps keeps that volume up
-# to date.
+# to date. The package manager's cache goes in a cache mount, not in the layer: the builder keeps it
+# for the next install, and no image carries it (D7). CUSTOMIZE: where the package manager writes its
+# cache — e.g. RUN --mount=type=cache,target=/root/.npm npm ci
 FROM runtime AS base
 COPY <manifests> ./
-RUN <install command>
+RUN --mount=type=cache,target=<package manager cache> <install command>
 
 # The app for local development: `target: dev` in compose.yaml
 FROM base AS dev

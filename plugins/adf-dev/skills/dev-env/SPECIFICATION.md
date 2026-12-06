@@ -323,6 +323,9 @@ a project misses. A project that departs from one on purpose records it, with th
     whose `down -v` deletes it with any profile, and every other project warns on each run. The tasks
     that start the tools create it first when it's missing (`docker volume create`, which changes
     nothing when it's there), reading its name from `compose.yaml`;
+  - the image's install, in the Dockerfile's `base` stage, keeps the package manager's cache in a
+    BuildKit cache mount, never in its layer: every image starts from that layer, and the builder
+    keeps the cache for the next install;
   - the folder on the host where the dependency volume mounts stays, empty: it's the mount point.
 - **D8.** **A tool that needs more of the host than D5 allows** — the Docker socket, host networking,
   a path outside the checkout, such as a local backend's CLI that starts containers of its own —

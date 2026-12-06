@@ -94,7 +94,8 @@ def fill(path, pairs):
     p.write_text(s)
 fill("ops/docker/web/Dockerfile", [
     ("FROM <image>:<version> AS runtime", "FROM node:22.18-alpine AS runtime"),
-    ("COPY <manifests> ./\nRUN <install command>", "COPY package.json ./\nRUN true"),
+    ("COPY <manifests> ./\nRUN --mount=type=cache,target=<package manager cache> <install command>",
+     "COPY package.json ./\nRUN true"),
     ('CMD ["<dev command>"]', 'CMD ["node", "app/server.mjs"]'),
     ("RUN <build command>", "RUN node scripts/build.mjs"),
     ("RUN <prune command>\n", ""),

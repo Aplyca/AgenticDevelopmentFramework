@@ -10,6 +10,8 @@ specification. The requirement IDs below are the specification's.
    `ops/native/` — never over a file that's there. Then fill every `CUSTOMIZE` from facts you
    verified, so the result meets the specification for this project:
    - the app's service, its container port, its Dockerfile, and its dev command;
+   - the Dockerfile's `base` stage (D7): the manifests, the install, and the path of the package
+     manager's cache in the install's cache mount;
    - each backing service the code uses (its client library, the variable its URL comes from),
      pinned, with a healthcheck the app's `depends_on` waits on;
    - every variable the code reads: by name in `.env.example`, and in container form in its

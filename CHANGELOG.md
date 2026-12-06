@@ -68,7 +68,13 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
       and copies `/app` from it in one layer. A later layer can't shrink an earlier one, so pruning in
       place would have kept them in the image. Now it holds no test runner, linter, Playwright
       package, or package manager cache, and an import of one at run time fails in `make prod`, not
-      in production.
+      in production. On a Node.js sample with Playwright among its development dependencies, the
+      image went from 560 MB to 251 MB.
+    - **dev-env (D7): the image's install keeps the package manager's cache out of its layer,** in a
+      BuildKit cache mount (`RUN --mount=type=cache,target=<package manager cache> <install command>`).
+      On the same sample, npm's cache was 202 MB of the install layer, more than `node_modules`; the
+      `base`, `dev`, and `tools` images no longer carry it, and the builder keeps it for the next
+      lockfile change.
     - **The testing rule:** § Strategy's layers include the browser, § What NOT to test says how a
       responsive layout is tested, and § Tiers and feature suites names the browser project.
   - **Where:** `plugins/adf-dev/skills/unit/{SPECIFICATION,SKILL,set-up,browser}.md`,
@@ -93,6 +99,8 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
       `COPY --from=build /app ./`, the `EXPOSE`, and the `CMD`. Move any `ENV` the build stage sets
       into `prod`, and copy anything the install writes outside `/app`. Then run `make prod` and
       check that the app answers.
+    - **D7:** add a cache mount to the install's `RUN`, at the path where the package manager
+      writes its cache — e.g. `RUN --mount=type=cache,target=/root/.npm npm ci` — then `make build`.
     - A tools service with `ipc: host` is a D5 gap.
   - **None otherwise:** the browser project is opt-in. `/adf-dev:unit browser` adds it, through
     triage.
