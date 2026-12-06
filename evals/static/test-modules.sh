@@ -473,8 +473,8 @@ check "make build, docker mode: rebuilds the images, the tools' too, then brings
     "echo \"\$out\" | grep -q 'compose --profile tools build\$' && echo \"\$out\" | sed '1,/--profile tools build/d' | grep -q 'deps'"
 out=$(stack make -n build DEV_MODE=native SERVICES=none 2>&1)
 check "make build, native mode: installs the dependencies on the host, as make deps does (C3)" "echo \"\$out\" | grep -q 'CUSTOMIZE: the install command'"
-check "compose.yaml: the tools service is in the tools profile, built from the Dockerfile's tools stage (D6)" \
-    "grep -A1 '^  tools:' '$TPL/compose.yaml' | grep -q 'profiles: \\[tools\\]' && grep -q 'target: tools' '$TPL/compose.yaml' && grep -q '^FROM dev AS tools' '$TPL/ops/docker/web/Dockerfile'"
+check "compose.yaml: the tools service is in the tools profile, built from the Dockerfile's tools stage, which builds on the dependency install (D6)" \
+    "grep -A1 '^  tools:' '$TPL/compose.yaml' | grep -q 'profiles: \\[tools\\]' && grep -q 'target: tools' '$TPL/compose.yaml' && grep -q '^FROM base AS tools' '$TPL/ops/docker/web/Dockerfile' && grep -q '^FROM base AS dev' '$TPL/ops/docker/web/Dockerfile' && grep -q '^FROM <image>:<version> AS base' '$TPL/ops/docker/web/Dockerfile'"
 check "compose.yaml: neither the app nor the tools service gets the Docker socket or the host's network (D5)" \
     "! grep -qE 'docker\\.sock|network_mode|privileged|pid: host' '$TPL/compose.yaml'"
 check "compose.yaml: the app and the tools hide the worktrees nested in the checkout behind an empty tmpfs (D5)" \

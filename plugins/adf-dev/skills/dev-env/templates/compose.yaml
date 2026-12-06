@@ -63,6 +63,10 @@ services:
       context: .
       dockerfile: ops/docker/web/Dockerfile
       target: tools
+    # With the unit module's browser project: shared memory for Chromium, and an init that reaps its
+    # processes (its B6) — never ipc: host (D5)
+    # shm_size: 1gb
+    # init: true
     environment:
       # The app's variables, so a test or a migration reaches what the app does
       <<: *app-environment

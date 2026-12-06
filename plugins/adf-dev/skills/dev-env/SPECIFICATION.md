@@ -287,15 +287,20 @@ a project misses. A project that departs from one on purpose records it, with th
 - **D4.** Data lives in named volumes.
 - **D5.** The app's service and the tools service get nothing of the host but the checkout. Their
   volumes are the checkout and named volumes — never the Docker socket, the home directory, or
-  another path outside the checkout — and neither is `privileged` or has `pid: host` or
-  `network_mode: host`. The worktrees nested in the checkout, `.claude/worktrees/`, are hidden
+  another path outside the checkout — and neither is `privileged` or has `pid: host`, `ipc: host`,
+  or `network_mode: host`. A browser in `tools` gets `shm_size` instead (the `unit` specification's
+  B6). The worktrees nested in the checkout, `.claude/worktrees/`, are hidden
   behind an empty `tmpfs` mounted over that folder: they're other checkouts, and in the main
   checkout the mount would hand every one of them, `.env` included, to the container. `make run` runs any command in the tools service without a prompt (C10),
   and the app's code runs in the app's, so what either reaches is what an agent reaches. A project whose app needs one of those adds `Bash(make run *)` to
   `permissions.ask` in `.claude/settings.json` and records the exception. No hook checks this: the audit does.
 - **D6.** **Docker mode's tools run in a service of their own, `tools`:**
   - in Compose's `tools` profile, so `make up` never starts it, built from the app Dockerfile's
-    `tools` stage — the app's runtime and dependencies, and whatever only the checks need;
+    `tools` stage — the app's runtime and dependencies, and whatever only the checks need. The stage
+    builds on the dependency install (`FROM base`), not on the app's image (`dev`): the checkout is
+    mounted over it, so it needs no copy of the code, a code change never rebuilds what it adds,
+    and every checkout with the same lockfile shares its layers. With the `unit` module's browser
+    project, the browser is among what it adds (that specification's B6);
   - with the whole checkout mounted where the app's service mounts it, so a check sees every file as
     it is on disk, tests and config the app's mount leaves out included;
   - with the app's variables, in container form, so a test or a migration reaches the backing

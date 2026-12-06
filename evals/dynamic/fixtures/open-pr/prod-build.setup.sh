@@ -93,7 +93,7 @@ def fill(path, pairs):
         s = s.replace(old, new, 1)
     p.write_text(s)
 fill("ops/docker/web/Dockerfile", [
-    ("FROM <image>:<version> AS dev", "FROM node:22.18-alpine AS dev"),
+    ("FROM <image>:<version> AS base", "FROM node:22.18-alpine AS base"),
     ("COPY <manifests> ./\nRUN <install command>", "COPY package.json ./\nRUN true"),
     ('CMD ["<dev command>"]', 'CMD ["node", "app/server.mjs"]'),
     ("RUN <build command>", "RUN node scripts/build.mjs\nENV NODE_ENV=production"),

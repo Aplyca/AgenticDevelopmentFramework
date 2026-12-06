@@ -12,7 +12,10 @@ below are the specification's.
    pinned exactly; `vitest.config.ts` with the `unit` and `integration` projects; the five scripts;
    and `docs/TEST-SUITES.md`. With the `docker` module, add `make test tier= suite=` to each mode's
    `Makefile`, running the scripts in that mode, and `make help` lists it. Never over a file that's
-   there: when another runner exists, say what moving to Vitest changes and ask first.
+   there: when another runner exists, say what moving to Vitest changes and ask first. When a
+   component needs a real browser to test (B1) — a complex form, a modal, a responsive layout —
+   propose the browser project; on the developer's yes, follow
+   `<this skill's base directory>/browser.md` from its step 3 once this step is done.
 4. **Tag what exists.** For each feature suite, pick one test per critical behavior as `@smoke` and each
    delivered feature's main criterion as `@critical` — a title change, never a body change.
 5. **Prove it.** Run `test:smoke`, `test:critical`, `test`, and a feature suite run. For one test per tier,

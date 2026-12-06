@@ -31,6 +31,55 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     Either way, a line in it that sets process goes through the compatibility pass.
   - **Overwrite:** `docs/MCP-INTEGRATION.md` and `docs/MEMORY-STRATEGY.md` on a committed install;
     packaged, they come with the plugin.
+- **The unit module gains an opt-in browser project for component tests**
+  ([#214](https://github.com/aplyca/AgenticDevelopmentFramework/issues/214); decision
+  [0103](docs/decisions/0103-a-browser-project-for-component-tests.md)).
+  - **What:** a third Vitest project, `browser` — Vitest browser mode with the Playwright provider —
+    for components whose behavior a simulated DOM can't show: layout, media queries, focus, the
+    keyboard. The unit specification gains § Browser project, B1–B8.
+    - **Layout and layers (S2, S4, F2):** browser tests are `*.browser.test.ts(x)` in their feature
+      suite's folder; `unit` excludes them and `*.int.test.ts`, keeping Vitest's default excludes.
+      The cheapest layer that proves a behavior is node, then a simulated DOM, then the browser,
+      then end to end; a jsdom test that mocks `matchMedia` or focus proves the mock.
+    - **Browsers (B3):** Chromium always, as the instance named `browser`; WebKit where Safari
+      matters, as `browser-webkit`. WebKit on Linux isn't Safari, and a green run isn't Safari
+      sign-off.
+    - **Tiers (T3, B4):** a browser test is `@critical` at most. `test:smoke` names the `unit` and
+      `integration` projects, so a smoke run never starts a browser; with WebKit, `test:critical`
+      leaves `browser-webkit` to the regression tier.
+    - **Configuration (B2, B5):** `headless: true`, since Vitest's default opens a window outside CI;
+      failure screenshots in a git-ignored folder; elements found by role, assertions on what a
+      person perceives, no visual comparison.
+    - **Docker mode (B6):** a glibc base, since Playwright doesn't run on musl; the browser in the
+      `tools` stage only, at `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`; `make deps` builds the tools
+      image first, so a `playwright` upgrade brings its browser; the tools service gets
+      `shm_size: 1gb` and `init: true`. Native mode and CI install the browser (B7, B8).
+    - **`/adf-dev:unit browser`** adds the project to a suite, from a new mode file, `browser.md`;
+      `set up` offers it. The skill's Safety, Rationalizations, and Verification name it.
+    - **dev-env (D5, D6):** for every Docker-mode project, the Dockerfile's `tools` stage builds on
+      the dependency install (`FROM base`), not on `dev`, so a code change never rebuilds what it
+      adds and every checkout with the same lockfile shares its layers. The template gains a `base`
+      stage, and its `compose.yaml` the tools service's browser settings, commented out. D5 forbids
+      `ipc: host` on the app's and the tools service.
+    - **The testing rule:** § Strategy's layers include the browser, § What NOT to test says how a
+      responsive layout is tested, and § Tiers and feature suites names the browser project.
+  - **Where:** `plugins/adf-dev/skills/unit/{SPECIFICATION,SKILL,set-up,browser}.md`,
+    `plugins/adf-dev/skills/dev-env/SPECIFICATION.md`,
+    `plugins/adf-dev/skills/dev-env/templates/{compose.yaml,ops/docker/web/Dockerfile}`,
+    `skeleton/.claude/rules/testing.md`, `modules/unit/MODULE.md`, `docs/SKILLS-REFERENCE.md`,
+    decisions 0058 and 0084 (status), `evals/static/test-modules.sh`, and the `open-pr` prod-build
+    fixture.
+
+  **Upgrade impact:**
+  - **Overwrite:** the plugins; committed install, `.claude/skills/unit/` (with the new
+    `browser.md`) and `.claude/skills/dev-env/`. `.claude/rules/testing.md`: three sentences change;
+    keep the project's commands under § Tiers and feature suites.
+  - **Merge, with the docker module:** the app's Dockerfile. Name the first stage `base`, put
+    `FROM base AS dev` before `COPY . .`, and build `tools` `FROM base` (D6). `/adf-dev:dev-env`'s
+    audit names the gap; until it's made, nothing breaks — the tools image is just rebuilt with each
+    code change. A tools service with `ipc: host` is a D5 gap.
+  - **None otherwise:** the browser project is opt-in. `/adf-dev:unit browser` adds it, through
+    triage.
 
 ## v2.13.1 — 2026-12-02 — The upgrade asks about permission changes once
 

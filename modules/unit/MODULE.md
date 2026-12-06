@@ -27,6 +27,17 @@ npm test -- --project integration          # the integration layer, everything
 make test tier=critical suite=billing       # with the docker module, in the configured mode
 ```
 
+## The browser project (opt-in)
+
+A simulated DOM (`jsdom`, `happy-dom`) has no layout, no media queries, and only partial focus
+handling. Where a component's behavior needs a real browser to prove — a form's keyboard flow, a
+modal's focus trap, a responsive layout — `/unit browser` adds a third Vitest project, `browser`:
+Vitest browser mode with the Playwright provider, Chromium, and WebKit where Safari matters
+([decision 0103](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0103-a-browser-project-for-component-tests.md)).
+Its tests are `*.browser.test.tsx`, in their feature suite's folder, `@critical` at most, and a smoke
+run never starts the browser. With the `docker` module, the browser runs in the tools container,
+which needs a glibc base image: Playwright doesn't run on Alpine.
+
 ## What it adds
 
 | File | Purpose |
@@ -68,7 +79,10 @@ you to choose and fills these, for you to review:
 3. **`AGENTS.md` § Quick reference** — the tier and feature suite commands.
 
 CI runs `test:critical` on every pull request and `test:regression` nightly: add the jobs to your
-pipeline. The framework's CI files carry no test job.
+pipeline. The framework's CI files carry no test job. With the browser project, each job installs
+the browser before the run — `npx --no-install playwright install --with-deps --only-shell chromium`,
+and `webkit` in the nightly job where the project runs WebKit — or runs in the Playwright image of
+the same version.
 
 ## Prerequisites
 
