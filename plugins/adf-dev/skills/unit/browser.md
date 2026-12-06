@@ -10,8 +10,8 @@ developer chose the browser project. The requirement IDs below are the specifica
    the focus, the keyboard (B1) — and the browsers: Chromium, and WebKit only where Safari matters
    (B3). List the packages and their versions (B2): `@vitest/browser-playwright` at Vitest's own
    version, `playwright` at its newest release at least two weeks old, and the UI framework's render
-   package. In Docker mode on a musl base (Alpine), say what moves to glibc: the `base` stage, and
-   `prod` with it unless it gets a base of its own (B6). The developer decides. Wait.
+   package. In Docker mode on a musl base (Alpine), say what moves to glibc: the `runtime` stage, and
+   with it every image, the production one included (B6). The developer decides. Wait.
 3. **Write the configuration (S2, B2–B4).**
    - In `vitest.config.ts`, add the `browser` project: `*.browser.test.ts` and `*.browser.test.tsx`,
      `enabled: true`, `provider: playwright()`, `headless: true`, the instances with their names,
@@ -21,7 +21,7 @@ developer chose the browser project. The requirement IDs below are the specifica
    - Add the packages, pinned exactly, with the project's package manager, so the lockfile changes
      with them — in Docker mode through `make run`, never on the host (`/adf-dev:dev-env`'s M11).
 4. **Install the browser where the tests run.**
-   - **Docker mode (B6).** In the app's Dockerfile: the glibc base for `base`, the `tools` stage
+   - **Docker mode (B6).** In the app's Dockerfile: the glibc image for `runtime`, the `tools` stage
      built `FROM base` (`/adf-dev:dev-env`'s D6), and in it `PLAYWRIGHT_BROWSERS_PATH` and the
      browser install. In `compose.yaml`'s tools service: `shm_size: 1gb` and `init: true`. In
      `ops/docker/Makefile`, `deps` builds the tools image first. Then `make build`, which rebuilds

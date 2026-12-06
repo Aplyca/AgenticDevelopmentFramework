@@ -87,8 +87,8 @@ services:
         condition: service_healthy
 
   # Optional: the app's production build, served beside the dev server by `make prod` only — the prod
-  # profile keeps `make up` from starting it. Delete it, with the prod task and the Dockerfile's prod
-  # stage, if the project has no production-like run.
+  # profile keeps `make up` from starting it. Delete it, with the prod task and the Dockerfile's build
+  # and prod stages, if the project has no production-like run.
   web-prod:
     profiles: [prod]
     build:

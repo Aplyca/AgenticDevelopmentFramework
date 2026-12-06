@@ -44,8 +44,8 @@ urls: ## Where each service is now, and its health — Docker picks the ports .e
 	@$(COMPOSE) ps $(APP) --format '{{range .Publishers}}{{if .PublishedPort}}The app: http://localhost:{{.PublishedPort}} {{end}}{{end}}'
 	@$(COMPOSE) ps $(APP)-prod --format '{{range .Publishers}}{{if .PublishedPort}}The production build: http://localhost:{{.PublishedPort}} {{end}}{{end}}' 2>/dev/null || true
 
-# Optional (C11): delete it, with the $(APP)-prod service and the Dockerfile's prod stage, if the
-# project has no production-like run.
+# Optional (C11): delete it, with the $(APP)-prod service and the Dockerfile's build and prod stages,
+# if the project has no production-like run.
 prod: env guard ## Build the app for production and serve it beside the dev server, then show where; make logs s=web-prod
 	$(COMPOSE) --profile prod up -d --build --wait $(APP)-prod
 	@$(LAUNCH_JSON)

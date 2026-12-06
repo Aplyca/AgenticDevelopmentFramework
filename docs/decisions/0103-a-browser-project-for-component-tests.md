@@ -48,10 +48,14 @@ worktree: a browser there would cost each worktree its own few hundred megabytes
   elements the way a person does and assert what a person perceives — never a style. Visual
   comparison isn't part of it.
 - **Docker mode:**
-  - a glibc base for the Dockerfile's `base` stage, which `dev` and `tools` build on, since they
-    share the dependency volume;
-  - the browser and its system libraries in the `tools` stage only, never in `dev`, which `prod`
-    builds on, at `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, outside the checkout and the volume;
+  - a glibc image for the Dockerfile's `runtime` stage, which every other stage starts from, since
+    `dev` and `tools` share the dependency volume;
+  - the browser and its system libraries in the `tools` stage only, never in `dev`, which the
+    production build starts from, at `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, outside the
+    checkout and the volume;
+  - the production image starts over from `runtime` and copies in, in one layer, the app the
+    `build` stage built and pruned of its development dependencies (dev-env's C11), so Playwright's
+    packages, like the test runner's, never reach it — for every project, in the template;
   - the `tools` stage builds on the dependency install, not on `dev` — for every project, in the
     template and in D6 — so a code change never rebuilds what it adds, and checkouts with the same
     lockfile share its layers;
@@ -72,14 +76,19 @@ worktree: a browser there would cost each worktree its own few hundred megabytes
   - Docker mode: the tools image gains the browser and its system libraries, roughly half a gigabyte
     to 0.8 GB, once per machine for each lockfile.
   - A lockfile change rebuilds the browser's layers, about a minute.
-  - Moving an Alpine base to glibc grows the images by the base's difference, `prod`'s too when it
-    builds on `dev`.
+  - Moving an Alpine base to glibc grows the images by the base's difference, the production
+    image's too: it runs the app installed on that base.
   - CI: the job that runs `test:critical` installs the browser first, roughly one to two minutes per
     pull request.
   - A browser test file takes a few seconds against under one in jsdom.
 - Every Docker-mode project's `tools` stage moves to `FROM base`: a three-line Dockerfile change that
   `/adf-dev:dev-env`'s audit names (D6). Until it's made, nothing breaks; the tools image is just
   rebuilt with each code change.
+- Every Docker-mode project with a production-like run gets a smaller production image: no
+  development dependency and no package manager cache. The merge splits the first stage into
+  `runtime` and `base`, renames `prod` to `build` with the prune after the build, and adds a `prod`
+  that copies `/app` from it; an `ENV` the build set, or a file the install writes outside `/app`,
+  moves to `prod` by hand.
 - A project that never adds the browser project changes nothing else.
 
 ## Alternatives considered
@@ -97,3 +106,6 @@ worktree: a browser there would cost each worktree its own few hundred megabytes
   every checkout's container installs from the same path, so Playwright's cleanup of browsers no
   installation uses can remove one another checkout still needs, and the volume grows with every
   version. In the image, the browser's version follows the lockfile.
+- **Pruning in the production stage that builds on `dev`.** Rejected: it keeps the development
+  dependencies out of what the server runs, but a later layer can't shrink an earlier one, so the
+  install layer below still ships them, Playwright's packages included.

@@ -58,20 +58,22 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
       `set up` offers it. The skill's Safety, Rationalizations, and Verification name it.
     - **dev-env (D5, D6):** for every Docker-mode project, the Dockerfile's `tools` stage builds on
       the dependency install (`FROM base`), not on `dev`, so a code change never rebuilds what it
-      adds and every checkout with the same lockfile shares its layers. The template gains a `base`
-      stage, and its `compose.yaml` the tools service's browser settings, commented out. D5 forbids
-      `ipc: host` on the app's and the tools service.
-    - **dev-env (C11):** the template's `prod` stage drops the development dependencies after the
-      build, as a deploy does (`RUN <prune command>`, e.g. `npm prune --omit=dev`), so the
-      production-like run carries no test runner, linter, or Playwright, and an import of one at run
-      time fails in `make prod`, not in production. It takes them out of what the server runs, not
-      out of the image's size: an image shipped as it is, that must be small, copies the pruned app
-      into a stage of its own.
+      adds and every checkout with the same lockfile shares its layers. The template gains a
+      `runtime` stage (the pinned image) and a `base` stage (the dependency install), and its
+      `compose.yaml` the tools service's browser settings, commented out. D5 forbids `ipc: host` on
+      the app's and the tools service.
+    - **dev-env (C11): a smaller production image.** The template's production build is two stages:
+      `build`, on `dev`, runs the build and then drops the development dependencies, as a deploy
+      does (`RUN <prune command>`, e.g. `npm prune --omit=dev`); `prod` starts over from `runtime`
+      and copies `/app` from it in one layer. A later layer can't shrink an earlier one, so pruning in
+      place would have kept them in the image. Now it holds no test runner, linter, Playwright
+      package, or package manager cache, and an import of one at run time fails in `make prod`, not
+      in production.
     - **The testing rule:** § Strategy's layers include the browser, § What NOT to test says how a
       responsive layout is tested, and § Tiers and feature suites names the browser project.
   - **Where:** `plugins/adf-dev/skills/unit/{SPECIFICATION,SKILL,set-up,browser}.md`,
     `plugins/adf-dev/skills/dev-env/{SPECIFICATION,set-up}.md`,
-    `plugins/adf-dev/skills/dev-env/templates/{compose.yaml,ops/docker/web/Dockerfile}`,
+    `plugins/adf-dev/skills/dev-env/templates/{compose.yaml,ops/docker/Makefile,ops/docker/web/Dockerfile}`,
     `skeleton/.claude/rules/testing.md`, `modules/unit/MODULE.md`, `docs/SKILLS-REFERENCE.md`,
     decisions 0058 and 0084 (status), `evals/static/test-modules.sh`, and the `open-pr` prod-build
     fixture.
@@ -80,11 +82,18 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
   - **Overwrite:** the plugins; committed install, `.claude/skills/unit/` (with the new
     `browser.md`) and `.claude/skills/dev-env/`. `.claude/rules/testing.md`: three sentences change;
     keep the project's commands under § Tiers and feature suites.
-  - **Merge, with the docker module:** the app's Dockerfile. Name the first stage `base`, put
-    `FROM base AS dev` before `COPY . .`, and build `tools` `FROM base` (D6). `/adf-dev:dev-env`'s
-    audit names the gap; until it's made, nothing breaks — the tools image is just rebuilt with each
-    code change. A tools service with `ipc: host` is a D5 gap. Where the deploy drops the
-    development dependencies, add the same step after the `prod` stage's build (C11).
+  - **Merge, with the docker module:** the app's Dockerfile. `/adf-dev:dev-env`'s audit names each
+    gap.
+    - **D6:** split the first stage into `runtime` (the `FROM` image and `WORKDIR`) and `base`
+      (`FROM runtime`, the manifests and the install), put `FROM base AS dev` before `COPY . .`, and
+      build `tools` `FROM base`. Until it's made, nothing breaks — the tools image is just rebuilt
+      with each code change.
+    - **C11, with a `prod` stage:** rename it `build`, add the prune after its build where the
+      deploy drops the development dependencies, and add `FROM runtime AS prod` with
+      `COPY --from=build /app ./`, the `EXPOSE`, and the `CMD`. Move any `ENV` the build stage sets
+      into `prod`, and copy anything the install writes outside `/app`. Then run `make prod` and
+      check that the app answers.
+    - A tools service with `ipc: host` is a D5 gap.
   - **None otherwise:** the browser project is opt-in. `/adf-dev:unit browser` adds it, through
     triage.
 

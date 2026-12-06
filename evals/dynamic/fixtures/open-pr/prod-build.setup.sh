@@ -93,12 +93,12 @@ def fill(path, pairs):
         s = s.replace(old, new, 1)
     p.write_text(s)
 fill("ops/docker/web/Dockerfile", [
-    ("FROM <image>:<version> AS base", "FROM node:22.18-alpine AS base"),
+    ("FROM <image>:<version> AS runtime", "FROM node:22.18-alpine AS runtime"),
     ("COPY <manifests> ./\nRUN <install command>", "COPY package.json ./\nRUN true"),
     ('CMD ["<dev command>"]', 'CMD ["node", "app/server.mjs"]'),
-    ("RUN <build command>", "RUN node scripts/build.mjs\nENV NODE_ENV=production"),
+    ("RUN <build command>", "RUN node scripts/build.mjs"),
     ("RUN <prune command>\n", ""),
-    ('CMD ["<production server command>"]', 'CMD ["node", "app/server.mjs"]'),
+    ('CMD ["<production server command>"]', 'ENV NODE_ENV=production\nCMD ["node", "app/server.mjs"]'),
 ])
 fill("ops/docker/Makefile", [
     ('\t@echo "CUSTOMIZE: the test command, with t as its filter, e.g. $(COMPOSE) exec -T $(APP) <test command> $(t)" >&2; exit 1',

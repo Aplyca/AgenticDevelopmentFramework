@@ -138,12 +138,13 @@ A project without one meets every other requirement as written.
   of it; a project that adds it records the departure.
 - **B6.** **Docker mode,** with the `docker` module: the browser runs in the `tools` service, which
   shares the app's dependency volume (`/adf-dev:dev-env`'s D6, D7).
-  - **A glibc base** — Debian or Ubuntu, a release Playwright supports — for the Dockerfile's `base`
-    stage, which `dev` and `tools` build on. Playwright's browsers don't run on musl (Alpine), and
-    the native binaries some toolchains install (SWC, esbuild) differ between musl and glibc, so the
-    app and the tools can't share one volume across them. `prod` builds on `dev` in the template, so
-    it moves too, unless the project gives it a base of its own.
-  - **The browser in the `tools` stage only,** never in `base` or `dev`, which `prod` builds on:
+  - **A glibc image** — Debian or Ubuntu, a release Playwright supports — for the Dockerfile's
+    `runtime` stage, which every other stage starts from. Playwright's browsers don't run on musl
+    (Alpine), and the native binaries some toolchains install (SWC, esbuild) differ between musl and
+    glibc, so the app and the tools can't share one volume across them. The production image moves
+    too: it runs the app the `build` stage installed on that image.
+  - **The browser in the `tools` stage only,** never in `runtime`, `base`, or `dev`, which the app's
+    service and the production build start from:
     `ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`, outside the checkout and the dependency volume
     that mount over `/app`, then
     `RUN npx --no-install playwright install --with-deps --only-shell chromium` — a headless run

@@ -161,15 +161,17 @@ a project misses. A project that departs from one on purpose records it, with th
   and the dev server doesn't, a check before a deploy — so an agent never runs the stack's build
   and start commands on the host, or switches modes, to get one (M10).
   - **Docker mode:** a service `<APP>-prod` in Compose's `prod` profile, so `make up` never starts
-    it, built from the app Dockerfile's `prod` stage — the build, then the development
-    dependencies dropped where the deploy drops them — with no source mount, and published on
-    `APP_PROD_PORT` (P1, P2). `make prod` builds and starts it beside the dev server.
+    it, built from the app Dockerfile's `prod` stage, with no source mount, and published on
+    `APP_PROD_PORT` (P1, P2). `make prod` builds and starts it beside the dev server. The stage
+    starts over from the runtime image and copies in, in one layer, the app its `build` stage built,
+    with the development dependencies dropped where the deploy drops them: the image holds nothing
+    the server doesn't run.
   - **Native mode:** `NATIVE_PROD_CMD`, the production build and server listening on `$APP_PORT`,
     runs through `native.sh` in place of the dev server, on its port, until the next `make up`.
   - `make urls` shows it, `make logs` prints its log (`s=<APP>-prod` in Docker mode), and
     `make stop` and `make down` stop it.
 
-  A project without a production-like run deletes the task, the service, and the stage. Then an
+  A project without a production-like run deletes the task, the service, and the two stages. Then an
   agent that needs one says so, and asks.
 - **C12.** **One word for each state of the local environment** — Docker's own — in the tasks, the
   docs, and what an agent says ([decision 0071](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0071-stop-the-local-environment-once-ready.md)):
@@ -391,7 +393,7 @@ a project misses. A project that departs from one on purpose records it, with th
 | The app on the host while it runs | `ops/native/.run/` |
 | Which services Claude Desktop's Browser lists | the `claude.browser: "true"` label in `compose.yaml` (P8) |
 | Their rows, while they run | `.claude/launch.json`, untracked, kept by the tasks that start and stop them (P8) |
-| How the production build is built and served | the Dockerfile's `prod` stage and `<APP>-prod` in `compose.yaml`; `NATIVE_PROD_CMD` in `ops/native/Makefile` |
+| How the production build is built and served | the Dockerfile's `build` and `prod` stages and `<APP>-prod` in `compose.yaml`; `NATIVE_PROD_CMD` in `ops/native/Makefile` |
 | How a person sets up and starts the stack, and problems met before | `docs/getting-started/DEV-SETUP.md` |
 | The commands an agent runs — start and stop, one test or file | `AGENTS.md` § Quick reference |
 | The project's conventions, its deployment targets, and anything it changed here, with why | `.claude/rules/deployment.md` |
