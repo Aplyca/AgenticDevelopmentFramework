@@ -104,6 +104,30 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     - A tools service with `ipc: host` is a D5 gap.
   - **None otherwise:** the browser project is opt-in. `/adf-dev:unit browser` adds it, through
     triage.
+- **Claude Code's `auto` window bounds the conversation; the skeleton drops its 300k cap**
+  ([decision 0104](docs/decisions/0104-claude-codes-auto-window-bounds-the-conversation.md)).
+  - **What:** the skeleton's `.claude/settings.json` no longer sets `"autoCompactWindow": 300000`.
+    From v2.1.334, Claude Code compacts a 1M model near 400K tokens on `auto`, the window Anthropic
+    tunes per model, so the default catches most of the saving the cap was for (0062). The
+    committed key also overrode each developer's `/autocompact`: the command saved the value, but
+    the session kept the project's window. The window is now the developer's, and a team that wants
+    one for everyone commits its own. `COST-MODEL.md` § Keeping sessions cheap, `/adf:cost-report`'s
+    `long-context` flag, and the README name the version and `/autocompact`; `/adf:write-plan` says
+    Claude Code compacts the conversation on its own.
+  - **Where:** `skeleton/.claude/settings.json`, `plugins/adf/docs/COST-MODEL.md`,
+    `plugins/adf/skills/{write-plan,cost-report}/SKILL.md`, `README.md`, the newsletter example,
+    decisions 0062 and 0097 (status), and `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **Merge:** `.claude/settings.json` — `/adf:upgrade`'s three-way merge drops the
+    `"autoCompactWindow": 300000` line. A project that changed the value resolves the line by hand:
+    keep it as the team's own window, or drop it.
+  - **Overwrite:** committed install: the `write-plan` and `cost-report` skills and
+    `docs/COST-MODEL.md`, as `/adf:upgrade` writes them; packaged, they come with the plugin.
+  - **Behavior on upgrade:** on Claude Code v2.1.334 or later, a session compacts near 400K tokens
+    instead of 300k; on an older version, near the full window. Update Claude Code on each machine
+    (`claude update`), and in the desktop app check the Code tab's version, which can differ from
+    the terminal's.
 
 ## v2.13.1 — 2026-12-02 — The upgrade asks about permission changes once
 

@@ -1,7 +1,9 @@
 # 0097: After the approval gate, the agent runs to a pull request ready for review — the cost step moves into the gate
 
 - **Status:** accepted; refined by [0098](0098-a-compaction-keeps-the-run-on-course.md) — the run
-  goes through an automatic compaction on course
+  goes through an automatic compaction on course; amended by
+  [0104](0104-claude-codes-auto-window-bounds-the-conversation.md) — Claude Code's `auto` window,
+  not a 300k cap, compacts the conversation
 - **Date:** 2026-11-28
 - **Amends:** [0062](0062-one-session-per-task-compact-at-the-gate.md) — the developer no longer
   takes three steps after approval; the compaction and the model switch become an optional step

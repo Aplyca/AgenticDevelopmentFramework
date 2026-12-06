@@ -906,7 +906,7 @@ check_practices() {
     file_contains "$SKILLS_DIR/implement/SKILL.md" 'One run, from the approval to a pull request ready for review' || missing+=("/implement: the approval authorizes the run to a ready pull request, with no check-ins (0097)")
     file_contains "$SKELETON/AGENTS.md" 'the approval authorizes steps 4–7' || missing+=("AGENTS.md: the approval gate authorizes the rest of the full lane (0097)")
     file_contains "$SKILLS_DIR/open-pr/SKILL.md" 'go on to ready with no stop but for a decision' || missing+=("/open-pr: the end of the run the approval authorized (0097)")
-    python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])).get("autoCompactWindow") != 300000)' "$SETTINGS" || missing+=("settings.json: caps the conversation with autoCompactWindow 300000 (0062)")
+    python3 -c 'import json,sys; sys.exit("autoCompactWindow" in json.load(open(sys.argv[1])))' "$SETTINGS" || missing+=("settings.json: sets no autoCompactWindow, so the developer's /autocompact holds (0104)")
     file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'When the compaction can.t pay back' || missing+=("/write-plan: offers only the model switch when the compaction can't pay back (0062, 0097)")
     file_contains "$REPO_ROOT/plugins/adf/docs/COST-MODEL.md" '^\*\*A phase never moves to another session\*\*' || missing+=("COST-MODEL.md: a phase never moves to another session (0062)")
     file_contains "$SKILLS_DIR/triage/SKILL.md" 'refuses a session.s change to itself' || missing+=("/triage: names the switch where the desktop app refuses it (0062)")

@@ -39,8 +39,9 @@ stays local: the script reads `~/.claude/projects/` and prints a report; nothing
      twice Sonnet 5.5 on every kind of token, cache reads included; Fable 5.2 four times on input and
      output, twice on cache reads.
    - **`long-context`** — one task per session, `/clear` between tasks; a 1M-context model lets
-     routine sessions grow far past what they need. Check that `.claude/settings.json` caps them
-     with `"autoCompactWindow"` (the skeleton sets 300000).
+     routine sessions grow far past what they need. Claude Code v2.1.334 or later compacts
+     them near 400K on `auto`; an older version, or a window kept at 1M, runs near the full window.
+     `/autocompact` shows the session's window, and `/autocompact 300k` compacts sooner.
    - **`pauses`** — each wait longer than the cache lifetime wrote the whole context again; batch
      questions into one message. The lifetime is 5 minutes, or an hour where Claude Code used the
      longer cache (a subscription's main conversation) — whose writes cost twice the input price.
