@@ -508,6 +508,8 @@ check "make prod, docker mode: builds and serves the prod profile's web-prod bes
     "echo \"\$out\" | grep -q 'compose --profile prod up -d --build --wait web-prod\$' && echo \"\$out\" | grep -q 'urls' && echo \"\$out\" | sed '/--profile prod up/,\$d' | grep -q 'guard.sh'"
 check "make prod, docker mode: the service is in the prod profile, so make up never starts it (C11)" \
     "grep -A1 '^  web-prod:' '$TPL/compose.yaml' | grep -q 'profiles: \\[prod\\]' && grep -q 'target: prod' '$TPL/compose.yaml' && grep -q '^FROM dev AS prod' '$TPL/ops/docker/web/Dockerfile'"
+check "make prod, docker mode: the prod stage drops the development dependencies after the build, as a deploy does (C11)" \
+    "sed -n '/^RUN <build command>/,\$p' '$TPL/ops/docker/web/Dockerfile' | grep -q '^RUN <prune command>'"
 out=$(stack make -n stop 2>&1)
 check "make stop, docker mode: stops the stack, the production build too, and removes nothing (0071)" \
     "echo \"\$out\" | grep -q 'compose --profile prod stop\$' && ! echo \"\$out\" | grep -qE ' down| rm |-v( |\$)' && echo \"\$out\" | sed '/--profile prod stop/,\$d' | grep -q 'guard.sh'"

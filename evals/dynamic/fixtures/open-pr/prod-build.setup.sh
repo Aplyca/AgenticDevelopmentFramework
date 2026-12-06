@@ -97,6 +97,7 @@ fill("ops/docker/web/Dockerfile", [
     ("COPY <manifests> ./\nRUN <install command>", "COPY package.json ./\nRUN true"),
     ('CMD ["<dev command>"]', 'CMD ["node", "app/server.mjs"]'),
     ("RUN <build command>", "RUN node scripts/build.mjs\nENV NODE_ENV=production"),
+    ("RUN <prune command>\n", ""),
     ('CMD ["<production server command>"]', 'CMD ["node", "app/server.mjs"]'),
 ])
 fill("ops/docker/Makefile", [

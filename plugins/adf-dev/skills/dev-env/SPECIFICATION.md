@@ -161,7 +161,8 @@ a project misses. A project that departs from one on purpose records it, with th
   and the dev server doesn't, a check before a deploy — so an agent never runs the stack's build
   and start commands on the host, or switches modes, to get one (M10).
   - **Docker mode:** a service `<APP>-prod` in Compose's `prod` profile, so `make up` never starts
-    it, built from the app Dockerfile's `prod` stage, with no source mount, and published on
+    it, built from the app Dockerfile's `prod` stage — the build, then the development
+    dependencies dropped where the deploy drops them — with no source mount, and published on
     `APP_PROD_PORT` (P1, P2). `make prod` builds and starts it beside the dev server.
   - **Native mode:** `NATIVE_PROD_CMD`, the production build and server listening on `$APP_PORT`,
     runs through `native.sh` in place of the dev server, on its port, until the next `make up`.

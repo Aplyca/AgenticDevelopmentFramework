@@ -61,10 +61,16 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
       adds and every checkout with the same lockfile shares its layers. The template gains a `base`
       stage, and its `compose.yaml` the tools service's browser settings, commented out. D5 forbids
       `ipc: host` on the app's and the tools service.
+    - **dev-env (C11):** the template's `prod` stage drops the development dependencies after the
+      build, as a deploy does (`RUN <prune command>`, e.g. `npm prune --omit=dev`), so the
+      production-like run carries no test runner, linter, or Playwright, and an import of one at run
+      time fails in `make prod`, not in production. It takes them out of what the server runs, not
+      out of the image's size: an image shipped as it is, that must be small, copies the pruned app
+      into a stage of its own.
     - **The testing rule:** § Strategy's layers include the browser, § What NOT to test says how a
       responsive layout is tested, and § Tiers and feature suites names the browser project.
   - **Where:** `plugins/adf-dev/skills/unit/{SPECIFICATION,SKILL,set-up,browser}.md`,
-    `plugins/adf-dev/skills/dev-env/SPECIFICATION.md`,
+    `plugins/adf-dev/skills/dev-env/{SPECIFICATION,set-up}.md`,
     `plugins/adf-dev/skills/dev-env/templates/{compose.yaml,ops/docker/web/Dockerfile}`,
     `skeleton/.claude/rules/testing.md`, `modules/unit/MODULE.md`, `docs/SKILLS-REFERENCE.md`,
     decisions 0058 and 0084 (status), `evals/static/test-modules.sh`, and the `open-pr` prod-build
@@ -77,7 +83,8 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
   - **Merge, with the docker module:** the app's Dockerfile. Name the first stage `base`, put
     `FROM base AS dev` before `COPY . .`, and build `tools` `FROM base` (D6). `/adf-dev:dev-env`'s
     audit names the gap; until it's made, nothing breaks — the tools image is just rebuilt with each
-    code change. A tools service with `ipc: host` is a D5 gap.
+    code change. A tools service with `ipc: host` is a D5 gap. Where the deploy drops the
+    development dependencies, add the same step after the `prod` stage's build (C11).
   - **None otherwise:** the browser project is opt-in. `/adf-dev:unit browser` adds it, through
     triage.
 

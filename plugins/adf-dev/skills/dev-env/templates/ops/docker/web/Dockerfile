@@ -39,5 +39,11 @@ CMD ["sh"]
 FROM dev AS prod
 # CUSTOMIZE: the production build command
 RUN <build command>
+# CUSTOMIZE: drop the development dependencies the build needed, as the deploy does — e.g.
+# `npm prune --omit=dev` — so the server runs without the test runner, the linters, or Playwright,
+# and an import of one at run time fails here, not in production. Delete the line if the deploy
+# keeps them. The image isn't smaller for it: the install layer below still holds them, so an image
+# shipped as it is, that must be small, copies the pruned app into a stage of its own.
+RUN <prune command>
 # CUSTOMIZE: the production server, listening on every interface
 CMD ["<production server command>"]
