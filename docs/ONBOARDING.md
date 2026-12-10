@@ -324,7 +324,9 @@ framework's own [decision records](decisions/README.md) are examples.
 - **The ticket is for stakeholders; the pull request is for the developer.** On the task you hand
   it, the agent moves the status and posts the outcome — in review, delivered — on its own, and
   shows you the text. Anything that asks the requester for something waits for your yes to the
-  exact text, every time, and so does any write on another task.
+  exact text, every time, and so does any write on another task. In between, once the pull request
+  is ready, each push gets one comment there saying what changed and why — for you and the
+  reviewers, not the requester. ([decision 0112](decisions/0112-a-comment-for-each-push-after-ready.md))
 - **Link, don't copy** — the tracker and the repository have different audiences and access.
 
 Tracker-originated work — light changes included — updates the task's followers at four moments:
