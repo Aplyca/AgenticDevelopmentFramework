@@ -827,6 +827,8 @@ check_lanes() {
     file_contains "$SKILLS_DIR/review/SKILL.md" 'Check the lane' || missing+=("/review: lane check")
     file_contains "$SKILLS_DIR/review/SKILL.md" '`/code-review medium` in the careful lane, `/code-review high` in the full lane' && file_contains "$SKILLS_DIR/review/SKILL.md" 'never `--max-findings`' \
         || missing+=("/review: correctness by /code-review in the careful and full lanes, given its level and nothing else (0108)")
+    file_contains "$SKILLS_DIR/review/SKILL.md" 'start the reviewers the lane requires before you read the diff' && file_contains "$SKILLS_DIR/review/SKILL.md" "A required reviewer you didn't" \
+        || missing+=("/review: the lane's reviewers start before its own read, and one it skips blocks approval (0109)")
     file_contains "$HOOKS_DIR/config.sh" '^CAREFUL_GLOBS=' || missing+=("config.sh: CAREFUL_GLOBS")
     grep -q 'careful-paths.sh' "$SETTINGS" || missing+=("settings.json: careful-paths hook")
     file_contains "$HOOKS_DIR/config.sh" '^TRIAGE_FIRST=' || missing+=("config.sh: TRIAGE_FIRST")
@@ -912,14 +914,14 @@ check_practices() {
     file_contains "$TEMPLATES/spec.md" '^### End-user docs' || missing+=("spec template: Documentation › End-user docs (0048)")
     file_contains "$SKILLS_DIR/wrap-up/modules.md" '`end-user-docs` module, the pull request merged' || missing+=("/wrap-up: offers to publish end-user docs only with the end-user-docs module (0048)")
     file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'The started and delivered updates post on their own' || missing+=("/stakeholder-update: updates that inform post on their own; a message that asks the requester for something is a draft (0073, 0100)")
-    # The review update waits for the developer's review; a visible change's carries screenshots (0109).
-    file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'The review update posts on the' || missing+=("/stakeholder-update: the review update posts on the developer's word (0109)")
+    # The review update waits for the developer's review; a visible change's carries screenshots (0110).
+    file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'The review update posts on the' || missing+=("/stakeholder-update: the review update posts on the developer's word (0110)")
     file_contains "$SKILLS_DIR/stakeholder-update/review.md" '^## When it goes out' && file_contains "$SKILLS_DIR/stakeholder-update/review.md" 'Post it on the developer.s word' \
-        || missing+=("/stakeholder-update review.md: drafted at ready, posted on the developer's word (0109)")
-    file_contains "$SKILLS_DIR/open-pr/tracker.md" 'Draft it now, and post it on the developer.s word' || missing+=("/open-pr tracker.md: drafts the review update for the developer's word (0109)")
+        || missing+=("/stakeholder-update review.md: drafted at ready, posted on the developer's word (0110)")
+    file_contains "$SKILLS_DIR/open-pr/tracker.md" 'Draft it now, and post it on the developer.s word' || missing+=("/open-pr tracker.md: drafts the review update for the developer's word (0110)")
     file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" 'The review update of a change people see' && file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" 'Neither shows the change' \
-        || missing+=("/stakeholder-update screenshots.md: a visible change's review update carries screenshots, taken locally when the preview can't show it (0109)")
-    file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'A change request.s gate drafts one only when' || missing+=("/write-plan: a change request's gate drafts a planned update only when it changes what was told (0109)")
+        || missing+=("/stakeholder-update screenshots.md: a visible change's review update carries screenshots, taken locally when the preview can't show it (0110)")
+    file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'A change request.s gate drafts one only when' || missing+=("/write-plan: a change request's gate drafts a planned update only when it changes what was told (0110)")
     ! grep -rqE 'gh pr comment|glab mr note' "$SKILLS_DIR/stakeholder-update" || missing+=("/stakeholder-update: posts nothing on the pull request (0053)")
     file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" '\[Screenshot N: <what it shows>\]' || missing+=("/stakeholder-update: a placeholder where an image the tracker can't inline goes (0053)")
     file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" 'Never upload the images to the task' || missing+=("/stakeholder-update: never attaches images to the task to embed them (0053)")

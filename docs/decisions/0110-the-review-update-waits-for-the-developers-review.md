@@ -1,4 +1,4 @@
-# 0109: The review update waits for the developer's review, carries screenshots of a visible change, and a change request's gate posts a planned update only when it changes what was told
+# 0110: The review update waits for the developer's review, carries screenshots of a visible change, and a change request's gate posts a planned update only when it changes what was told
 
 - **Status:** accepted
 - **Date:** 2026-12-10

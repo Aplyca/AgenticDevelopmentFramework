@@ -11,7 +11,7 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
-- **The review update waits for the developer's review, and a visible change's carries screenshots** ([#239](https://github.com/aplyca/AgenticDevelopmentFramework/issues/239), [#240](https://github.com/aplyca/AgenticDevelopmentFramework/issues/240), [decision 0109](docs/decisions/0109-the-review-update-waits-for-the-developers-review.md)).
+- **The review update waits for the developer's review, and a visible change's carries screenshots** ([#239](https://github.com/aplyca/AgenticDevelopmentFramework/issues/239), [#240](https://github.com/aplyca/AgenticDevelopmentFramework/issues/240), [decision 0110](docs/decisions/0110-the-review-update-waits-for-the-developers-review.md)).
   - **What:** in an adopting project, one task got six updates in a day, and the requester was twice
     asked to try a version the developer hadn't reviewed yet. Review updates for new filters went
     out as text only: the agent judged the numbered steps enough, and on ClickUp an update that
@@ -46,6 +46,29 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     committed install; packaged, they come with the plugin.
   - A project whose *Images in comments* setting already says the review update carries
     placeholders needs no change there.
+
+- **`/adf:review` starts the reviewers its lane requires before it reads the diff itself** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0109](docs/decisions/0109-review-starts-its-reviewers-first.md)).
+  - **Why:** in the review eval, `/adf:review` skipped `/code-review` and `@adf:security-reviewer`
+    in 5 of 6 careful and full runs. It had already read the diff, and judged them redundant. In
+    the fast lane, two of three runs said they had followed a changed component to its callers
+    without searching, and missed the caller it broke.
+  - **What:**
+    - **Step 2 starts them.** It reads the commits and the changed files, takes the lane, and
+      starts `@adf:security-reviewer` (authorization, personal data, payments) and, in the careful
+      and full lanes, `/code-review` at the lane's level, before it reads the full diff. Steps 3
+      and 7 keep their numbers.
+    - **A required reviewer the skill skips means the verdict can't be approve.** One that fails,
+      or that the tool doesn't have, is done inline and named under what wasn't reviewed.
+    - **The fast lane's inline read searches for callers** of each function, component, or type
+      whose signature or behavior changed, and names the search.
+    - A rationalization, a red flag, and two verification lines hold the order. Decision 0109 also
+      corrects 0108: `/code-review` at `low`–`high` doesn't verify its findings.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`; decisions 0108 (status) and 0109; a static
+    check in `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/skills/review/SKILL.md` on a committed install; packaged, it comes with
+    the plugin.
 
 - **A session eval that compares reviewers on the same diffs** (framework evals,
   [#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220),

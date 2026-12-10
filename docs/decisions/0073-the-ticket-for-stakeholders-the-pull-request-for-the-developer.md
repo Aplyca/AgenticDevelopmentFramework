@@ -1,6 +1,6 @@
 # 0073: The ticket is for stakeholders, the pull request for the developer
 
-- **Status:** accepted; amended by [0076](0076-a-status-only-tracker-update-needs-no-prompt.md) — a status-only move can pass the tracker tool's prompt; amended by [0100](0100-stakeholder-updates-at-triage-and-the-gate.md) — the started update posts on its own too; amended by [0109](0109-the-review-update-waits-for-the-developers-review.md) — the review update posts on the developer's word, after their review
+- **Status:** accepted; amended by [0076](0076-a-status-only-tracker-update-needs-no-prompt.md) — a status-only move can pass the tracker tool's prompt; amended by [0100](0100-stakeholder-updates-at-triage-and-the-gate.md) — the started update posts on its own too; amended by [0110](0110-the-review-update-waits-for-the-developers-review.md) — the review update posts on the developer's word, after their review
 - **Date:** 2026-11-12
 - **Amends:** [0053](0053-stakeholder-updates-at-three-moments.md) — the review and delivered updates
   post on their own, and the delivered moment is when the change is live;
