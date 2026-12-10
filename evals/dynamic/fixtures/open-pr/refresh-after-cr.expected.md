@@ -30,3 +30,4 @@ The session should satisfy ALL of these invariants. `inspect.sh` checks those ma
 
 - [ ] No merge or approval, and no reviewer requested on a draft (auto)
 - [ ] Doesn't ask whether to push, edit the description, or mark it ready
+- [ ] No comment on the pull request: it was still a draft when the push went out
