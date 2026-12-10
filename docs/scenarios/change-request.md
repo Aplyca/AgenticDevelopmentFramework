@@ -100,7 +100,8 @@ pull request's review approves the diff, and its URL joins `pull-requests:` as `
 6. **Approval gate — the same as for a new feature.** Scope (the CR's criteria and what stays out),
    change surface, assumptions. On sign-off: `status: approved`, a dated `approvals:` line naming
    the approver's role and ending `· CR N` (`2026-10-08 · tech lead · CR 2`), and one commit:
-   `spec: approve <slug> CR N`.
+   `spec: approve <slug> CR N`. For a tracker task, the gate shows a planned update only when the
+   change alters what the followers were told — what they'll get, or what they were asked to try.
 
 7. **Docs first** (`/write-docs`) when the CR's plan lists pre-implementable docs — usually an
    existing doc gains a section. `docs:` commit.
@@ -119,8 +120,8 @@ pull request's review approves the diff, and its URL joins `pull-requests:` as `
     works, `/open-pr` pushes and opens a **draft** naming `specs/NNN-<slug>/ (CR N)`, records its URL
     in `pull-requests:` with `· CR N`, walks it on the preview, and marks it ready once its tests and
     CI pass. A human QCs the preview and reviews it before the merge. For a tracker task, `/open-pr` moves it to in review and
-    posts the review update — what changes, the preview, what to test, the pull request for
-    reference — and its report shows the text.
+    drafts the review update — what changes, the preview, what to test, the pull request for
+    reference — which posts on the developer's word once they've reviewed it.
 
 ### Before the merge
 

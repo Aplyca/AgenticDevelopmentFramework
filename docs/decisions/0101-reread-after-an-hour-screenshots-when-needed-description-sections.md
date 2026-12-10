@@ -1,6 +1,6 @@
 # 0101: The task is read again at checkpoints after an hour, screenshots go in when the followers need to see, and the description keeps the sections the project names
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0110](0110-the-review-update-waits-for-the-developers-review.md) — a visible change's review update carries screenshots by default, taken locally when the preview can't show it
 - **Date:** 2026-11-30
 - **Amends:** [0053](0053-stakeholder-updates-at-three-moments.md) — a screenshot is no longer shown
   to the developer first and always handed over: the agent checks it, and it posts inline where the

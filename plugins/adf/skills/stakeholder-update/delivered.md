@@ -21,6 +21,8 @@ Thanks!
 - **Add only what's new.** The earlier updates told why it wasn't working or what was needed, and
   what we'd do. A task with no earlier update on it — it started before these updates, or the
   tracker wasn't connected — says both first, in one or two sentences, with links.
+- **No review update went out** — the developer merged without posting it: say what changes for
+  them in a sentence or two, as the review update would have.
 - **An answer-only task:** the update is the answer, in the client's terms; drop "is live" and what
   doesn't apply. It's a draft, posted on the developer's yes.
 - **Asked for before it's live:** say what's live and what's pending, in the project's status words,

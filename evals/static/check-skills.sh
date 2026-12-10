@@ -913,7 +913,15 @@ check_practices() {
     file_contains "$MODULES_DIR/end-user-docs/files/docs/END-USER-DOCS.md" '^## Page structure' || missing+=("end-user-docs module: docs/END-USER-DOCS.md has the page structure (0048)")
     file_contains "$TEMPLATES/spec.md" '^### End-user docs' || missing+=("spec template: Documentation › End-user docs (0048)")
     file_contains "$SKILLS_DIR/wrap-up/modules.md" '`end-user-docs` module, the pull request merged' || missing+=("/wrap-up: offers to publish end-user docs only with the end-user-docs module (0048)")
-    file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'The started, review, and delivered updates post on their own' || missing+=("/stakeholder-update: updates that inform post on their own; a message that asks the requester for something is a draft (0073, 0100)")
+    file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'The started and delivered updates post on their own' || missing+=("/stakeholder-update: updates that inform post on their own; a message that asks the requester for something is a draft (0073, 0100)")
+    # The review update waits for the developer's review; a visible change's carries screenshots (0110).
+    file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'The review update posts on the' || missing+=("/stakeholder-update: the review update posts on the developer's word (0110)")
+    file_contains "$SKILLS_DIR/stakeholder-update/review.md" '^## When it goes out' && file_contains "$SKILLS_DIR/stakeholder-update/review.md" 'Post it on the developer.s word' \
+        || missing+=("/stakeholder-update review.md: drafted at ready, posted on the developer's word (0110)")
+    file_contains "$SKILLS_DIR/open-pr/tracker.md" 'Draft it now, and post it on the developer.s word' || missing+=("/open-pr tracker.md: drafts the review update for the developer's word (0110)")
+    file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" 'The review update of a change people see' && file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" 'Neither shows the change' \
+        || missing+=("/stakeholder-update screenshots.md: a visible change's review update carries screenshots, taken locally when the preview can't show it (0110)")
+    file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'A change request.s gate drafts one only when' || missing+=("/write-plan: a change request's gate drafts a planned update only when it changes what was told (0110)")
     ! grep -rqE 'gh pr comment|glab mr note' "$SKILLS_DIR/stakeholder-update" || missing+=("/stakeholder-update: posts nothing on the pull request (0053)")
     # Once the pull request is ready, each later push gets one comment for the team (0112).
     file_contains "$SKILLS_DIR/open-pr/refresh.md" 'Already ready\? Say what the push changed, in one comment' && file_contains "$SKILLS_DIR/open-pr/refresh.md" 'A draft gets none' \

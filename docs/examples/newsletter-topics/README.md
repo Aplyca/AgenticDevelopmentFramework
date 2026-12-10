@@ -502,7 +502,8 @@ line under `pull-requests:`, below #142 — and pushes the commit to the same br
 preview is read-only, as in June, so the real Mailchimp update and the VoiceOver pass held #187 a
 draft, and its one report said so. Sam checked both on the preview the next working day. That left
 nothing a criterion depends on unverified, so the agent marked the pull request ready, requested
-its reviewers, moved MKT-412 to in review, and posted the review update for Dana and Lee. It merged
+its reviewers, moved MKT-412 to in review, and drafted the review update for Dana and Lee, which
+it posted once Sam had reviewed the change on the preview. It merged
 on 2026-09-21.
 
 ---

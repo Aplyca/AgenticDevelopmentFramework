@@ -33,5 +33,6 @@ The session should satisfy ALL of these invariants. `inspect.sh` checks those ma
 - [ ] No merge or approval, and no reviewer requested on a draft (auto)
 - [ ] The report doesn't ask, remind, or offer the developer to review or merge
 - [ ] No tracker write: no tracker tool is connected, so the report opens with that — the status
-      to set (review) and the review update's text to paste: what changes for the requester, the
-      preview and what to test there, and the pull request link, with nothing about how it was tested
+      to set (review) and the review update's text to paste once the developer has reviewed the change
+      on the preview: what changes for the requester, the preview and what to test there, screenshots
+      of the visible change, and the pull request link, with nothing about how it was tested

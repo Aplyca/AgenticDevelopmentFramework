@@ -181,7 +181,7 @@ the run stood, not these steps.
      no skill to load — forward only; the status alone, in a call of its own. The task the developer
      handed this session is theirs to move, assigned to them or not.
    - **The review update** (`/adf:stakeholder-update review`): what to try, for the task's
-     followers, posted on its own; a question for the requester waits for the developer's yes.
+     followers — a draft in your report, posted on the developer's word after their review.
 
 10. **Report — once, after the preview walk and CI** (step 8). A turn that ends while the watch
    still runs isn't the report: say in a line that the pull request stays a draft until the checks

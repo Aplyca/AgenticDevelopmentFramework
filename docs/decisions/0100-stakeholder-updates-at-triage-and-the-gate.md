@@ -1,6 +1,6 @@
 # 0100: The started update posts at triage and the planned update at the gate — each adds only what's new, for the task's followers
 
-- **Status:** accepted; amended by [0101](0101-reread-after-an-hour-screenshots-when-needed-description-sections.md) — the description keeps the sections the project names, holding what's agreed, and the task is read again at checkpoints once an hour has passed
+- **Status:** accepted; amended by [0101](0101-reread-after-an-hour-screenshots-when-needed-description-sections.md) — the description keeps the sections the project names, holding what's agreed, and the task is read again at checkpoints once an hour has passed; amended by [0110](0110-the-review-update-waits-for-the-developers-review.md) — the review update posts on the developer's word, and a change request's gate posts a planned update only when it changes what the followers were told
 - **Date:** 2026-11-30
 - **Amends:** [0053](0053-stakeholder-updates-at-three-moments.md) — the started update is no longer
   optional or a draft, a fourth moment joins the full lane, and updates address the task's
