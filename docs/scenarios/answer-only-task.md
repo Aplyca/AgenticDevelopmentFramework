@@ -38,8 +38,8 @@ migration plan is the wrong deliverable, however thorough, because nobody has ap
 2. **Read, don't build.** Start from the record: the feature's spec folder says what was decided and
    built (`plan.md`'s change surface is often half an impact analysis already), then ADRs and PDRs,
    `docs/reference/`, the code, `git log`, and the tracker thread. For breadth, read-only agents
-   (`@architect`, `@debugger`) or `/orchestrate investigate`; for options with trade-offs,
-   `/evaluate`.
+   (`@architect`, `@debugger`), in parallel when they read different areas; for options with
+   trade-offs, `/evaluate`.
 
 3. **Run something only when a claim needs it**, and say what you ran. Whatever you didn't verify is
    listed as not verified.

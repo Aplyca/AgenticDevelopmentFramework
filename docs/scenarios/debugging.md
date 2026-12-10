@@ -35,8 +35,8 @@ change request, or a hotfix.
    agent for an isolated, read-only investigation (it can't edit, so it can't "just fix it"). Either
    way it starts with a **signal** — one command that fails on this bug, every time, in seconds —
    then ranks three to five hypotheses, shows them to you, and tests them one at a time. You often
-   know which one to rule out: say so. When several layers are suspects, `/orchestrate investigate`
-   runs different perspectives in parallel.
+   know which one to rule out: say so. When several layers are suspects, `@debugger` and
+   `@architect` can read them in parallel.
 
 4. **Confirm the hypothesis** before acting on it. It must explain every symptom, and something must
    be able to prove it wrong — the signal passing once the cause is removed, a log line, a setting.

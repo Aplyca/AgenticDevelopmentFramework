@@ -289,7 +289,6 @@ chore: upgrade skeleton to <vX.Y.Z>
 
 What changed:
 - Added /spec-drift skill
-- Added /orchestrate skill
 - Spec template now includes Mermaid section
 - New docs: COST-MODEL, MEMORY-STRATEGY, MCP-INTEGRATION
 
