@@ -34,8 +34,8 @@ name every agent, the ones that found nothing too.
      in the full lane): start `@adf:security-reviewer` itself, not a general agent asked to look at
      security, with the diff and the changed files (step 3), in the background where the tool
      allows.
-   - **Careful and full lanes, in Claude Code:** run `/code-review` at the lane's level (step 7).
-     Its report is an input to this one: when it finishes, carry on from step 3.
+   - **Every lane, in Claude Code:** run `/code-review` at the lane's level (step 7). Its report is
+     an input to this one: when it finishes, carry on from step 3.
 
    Only then read the full diff, `git diff <base>...HEAD`, for the steps below. Having read it
    isn't a reason to skip one: one read misses what they catch. If one fails, or this tool has none,
@@ -76,18 +76,21 @@ name every agent, the ones that found nothing too.
 
 7. **Correctness:** logic errors, the edge cases the spec or request names, error paths, null and
    type guards at boundaries, race conditions, and regressions in the callers of changed shared code.
-   - **Careful and full lanes, in Claude Code:** Claude Code's `/code-review`, run at step 2 —
-     `/code-review medium` in the careful lane, `/code-review high` in the full lane — with this
-     branch as its target. Carry its findings into this report: a bug the change adds is
-     **Critical** or **Warning** by its impact, one that was already there goes **outside the diff**
-     (step 14), and a nit stays a **Nit**. Always pass the level: without one it reuses the level the
-     developer typed last. Pass nothing else — never `--max-findings`, which stays set for the
-     developer afterwards; `--fix` or `--comment`, since fixes follow this report and nothing goes on
-     the pull request; or the `max` and `ultra` levels, which only the developer asks for.
-   - **The fast lane, or no `/code-review`** — another AI tool, or it fails: read the diff for these
-     yourself. For each function, component, or type whose signature or behavior changed, search
-     for its callers (`git grep`), read the ones the diff doesn't touch, and name the search in the
-     report. "Callers checked" with no search behind it is a claim without evidence.
+   - **In Claude Code:** Claude Code's `/code-review`, run at step 2 —
+     `/code-review medium` in the fast and careful lanes, `/code-review high` in the full lane —
+     which reviews this branch by default. Carry its findings into this report: a bug the change adds
+     is **Critical** or **Warning** by its impact, one that was already there goes **outside the
+     diff** (step 14), and a nit stays a **Nit**. Always pass the level: without one it reuses the
+     level the developer typed last. Pass nothing after it: no target; never `--max-findings`, which
+     stays set for the developer afterwards; `--fix` or `--comment`, since fixes follow this report
+     and nothing goes on the pull request. Never the `max` and `ultra` levels, which only the
+     developer asks for, and not `low`: it reads the diff alone and never follows a caller.
+   - **Your own read, in every lane, with `/code-review` or without:** for each function,
+     component, or type whose signature or behavior changed, search for its callers (`git grep`),
+     read the ones the diff doesn't touch, and name the search in the report. `/code-review` doesn't
+     always search; "callers checked" with no search behind it is a claim without evidence.
+   - **No `/code-review`** — another AI tool, or it fails: read the diff for the rest of these
+     yourself too.
 
 8. **Code quality** (per `.claude/rules/`): types, naming, error handling, existing patterns, no
    premature abstraction or speculative code — and **the comments rule**: flag comments that restate
@@ -153,7 +156,7 @@ name every agent, the ones that found nothing too.
 - [ ] Change-surface compliance stated explicitly
 - [ ] Each AC and each filled-section requirement checked against the code
 - [ ] Constitution principles walked against the diff
-- [ ] Correctness checked — with `/code-review` at the lane's level in the careful and full lanes in Claude Code, otherwise by your own read with a search for each changed function's callers — and its findings carried into the report
+- [ ] Correctness checked — with `/code-review` at the lane's level in Claude Code, otherwise by your own read — and its findings carried into the report; in every lane, your own search for each changed function's callers named in the report
 - [ ] Security reviewed for every file that handles data or external input
 - [ ] Test evidence checked (`tasks.md` § Gate results, or the commit bodies in the fast and careful lanes)
 - [ ] Doc accuracy confirmed, and the pull request description compared with the diff (if one exists)
