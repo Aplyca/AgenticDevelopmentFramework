@@ -114,6 +114,11 @@ before implementation tasks, when the team wants the verification contract up fr
 <!-- Ordering constraints (schema before code, CMS type before deploy), feature flags, how to
      roll back — including what can NOT be rolled back (data, migrations). -->
 
+**Manual steps:** <!-- What a person does outside the repository for this to work — a search index's
+settings, a CMS block's fields, a webhook, a dashboard toggle — one line each: its moment (before the
+review, or after the merge), the step, who does it (a role), and how to check it. They're not tasks:
+none goes in tasks.md (specs/README.md § Manual steps). "none" when there are none. -->
+
 ## Risks & mitigations
 
 - [Risk] — [mitigation]

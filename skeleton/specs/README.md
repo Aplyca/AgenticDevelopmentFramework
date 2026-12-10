@@ -281,6 +281,30 @@ lists its follow-ups in the answer, and `/wrap-up` offers them the same way.
 `glab issue create`): the line's task is its title, and its body the why, the `file:line`, and the
 pull request or answer it was found in. An open issue that already covers it is named instead.
 
+## Manual steps
+
+Some changes work only once a person does something outside the repository: a search index's
+settings, a CMS block's fields, a webhook, a dashboard toggle. **A manual step has no commit, so it's
+never a task** in `tasks.md`: a task is ticked in the commit that does it, and a step done after the
+merge could only be ticked by another pull request.
+
+- **The plan names each one** in `plan.md` § Rollout & deployment: the step, who does it (a role),
+  how to check it's done, and its moment — **before the review**, when the preview needs it for the
+  requester to try the change, or **after the merge**, when production does. A step both need is two
+  steps. With no plan (the fast and careful lanes), the pull request alone holds them.
+- **The pull request tracks them,** in its `## Manual steps` section, one line each:
+  `- [ ] <before the review | after the merge> — <the step> — <role> — check: <how>`, or `- none`. Its
+  description can still change after the merge, so a step is ticked there once the agent has checked
+  it. The agent adds lines and removes none.
+- **Before the review:** they're part of the preview's test. Until each one is done and checked,
+  `/open-pr` keeps the pull request a draft, with no review update for the requester, and its report
+  names the step that holds it.
+- **After the merge:** `/wrap-up` names the open ones in the close-up and checks each one the
+  developer reports done. The delivered step waits for them: the change isn't usable until they're
+  done, however live its code is.
+- **The check looks past caches:** the setting as the service holds it now — read through a
+  connected server when there is one — or the page as served now, past any cache from before the step.
+
 ## Specs from older framework versions
 
 Single-file specs (`specs/<name>.md`, one file with every section) remain valid records. Leave

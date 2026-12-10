@@ -21,8 +21,7 @@ passed; a person's review is next"*, not that a person has exercised it (decisio
 
 **Agents implement and review; humans decide** (decision 0072). The local environment is
 yours, to build, test, and review the change; the preview is yours to test and review it, when
-there is one, and the developer's to review, approve, and merge it. Marking it ready hands it over:
-you request the project's reviewers then.
+there is one, and the developer's to review, approve, and merge it.
 
 **The pull request is for technical communication with the developer; the ticket is for business
 communication with stakeholders** (decision 0073).
@@ -56,7 +55,9 @@ the run stood, not these steps.
 
    Then the record, when there's a spec folder: every task in `tasks.md` ticked, or struck through as a follow-up with why (it
    goes under Follow-ups), and `spec.md` at `status: implemented` — a light change request leaves it
-   as it was. Fix what's missing and commit it before the push.
+   as it was. Fix what's missing and commit it before the push. A **manual step** — a CMS setting, a
+   dashboard toggle — isn't a task: when the plan lists one, or the change needs one, read
+   `<this skill's base directory>/manual-steps.md`.
 
    Then the **local check** (`AGENTS.md` § Delivery rules) — the gate for the push. When the change
    alters something a person can see or use, start it on this checkout's own environment — local
@@ -76,9 +77,8 @@ the run stood, not these steps.
    Docs-only and CI-only work has nothing to run: the full gate and a clean `/adf:review` stand in for
    the local check.
 
-   **Careful lane: no stop before the push.** It pushes once the local check passes, like every
-   lane; the risky part goes in the description's Lane line (step 4) and leads the report, so the
-   developer's test starts there.
+   **Careful lane: no stop before the push.** The risky part goes in the Lane line (step 4) and
+   leads the report.
 
 3. **Review it, then verify the pull request.**
    - **Run `/adf:review`, in every lane** — it reads in proportion to the lane — and fix what it
@@ -94,9 +94,9 @@ the run stood, not these steps.
 4. **Write the title and body.** Title: a commit-style subject under 72 characters. Body: follow
    `.github/pull_request_template.md` when it exists; with none, read
    `<this skill's base directory>/body.md` — the same sections: *Traceability*, *What changed and
-   why*, *How to review and test*, *Verified / not verified*, *Merge danger*, *Follow-ups*. A
-   requester's issue is `Refs #N`, never `Closes`, since the merge isn't live; `Closes #N` only for
-   an engineering issue this resolves.
+   why*, *How to review and test*, *Verified / not verified*, *Merge danger*, *Manual steps*,
+   *Follow-ups*. A requester's issue is `Refs #N`, never `Closes`, since the merge isn't live;
+   `Closes #N` only for an engineering issue this resolves.
 
    Keep the `adf:` markers, the repository template's included: they mark the sections you own,
    which `refresh` rebuilds later; everything outside them is the people's. Fill checklists
@@ -140,7 +140,8 @@ the run stood, not these steps.
    - `/adf:review` came back clean, or its findings were fixed — and so did your review on the
      preview, when there was one;
    - CI finished green, or the project has none;
-   - nothing a criterion depends on is listed under *Not verified*;
+   - nothing a criterion depends on is listed under *Not verified*, and no manual step before the
+     review is open;
    - nothing new on the tracker task changes what was agreed — read again once an hour has passed
      (`docs/TRACKER-INTEGRATION.md` § Rules for agents).
 
@@ -154,8 +155,7 @@ the run stood, not these steps.
    **Write the review instructions first.** The description is how you talk to the developer who
    reviews it. Just before marking it ready, rebuild two of its sections, as
    `<this skill's base directory>/refresh.md` steps 3–6 say: *How to review and test* and
-   *Verified / not verified*, every line of the template (step 4) filled in. The reviewers you request
-   next find them there.
+   *Verified / not verified*, every line of the template (step 4) filled in.
 
    **Then request the reviewers** — the people who decide — from the **Reviewers** line in
    `CONTRIBUTING.md` § Pull requests: `gh pr edit <n> --add-reviewer <name>,<name>`, right after

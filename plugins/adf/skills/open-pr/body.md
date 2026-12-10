@@ -2,7 +2,7 @@
 
 `/adf:open-pr` step 4 fills this in when the repository has no `.github/pull_request_template.md`
 (on GitLab, no `.gitlab/merge_request_templates/Default.md`), by step 4's rules: the `adf:` markers
-kept, checklists filled honestly, *Follow-ups* and *Merge danger* complete.
+kept, checklists filled honestly, *Manual steps*, *Follow-ups*, and *Merge danger* complete.
 
 ```markdown
 ## Traceability
@@ -37,6 +37,10 @@ walked · lowered by the developer: <their reason>>
 ## Merge danger
 **Reversible:** yes — reverting the merge undoes it | no — <what a revert leaves changed>
 **Blast radius:** <who or what is affected if this is wrong — one page, every form, an API's callers>
+
+## Manual steps
+- [ ] <before the review | after the merge> — <the step> — <the role that does it> — check: <how>
+<or "- none">
 
 ## Follow-ups
 - [ ] <a task found along the way, in one line> — <why it matters> (found in <file:line>)
