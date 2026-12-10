@@ -11,6 +11,20 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The hooks README says why `session-title.sh` stays**
+  ([#224](https://github.com/aplyca/AgenticDevelopmentFramework/issues/224)).
+  - **What:** Claude Code titles a session from its first prompt, before the task is read, so a
+    session started from a tracker link gets a title like `Work on this task 86a1`. The hook names
+    the session after the task once the triage is stated, and in a terminal no tool renames a
+    session. The README row now says so, and that the hook replaces the title Claude Code made from
+    the first prompt, which isn't a custom title, while one the developer set stays. The hook
+    doesn't change.
+  - **Where:** `plugins/adf/hooks/README.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/hooks/README.md` on a committed install; packaged, it comes with the
+    plugin.
+
 - **The `adf` plugin drops `/adf:cost-report`: Claude Code measures cost**
   ([#219](https://github.com/aplyca/AgenticDevelopmentFramework/issues/219); decision
   [0105](docs/decisions/0105-claude-code-measures-cost.md)).
