@@ -1,6 +1,6 @@
 # 0104: Claude Code's `auto` window bounds the conversation — the skeleton drops its 300k cap
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0105](0105-claude-code-measures-cost.md) (Claude Code's own tools show whether the stretch matters; `/adf:cost-report` is gone)
 - **Date:** 2026-12-06
 - **Amends:** [0062](0062-one-session-per-task-compact-at-the-gate.md) — the project no longer
   sets `"autoCompactWindow": 300000`; Claude Code's `auto` window compacts the conversation, and

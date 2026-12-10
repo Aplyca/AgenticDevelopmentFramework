@@ -86,10 +86,8 @@ project has no `.claude/skills/` and a workflow can't reach the plugin's skills
 
 ## Plugin skills
 
-The `adf` plugin adds installer and measurement skills on the machine, not in the
-repository: `/adf:adopt`, `/adf:upgrade`, and `/adf:cost-report` — what agent
-sessions on a project cost, from Claude Code's local transcripts, with the expensive patterns
-flagged. In a packaged project, every skill above also comes from the plugin, typed
+The `adf` plugin adds the installer's skills on the machine, not in the repository:
+`/adf:adopt` and `/adf:upgrade`. In a packaged project, every skill above also comes from the plugin, typed
 `/adf:<name>` — except a development module's, typed by `adf-dev`'s name
 (`/adf-dev:dev-env`, `/adf-dev:e2e`, `/adf-dev:unit`). See the [plugin README](../plugins/adf/README.md).
 

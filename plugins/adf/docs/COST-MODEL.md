@@ -208,11 +208,29 @@ going as is.
 
 ## Measuring
 
-- **`/cost`** in Claude Code shows the current session.
-- **The framework plugin's `/adf:cost-report`** reads Claude Code's local transcripts for a project and
-  reports each session's calls, active time, tokens, and estimated cost, with the patterns above
-  flagged (long context, many waits, browser loops). Run it after a few weeks on a new lane setup
-  to see what changed.
+Claude Code measures; this section says where, and what to look for.
+
+- **In a session:** `/usage` (also `/cost` and `/stats`) shows its estimated cost at list prices, the
+  plan's limits, and activity; `/context`, what fills the context now; `/skill-doctor`, each skill's
+  context cost and how often it runs.
+- **Across your sessions:** `/insights` writes an HTML report on recent sessions on this machine —
+  how you work, where it stalls, and suggestions. It reports patterns, not cost.
+- **Across a team:** Claude Code's OpenTelemetry export (`CLAUDE_CODE_ENABLE_TELEMETRY=1` and an
+  exporter) sends `claude_code.cost.usage` and `claude_code.token.usage` by model, session, user,
+  skill, and agent, and `OTEL_RESOURCE_ATTRIBUTES` tags a team or a project. Set it in each
+  developer's shell or user settings, or in managed settings: Claude Code ignores the exporter
+  variables in a project's `.claude/settings.json`. On the Claude Console, the cost page and the
+  Claude Code dashboard; on a Team or Enterprise plan, the spend report per user and model.
+- **What to look for** in a session that cost more than its lane's range (§ Lanes and what they
+  cost); § Keeping sessions cheap has each fix:
+  - **Long context** — routine calls carrying 150k+ tokens: several tasks in one conversation, or a
+    Claude Code older than v2.1.334 running a 1M model near its full window.
+  - **Pauses** — waits longer than the cache lifetime, each writing the whole context again.
+  - **Browser loops** — dozens of browser calls for one flow.
+  - **The model** — an Opus session whose work had a clear spec and a way to check it would have cost
+    about half on Sonnet (§ The three tiers).
+  - **A spec-heavy small change** — more spec edits than code edits: was the full lane needed, or
+    was it a fast-lane change with a light change request?
 - **Track rework next to cost.** Reopened tasks, follow-up fixes, and review rejections per lane tell
   you whether the triggers are tight enough; adjust them with a PDR (`docs/process/`).
 
@@ -246,7 +264,7 @@ Configure models with these aliases everywhere Claude Code takes one: `.claude/s
 
 ## Per-skill recommendations
 
-Skills run in your conversation, on its model — except the three that fork onto Sonnet, out of the session's context (`/adf:context-audit`, `/adf:spec-drift`, `/adf:cost-report`). A skill could name its own model, but a switch mid-session re-reads the whole context uncached on the new model — so for skills the lever is the **session's** model: Sonnet for fast- and careful-lane sessions, Opus when a session is planning or debugging something hard.
+Skills run in your conversation, on its model — except the two that fork onto Sonnet, out of the session's context (`/adf:context-audit`, `/adf:spec-drift`). A skill could name its own model, but a switch mid-session re-reads the whole context uncached on the new model — so for skills the lever is the **session's** model: Sonnet for fast- and careful-lane sessions, Opus when a session is planning or debugging something hard.
 
 | Skill | Recommended tier | Why |
 |---|---|---|
@@ -268,7 +286,6 @@ Skills run in your conversation, on its model — except the three that fork ont
 | `/adf:evaluate` | Sonnet (or Opus for hard decisions) | Deep analysis with options and tradeoffs. The "evaluate" name implies the higher-value work where escalation often pays off. |
 | `/adf:orchestrate` | Session model | Plans and synthesizes here; the agents it spawns carry their own model |
 | `/adf:dispatch`, `/adf:wrap-up` | Session model | A few git and app calls, where the context already is |
-| `/adf:cost-report` | Sonnet, in a fork | A script measures; the skill presents the numbers, out of the session's context |
 | `/adf:track-time` | Session model | A script measures; the skill presents the numbers |
 | `/adf:framework-feedback` | Session model | A short report, written where the evidence already is |
 | `/adf:end-user-docs` | Sonnet | Drafting from the spec and what was built — the same work as `/adf:write-docs` |

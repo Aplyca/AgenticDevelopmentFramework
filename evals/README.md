@@ -89,7 +89,7 @@ evals/
     check-skills.sh    ← structural checks (skills, agents, workflows, settings, hooks, templates, links, modules)
     test-hooks.sh      ← functional tests of the guardrail hooks
     test-modules.sh    ← functional tests of the module scripts
-    test-plugin.sh     ← functional tests of the plugin's scripts (cost and time reports)
+    test-plugin.sh     ← functional tests of the plugin's scripts (the time report)
     test-upgrade.sh    ← the scripted upgrade, run against projects built from older release tags
     skills.checklist.md ← human / AI-readable checklist (same checks, prose form)
   dynamic/
