@@ -11,6 +11,34 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf-connect:connect` knows Algolia** ([#231](https://github.com/aplyca/AgenticDevelopmentFramework/issues/231)).
+  - **What:** the catalog has Algolia's Productivity MCP (`https://mcp.algolia.com/mcp`), which is
+    read-only on Algolia's side, for a project's records, index settings, and facets. It reaches
+    every application the signed-in login can, with no option that names one, so the login is the
+    scope:
+    - **A login that sees this application alone,** recommended at step 4: an Algolia user that only
+      the project's application is shared with. A login that reaches other projects' applications
+      lets a session read them, and the developer hears so before choosing it.
+    - **One server per project,** `algolia-<project>`, as for Contentful, so each project keeps its
+      own sign-in.
+    - **Three gateway tools on the allow list:** `algolia_call_read_tool` runs any of the server's
+      reads, named in its arguments, which a permission rule can't see; Algolia refusing writes is
+      what makes it safe. Step 6 checks the login (`algolia_whoami`), that it reaches this
+      application alone, that no read returns a key, and that index settings carry the facets.
+    - **Production indices** take the developer's yes, written down; search logs and analytics,
+      which carry end users' queries, are quoted only as the task needs.
+    - **Algolia's Public MCP** is the narrower option when search and facet values are enough:
+      Algolia scopes it to one application and up to five indices. Its URL works without a sign-in,
+      so it goes in a `${VARIABLE}`.
+  - **Where:** `plugins/adf-connect/skills/connect/{SKILL.md,algolia.md}` (the profile in a
+    reference file, read only when the service is Algolia), and the service lists in `README.md`,
+    `docs/SKILLS-REFERENCE.md`, `plugins/adf-connect/{README.md,.claude-plugin/plugin.json}`,
+    `.claude-plugin/marketplace.json`.
+
+  **Upgrade impact:**
+  - **None:** the skill runs from the plugin, and nothing in the skeleton or a module changes. A
+    project connects Algolia by running `/adf-connect:connect algolia`.
+
 - **The framework drops `/adf:orchestrate`: the skills that own the work name the agents to run in
   parallel** ([#218](https://github.com/aplyca/AgenticDevelopmentFramework/issues/218); decision
   [0106](docs/decisions/0106-no-orchestrate-skill.md)).
