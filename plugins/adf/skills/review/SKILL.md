@@ -26,7 +26,21 @@ name every agent, the ones that found nothing too.
    file list — the commit bodies carry them (`/adf:commit`) once the triage is out of context — the
    light `CR N` entry on delivered work, and the docs for any risk area touched.
 
-2. **See what changed:** `git diff <base>...HEAD` and `git log --oneline <base>..HEAD`.
+2. **See what changed, and start the reviewers the lane requires before you read the diff
+   yourself.** `git log --oneline <base>..HEAD` and `git diff --stat <base>...HEAD` give the commits
+   and the files; the lane comes from the triage, the commit bodies, or the pull request body. Then,
+   before anything else:
+   - **Authorization, personal data, or payments in the diff** (careful lane, or a careful trigger
+     in the full lane): start `@adf:security-reviewer` itself, not a general agent asked to look at
+     security, with the diff and the changed files (step 3), in the background where the tool
+     allows.
+   - **Careful and full lanes, in Claude Code:** run `/code-review` at the lane's level (step 7).
+     Its report is an input to this one: when it finishes, carry on from step 3.
+
+   Only then read the full diff, `git diff <base>...HEAD`, for the steps below. Having read it
+   isn't a reason to skip one: one read misses what they catch. If one fails, or this tool has none,
+   do its part yourself and say so under what you did not review. A required reviewer you didn't
+   run means the verdict can't be **approve** or **approve with nits**.
 
 3. **Check the lane** (from the triage or the pull request body) against the diff:
    - **Fast** — the diff touches no escalation trigger or sensitive area (`specs/README.md` § Lanes,
@@ -35,9 +49,9 @@ name every agent, the ones that found nothing too.
      a commit body or the triage states them (decision 0079).
    - **Careful** — the area's checklist (`specs/README.md` § Careful-lane checklists) shows in the
      diff and the tests, and the risky part is clear enough for the developer's test to start there.
-     For authorization, personal data, or payments, run `@adf:security-reviewer` with the diff and
-     the changed files, and carry its findings into this report. A lane lowered by the developer is
-     stated in the pull request.
+     For authorization, personal data, or payments, `@adf:security-reviewer`, started at step 2,
+     reviews the diff and the changed files; carry its findings into this report. A lane lowered by
+     the developer is stated in the pull request.
    - **Full** — a spec folder with an `approvals:` line covering this scope. A careful trigger in
      the diff gets that area's checklist and reviewer too, as in the careful lane.
 
@@ -62,16 +76,18 @@ name every agent, the ones that found nothing too.
 
 7. **Correctness:** logic errors, the edge cases the spec or request names, error paths, null and
    type guards at boundaries, race conditions, and regressions in the callers of changed shared code.
-   - **Careful and full lanes, in Claude Code:** run Claude Code's `/code-review` —
+   - **Careful and full lanes, in Claude Code:** Claude Code's `/code-review`, run at step 2 —
      `/code-review medium` in the careful lane, `/code-review high` in the full lane — with this
-     branch as its target, and carry its findings into this report: a bug the change adds is
+     branch as its target. Carry its findings into this report: a bug the change adds is
      **Critical** or **Warning** by its impact, one that was already there goes **outside the diff**
      (step 14), and a nit stays a **Nit**. Always pass the level: without one it reuses the level the
      developer typed last. Pass nothing else — never `--max-findings`, which stays set for the
      developer afterwards; `--fix` or `--comment`, since fixes follow this report and nothing goes on
      the pull request; or the `max` and `ultra` levels, which only the developer asks for.
    - **The fast lane, or no `/code-review`** — another AI tool, or it fails: read the diff for these
-     yourself, and follow each changed function to its callers.
+     yourself. For each function, component, or type whose signature or behavior changed, search
+     for its callers (`git grep`), read the ones the diff doesn't touch, and name the search in the
+     report. "Callers checked" with no search behind it is a claim without evidence.
 
 8. **Code quality** (per `.claude/rules/`): types, naming, error handling, existing patterns, no
    premature abstraction or speculative code — and **the comments rule**: flag comments that restate
@@ -113,6 +129,7 @@ name every agent, the ones that found nothing too.
 | "The code looks fine, no issues found" | A clean result still says what was checked: spec or request compliance, change surface, and what you did not review. |
 | "It's a small change, a quick look is enough" | Small changes cause big bugs. An injection is one line. Review every changed line. |
 | "It doesn't touch user input, so I'll skip security" | Data flows through layers; trace it. A component that renders data can be the injection point. |
+| "I've read the diff; `/code-review` or `@adf:security-reviewer` would only repeat me" | One read misses things the others catch: a caller the diff doesn't touch, a `null` that passes a check. The lane requires them, so they start before your read (step 2), and one you skip means the verdict can't be approve. |
 | "`/code-review` came back clean, so the review is done" | It looks for bugs. The lane, the spec or request, the change surface, the constitution, and the evidence are this review's own steps; its result is step 7, nothing more. |
 | "The tests pass, so it's correct" | Tests verify behavior, not conventions, security, scope, or missing edge cases. Green is necessary, not sufficient. |
 | "These extra files are harmless" | Files outside the approved change surface are a finding until the plan records them — and, where they grow the change into risk, until the developer re-confirms. |
@@ -120,7 +137,8 @@ name every agent, the ones that found nothing too.
 
 ## Red flags (stop and reassess)
 
-- The change touches authentication, authorization, payments, or personal data and `@adf:security-reviewer` hasn't run — run it (step 3), and suggest `/adf:deep-review` to the developer for a large diff, or the parallel reviewers where workflows are off.
+- Your own read is done and a reviewer the lane requires hasn't run — run it now, before the report (step 2).
+- The change touches authentication, authorization, payments, or personal data and `@adf:security-reviewer` hasn't run — run it (step 2), and suggest `/adf:deep-review` to the developer for a large diff, or the parallel reviewers where workflows are off.
 - A new dependency appeared that the plan didn't approve.
 - Errors are caught and silenced.
 - The diff is far larger than the plan's change surface suggested.
@@ -130,11 +148,12 @@ name every agent, the ones that found nothing too.
 
 - [ ] Every finding has `file:line`, severity, and a suggested fix
 - [ ] The lane was checked against the diff — a trigger the lane doesn't cover is a Critical finding
+- [ ] The reviewers the lane requires started before your own read of the diff; one that failed or that this tool lacks is named, and none was skipped
 - [ ] Careful lane, or a careful trigger in the full lane: the area's checklist checked, and `@adf:security-reviewer` run for authorization, personal data, or payments
 - [ ] Change-surface compliance stated explicitly
 - [ ] Each AC and each filled-section requirement checked against the code
 - [ ] Constitution principles walked against the diff
-- [ ] Correctness checked — with `/code-review` at the lane's level in the careful and full lanes in Claude Code, otherwise by your own read — and its findings carried into the report
+- [ ] Correctness checked — with `/code-review` at the lane's level in the careful and full lanes in Claude Code, otherwise by your own read with a search for each changed function's callers — and its findings carried into the report
 - [ ] Security reviewed for every file that handles data or external input
 - [ ] Test evidence checked (`tasks.md` § Gate results, or the commit bodies in the fast and careful lanes)
 - [ ] Doc accuracy confirmed, and the pull request description compared with the diff (if one exists)

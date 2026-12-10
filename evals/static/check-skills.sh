@@ -827,6 +827,8 @@ check_lanes() {
     file_contains "$SKILLS_DIR/review/SKILL.md" 'Check the lane' || missing+=("/review: lane check")
     file_contains "$SKILLS_DIR/review/SKILL.md" '`/code-review medium` in the careful lane, `/code-review high` in the full lane' && file_contains "$SKILLS_DIR/review/SKILL.md" 'never `--max-findings`' \
         || missing+=("/review: correctness by /code-review in the careful and full lanes, given its level and nothing else (0108)")
+    file_contains "$SKILLS_DIR/review/SKILL.md" 'start the reviewers the lane requires before you read the diff' && file_contains "$SKILLS_DIR/review/SKILL.md" "A required reviewer you didn't" \
+        || missing+=("/review: the lane's reviewers start before its own read, and one it skips blocks approval (0109)")
     file_contains "$HOOKS_DIR/config.sh" '^CAREFUL_GLOBS=' || missing+=("config.sh: CAREFUL_GLOBS")
     grep -q 'careful-paths.sh' "$SETTINGS" || missing+=("settings.json: careful-paths hook")
     file_contains "$HOOKS_DIR/config.sh" '^TRIAGE_FIRST=' || missing+=("config.sh: TRIAGE_FIRST")
