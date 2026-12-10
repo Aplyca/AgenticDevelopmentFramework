@@ -845,9 +845,10 @@ That cleared what held the draft, and the rest needed no asking. The agent rebui
 description's *How to review and test* and *Verified / not verified* sections with what had now
 been tested, and by whom; ran `gh pr ready 142`; and requested the reviewers `CONTRIBUTING.md`
 names — never Sam, the author. It stopped the local app it had kept running for fixes. On the
-tracker, it moved MKT-412 to in review, and the review update posted on its own
-(`/stakeholder-update review`): the preview and what to try there, and the pull request for
-reference — not the problem or the plan again — its text shown in the agent's report. With every criterion
+tracker, it moved MKT-412 to in review and drafted the review update
+(`/stakeholder-update review`): the preview and what to try there, with screenshots of the new
+signup form, and the pull request for reference — not the problem or the plan again — shown in the
+agent's report. Sam reviewed the change on the preview and said "post it", and it went out. With every criterion
 tested, the agent marks a pull request ready on its own, with nobody asking; here, what it couldn't
 test held the draft until a person had. A teammate reviewed it, and it was squash-merged on
 2026-06-15.

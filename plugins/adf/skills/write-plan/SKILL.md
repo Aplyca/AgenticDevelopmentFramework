@@ -99,7 +99,9 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
    - **Stakeholder update** — for a tracker task, the planned update's draft
      (`/adf:stakeholder-update planned`): the approved solution in the followers' terms — and, when
      the project keeps **Description sections**, their text for the task's description. Say that
-     approving the plan posts them on the task.
+     approving the plan posts them on the task. A change request's gate drafts one only when the
+     change alters what the followers were told — what they'll get, or what they were asked to try;
+     otherwise say in a line that none posts.
    - **What follows** — on approval you run on, with no stop but for a decision, through the docs
      and the implementation to a pull request ready for review. When the session is on Opus and
      dozens of calls will follow, offer the optional cost step, taken before approving: *"To run the rest cheaper, first `/compact Keep the lane, the spec folder
@@ -117,9 +119,9 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
     - tick T000;
     - commit the folder: `spec: approve <slug> scope and plan` (or `spec: approve <slug> CR N`). Don't push.
       A CR on an open pull request is committed on that same branch;
-    - post the planned update on the tracker task, the exact text the developer approved at the gate
-      (`/adf:stakeholder-update planned`, step 6) — the approval was its yes — and write the
-      description's sections it approved with it.
+    - post the planned update on the tracker task, when the gate showed one: the exact text the
+      developer approved at the gate (`/adf:stakeholder-update planned`, step 6) — the approval was
+      its yes — and write the description's sections it approved with it.
 
 12. **Go on — in this session, in this turn:** `/adf:write-docs specs/<NNN>-<slug>/` when Phase 1
     has tasks — and `/adf:end-user-docs` for an end-user page, `/adf:stakeholder-update guide` for
@@ -177,7 +179,7 @@ outside the table, is recorded in `plan.md` and the pull request, and work goes 
 - [ ] `@adf:spec-analyzer` (or `/adf:deep-spec-analysis`) ran for non-trivial work, and its confirmed gaps are fixed
 - [ ] The gate was presented — scope, change surface, assumptions — and the developer explicitly approved
 - [ ] `status: approved` and an `approvals:` line naming a role are set; the folder is committed with `spec:`, not pushed
-- [ ] For a tracker task, the gate showed the planned update's draft, and the approval posted that exact text
+- [ ] For a tracker task, the gate showed the planned update's draft — a change request's only when the change alters what the followers were told — and the approval posted that exact text
 - [ ] The next phase started in the same turn — no stop for a compaction or a model switch
 - [ ] No personal name and no quoted tracker text in `plan.md` or `tasks.md`; a shared contract is named, with the consumer's re-check after each base sync
 

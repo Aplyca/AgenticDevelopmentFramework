@@ -11,6 +11,42 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The review update waits for the developer's review, and a visible change's carries screenshots** ([#239](https://github.com/aplyca/AgenticDevelopmentFramework/issues/239), [#240](https://github.com/aplyca/AgenticDevelopmentFramework/issues/240), [decision 0109](docs/decisions/0109-the-review-update-waits-for-the-developers-review.md)).
+  - **What:** in an adopting project, one task got six updates in a day, and the requester was twice
+    asked to try a version the developer hadn't reviewed yet. Review updates for new filters went
+    out as text only: the agent judged the numbered steps enough, and on ClickUp an update that
+    posts on its own carries no image.
+    - **The review update is a draft** when `/adf:open-pr` marks the pull request ready, shown in
+      its report with its screenshots, and **posts on the developer's word** once they've reviewed
+      the change on the preview, or through `/adf:stakeholder-update review <task>` from any session.
+      It's a gate now. A fix they ask for first rewrites the draft. With nothing to try or see, none
+      is written. Merged without the word, the delivered update says what changed. The status still
+      moves to review at ready.
+    - **A visible change's review update carries screenshots by default,** around three, each beside
+      its step; the developer keeps or drops them. On a tracker that can't show images, the draft
+      carries the `[Screenshot N]` placeholders.
+    - **When the preview can't show the change** (it needs data nobody has entered yet), the
+      screenshots come from the local environment with its test data, restarted with the project's
+      start task and stopped after, and the update says so.
+    - **A change request's gate posts a planned update only when the change alters what the
+      followers were told.** The task's first full-lane gate still posts one.
+  - **Where:** `plugins/adf/skills/stakeholder-update/{SKILL.md,review.md,screenshots.md,planned.md,delivered.md}`,
+    `plugins/adf/skills/open-pr/{SKILL.md,tracker.md}`, `plugins/adf/skills/write-plan/SKILL.md`;
+    `skeleton/AGENTS.md` § Requirements & traceability, `skeleton/docs/TRACKER-INTEGRATION.md`;
+    `modules/clickup/MODULE.md`; the README, `docs/SKILLS-REFERENCE.md`, `docs/ONBOARDING.md`, the
+    change-request scenario and the newsletter examples. To stay within its budget, `AGENTS.md`
+    drops "and your report shows their text" from the line: the skills say it.
+
+  **Upgrade impact:**
+  - **Merge:** `AGENTS.md` (the *Keep the stakeholders informed* line) and
+    `docs/TRACKER-INTEGRATION.md` (§ Rules for agents, the moments table, the screenshot sentence,
+    and the *Images in comments* setting).
+  - **Overwrite:** `.claude/skills/stakeholder-update/{SKILL.md,review.md,screenshots.md,planned.md,delivered.md}`,
+    `.claude/skills/open-pr/{SKILL.md,tracker.md}`, and `.claude/skills/write-plan/SKILL.md` on a
+    committed install; packaged, they come with the plugin.
+  - A project whose *Images in comments* setting already says the review update carries
+    placeholders needs no change there.
+
 - **`/adf:review` checks correctness, with Claude Code's `/code-review` in the careful and full lanes** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0108](docs/decisions/0108-review-checks-correctness-with-code-review.md)).
   - **What:** `/adf:review` had no correctness step: nothing in it looked for logic errors,
     unhandled edge cases, or regressions in the callers of changed code.

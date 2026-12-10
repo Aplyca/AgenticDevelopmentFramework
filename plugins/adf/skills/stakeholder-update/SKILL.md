@@ -19,12 +19,13 @@ communication with the developer** ([decision 0073](https://github.com/aplyca/Ag
 The update says what changes for the people who use the system, in their terms, and never goes on
 the pull request; the review instructions, the tests, and the diff stay there (`/adf:open-pr`).
 
-**The started, review, and delivered updates post on their own,** once their moment is reached:
-they inform, every claim verified, and your report shows the text you posted. **The planned update
-is approved with the plan,** its draft in the approval gate's message. **A message that needs
-something from the requester** — a question, an action, a decision, an assignment — **is a draft in
-chat,** posted only on the developer's yes to the exact text. When `docs/TRACKER-INTEGRATION.md`
-§ Stakeholder updates says **Updates post: on the developer's yes**, every message is a draft first.
+**The started and delivered updates post on their own,** once their moment is reached: they inform,
+every claim verified, and your report shows the text you posted. **The review update posts on the
+developer's word,** after their review. **The planned update is approved with the plan,** its draft
+in the approval gate's message. **A message that needs something from the requester** — a question,
+an action, a decision, an assignment — **is a draft in chat,** posted only on the developer's yes to
+the exact text. When `docs/TRACKER-INTEGRATION.md` § Stakeholder updates says **Updates post: on the
+developer's yes**, every message is a draft first.
 
 **The task's status is not a message.** It moves with the work — see § Status moves — so the board
 shows where the task is, without the developer remembering to move it.
@@ -37,8 +38,8 @@ Tracker-originated work — light changes included — updates its task at these
 | Moment | When | Message |
 |---|---|---|
 | **Started** | Right after `/adf:triage`, with the move to in progress | The problem as we understand it, the expected outcome, what's not included, and a finding when there is one. The solution too, in the fast and careful lanes; in the full lane, it waits for the plan |
-| **Planned** | Full lane: `/adf:write-plan`'s approval gate | The approved solution and what it means for users, and what changed since the started update |
-| **In review** | Once `/adf:open-pr` marks the pull request ready, its preview walked | What to try on the preview, what turned out different, and the pull request, for reference |
+| **Planned** | Full lane: the first `/adf:write-plan` gate; a change request's only when it changes what they were told | The approved solution and what it means for users, and what changed since the started update |
+| **In review** | Drafted at ready (`/adf:open-pr`); posted on the developer's word | What to try on the preview, screenshots of a visible change, what turned out different, and the pull request, for reference |
 | **Delivered** | Once the change is merged **and live** (§ Live), or the answer is given | That it's live, what users get now, findings, next steps. The usage guide is brought up to date with it |
 
 **Each update adds only what's new.** The problem is told once, in the started update; the solution
@@ -111,14 +112,15 @@ moves) — no draft, no message — and stop.
 3. **Write the update** for its moment, following the style rules and the moment's template (step 1),
    in the language the client uses on the task.
 
-4. **Take the screenshots** — only when the followers need to see a change to validate or
-   understand it, such as a new layout to approve; around three. Read
+4. **Take the screenshots** — for the review update of a change people see, and elsewhere only
+   when words can't show a change; around three. Read
    `<this skill's base directory>/screenshots.md` first and follow it.
 
 5. **Decide how it goes out.**
-   - **A started, review, or delivered update that only informs** posts on its own (step 6). If it
-     also has questions for the requester, post the update now and make the questions a second
-     message — a draft — so the update doesn't wait for an answer.
+   - **A started or delivered update that only informs** posts on its own (step 6). If it also has
+     questions for the requester, post the update now and make the questions a second message — a
+     draft — so the update doesn't wait for an answer.
+   - **The review update** is a draft, posted on the developer's word (`review.md`).
    - **The planned update** is a draft in `/adf:write-plan`'s gate message: the approval is the yes
      to its exact text, and it posts then. A change asked for at the gate changes the draft too.
    - **A draft, for the developer's yes:** an answer-only task's answer; a message that asks a
@@ -193,7 +195,6 @@ moves) — no draft, no message — and stop.
 
 | Agent says... | Why it's wrong |
 |---|---|
-| "I'll draft the review update and wait for a yes, to be safe" | A drafted outcome report leaves the ticket empty until someone says yes. Verified, it posts on its own, and the report shows its text. Only a message that asks the requester for something waits. |
 | "It has one question, so I'll post it all and assign it" | A question or an assignment is the developer's call. Post the outcome; the question is a second message, a draft. |
 | "I'll also put it on the pull request, so the team has it" | The pull request is for the developer: review instructions and tests. A second copy of the client's text drifts from the one they read. |
 | "The developer isn't assigned to the task, so I'll leave it alone" | The task they handed this session is theirs to move and update. Only another task asks first. |
@@ -222,8 +223,8 @@ moves) — no draft, no message — and stop.
 - [ ] The update followed its moment's template, named no one, and added only what no earlier update on the task said; a review update gives the preview, what to test there, and the pull request for reference; a delivered update says it's live, and the usage guide matches what shipped
 - [ ] The prose pass ran on the text before it was shown or posted
 - [ ] No technical detail or internal links in the client text — the pull request only in the review update; nothing was posted on the pull request
-- [ ] A started, review, or delivered update that only informs was posted on its own, and the report shows its text and link; the planned update, on the gate's approval of its text; a message that asks the requester for something, an answer, or any message under *Updates post: on the developer's yes* was a draft, posted only on a yes to its exact text and assignee
-- [ ] Screenshots, if any, were needed — a change to see, not proof — around three, read-only, checked, and posted inline or handed over
+- [ ] A started or delivered update that only informs was posted on its own, and the report shows its text and link; the review update, on the developer's word; the planned update, on the gate's approval of its text; a message that asks the requester for something, an answer, or any message under *Updates post: on the developer's yes* was a draft, posted only on a yes to its exact text and assignee
+- [ ] Screenshots: in the review update of a visible change, elsewhere only when needed — around three, read-only, checked, inline or with placeholders
 - [ ] With § Description sections, they were read right before the edit, kept below the requester's text, and read back
 - [ ] Nothing else changed on the tracker — assignee, priority, due date, time entries, another task — without explicit approval
 - [ ] A comment was posted through the project's tracker tool, as the account the developer was told, and read back: author, text, and assignee as written
@@ -234,4 +235,4 @@ moves) — no draft, no message — and stop.
 - The ticket is for the people who asked, in their terms and their language; the pull request is for the developer.
 - Keep the followers informed as the work moves — started, planned, in review, delivered — each update adding only what's new.
 - Verified claims only; state the real status. Delivered means live.
-- Outcomes post on their own, and the developer reads what went out; anything that asks the requester for something is the developer's to send.
+- Outcomes post on their own, and the developer reads what went out; the requester tries only what the developer reviewed; anything that asks the requester for something is the developer's to send.
