@@ -29,7 +29,8 @@ again (step 7).
      careful lanes, the light `CR N` and the gate you just ran.
    - **Everything outside the markers stays byte for byte:** the traceability lines, checked boxes,
      a reviewer's notes, screenshots. *Follow-ups* only gains a line for something new you found, or
-     a tick and link for one the developer had filed as an issue; never remove one.
+     a tick and link for one the developer had filed as an issue; *Manual steps*, a line for a step
+     the change now needs, or a tick for one you checked. Never remove one.
    - **A body without the markers** — opened before the template had them, or rewritten by hand — is
      all the people's: show the sections you'd replace, and apply only on the developer's yes.
 5. **Show the description's diff** before you apply it, old against new:

@@ -11,6 +11,45 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **Manual steps: what a person does outside the repository for a change to work** ([#228](https://github.com/aplyca/AgenticDevelopmentFramework/issues/228), [decision 0107](docs/decisions/0107-manual-steps-live-in-the-pull-request.md)).
+  - **What:** a search index's settings, a CMS block's fields, a webhook, a dashboard toggle. These
+    steps had no place: `/adf:open-pr` wanted them ticked before the push, `/adf:wrap-up` read them
+    as a record the merge left short, and the delivered step ran while the change didn't work yet.
+    - **Not tasks:** `plan.md` § Rollout & deployment names each one, with who does it, how to check
+      it, and its moment, before the review or after the merge. `tasks.md` holds none.
+    - **The pull request tracks them** in a new `## Manual steps` section, one line each, ticked once
+      the agent's check sees the step done. The description can still change after the merge;
+      `tasks.md` can't.
+    - **`/adf:open-pr`:** a step before the review is part of the preview's test, so the pull
+      request stays a draft, with no review update, until it's done; the report names it. Steps after
+      the merge get a line in the report.
+    - **`/adf:wrap-up`:** the open steps lead the close-up's list. It checks each one the developer
+      reports done and ticks it; they don't stop the close-up. An old spec's manual step in
+      `tasks.md` moves to the description instead of being called a miss.
+    - **The delivered step waits** while a step after the merge is open, in `/adf:wrap-up` and
+      `/adf:stakeholder-update`.
+    - **The check looks past caches:** the setting as the service holds it now, or the page as
+      served now.
+  - **Where:** `skeleton/specs/README.md` § Manual steps; `skeleton/specs/_templates/{plan,tasks}.md`;
+    the `github` and `gitlab` modules' pull and merge request templates;
+    `plugins/adf/skills/open-pr/{SKILL.md,body.md,refresh.md,manual-steps.md}`,
+    `plugins/adf/skills/wrap-up/{SKILL.md,manual-steps.md}`, `plugins/adf/skills/write-plan/SKILL.md`,
+    `plugins/adf/skills/stakeholder-update/SKILL.md`. To make room in the two `SKILL.md` files near
+    their size limit, `/adf:open-pr` shortens its careful-lane paragraph and drops two sentences that
+    step 8 already says, and `/adf:wrap-up` drops the squash-merge rationalization, which step 6.5
+    already covers.
+
+  **Upgrade impact:**
+  - **Merge:** `specs/README.md` (the new § Manual steps), `specs/_templates/plan.md` (the
+    *Manual steps* line in § Rollout & deployment), `specs/_templates/tasks.md` (one note in the
+    header comment), and, with the `github` or `gitlab` module, `.github/pull_request_template.md` or
+    `.gitlab/merge_request_templates/Default.md` (the `## Manual steps` section, before
+    `## Follow-ups`).
+  - **Overwrite:** `.claude/skills/{open-pr,wrap-up,write-plan,stakeholder-update}/SKILL.md`,
+    `.claude/skills/open-pr/{body,refresh}.md` on a committed install; packaged, they come with the
+    plugin.
+  - **Additive:** `.claude/skills/{open-pr,wrap-up}/manual-steps.md` on a committed install.
+
 - **`/adf:wrap-up` says what the worktree's `STOP_CMD` deletes before the developer's yes** ([#229](https://github.com/aplyca/AgenticDevelopmentFramework/issues/229)).
   - **What:** step 6.5's `adf-worktree-rm` runs the project's `STOP_CMD`. With the docker module's
     (`docker compose down -v`) that deletes the worktree's volumes and the data in them, yet the

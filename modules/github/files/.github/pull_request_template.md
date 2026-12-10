@@ -60,6 +60,15 @@
 **Reversible:** <!-- yes — reverting the merge undoes it | no — what a revert leaves changed -->
 **Blast radius:** <!-- who or what is affected if this is wrong — one page, every form, an API's callers -->
 
+## Manual steps
+
+<!-- What a person does outside the repository for this to work (specs/README.md § Manual steps):
+     one "- [ ] <before the review | after the merge> — <the step> — <role> — check: <how>" line
+     each, or "- none". The agent ticks a line once it has checked the step is done: this
+     description can still change after the merge, tasks.md can't. -->
+
+- none
+
 ## Follow-ups
 
 <!-- Bugs and improvements found along the way, outside this change (specs/README.md § Found along

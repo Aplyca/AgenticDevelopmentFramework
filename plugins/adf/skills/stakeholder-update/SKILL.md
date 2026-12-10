@@ -57,7 +57,8 @@ developer's to send: a draft, posted on their yes.
 Delivered means the requester can use it, not that it merged. `docs/TRACKER-INTEGRATION.md`
 § Stakeholder updates › **Live when** says which: on the merge, on a release, or when the developer
 says. No line: ask once. Verify it before the delivered update or the status — the live site shows
-the change, or the release's deploy finished.
+the change, or the release's deploy finished — and that no line under the pull request's
+`## Manual steps` is open: until a person does those, the change doesn't work.
 
 Merged but not live: post nothing and move nothing. Say once, in one line, that the delivered step
 waits for the release, and that `/adf:stakeholder-update delivered <task>` runs it then, from any

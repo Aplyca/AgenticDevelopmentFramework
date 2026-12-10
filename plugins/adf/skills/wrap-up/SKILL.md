@@ -17,8 +17,7 @@ things behind:
 - its session in the app's sidebar;
 - a base branch in the main checkout that is now behind origin's.
 
-Each one costs a little: memory, a port, a stale folder, a sidebar the developer has to read past.
-Over a week of parallel tasks they pile up.
+Each costs a little — memory, a port, a stale folder — and over a week of parallel tasks they pile up.
 
 Wrapping up clears them, **only when nothing is left** — with one yes, or none when the developer's
 own word ended the task and there's nothing to choose. Unfinished work is never cleared: the check
@@ -61,6 +60,8 @@ the close-up only once it resumes and ends.
      from the line `## Follow-ups` to the next heading. `- none`, a checked line, or no section:
      nothing to offer. An unchecked line — or, for an answer, a follow-up its answer listed: read
      `<this skill's base directory>/follow-ups.md` for which ones to offer and how they start.
+   - **The manual steps,** after a merge: the body's `## Manual steps`. An unchecked line, or an open
+     task in `tasks.md` done outside the repository: read `<this skill's base directory>/manual-steps.md`.
    - **The modules:** when the stamp on `AGENTS.md`'s first line names `end-user-docs` or
      `time-tracking`, read `<this skill's base directory>/modules.md` with these reads. Without
      them, say nothing about end-user docs or time.
@@ -86,12 +87,12 @@ the close-up only once it resumes and ends.
    **A record the merge left short** — a task in `tasks.md` neither ticked nor struck through as a
    follow-up, or `status:` short of `implemented` — is a miss of the task's pull request
    (`/adf:open-pr` step 2): say so, never commit it on the merged branch, and settle it as a
-   follow-up of the close-up (`<this skill's base directory>/follow-ups.md`).
+   follow-up of the close-up (`<this skill's base directory>/follow-ups.md`). A manual step isn't one.
 
    **The delivered step,** for a tracker task — a ClickUp task, a GitHub or GitLab issue — once
-   the check finds the answer delivered, or the pull request merged **and the change live**. It runs
-   whether or not something is left over: it needs no worktree. With the `end-user-docs` module, the
-   page's publish offer comes first (`modules.md` § End-user docs).
+   the check finds the answer delivered, or the pull request merged **and the change live**, no
+   manual step open. It runs whether or not something is left over: it needs no worktree. With the
+   `end-user-docs` module, the page's publish offer comes first (`modules.md` § End-user docs).
    Delivered means the requester can use it: `docs/TRACKER-INTEGRATION.md` § Stakeholder updates ›
    *Live when* says whether that's on the merge, on a release, or when the developer says (no line:
    ask once). Verify it — the live site shows the change, or the release's deploy finished.
@@ -125,6 +126,7 @@ the close-up only once it resumes and ends.
    branches:
    ```
    PR #<n> merged, and nothing is left in this task. Close up?
+   - Still open, or the change won't work: <each manual step, and who does it>
    - Stop what it started: <the containers, the app on the host, the background commands>
    - Update <base> in the main checkout to origin's
    - File as issues in <owner>/<repo>, as <account>: <each follow-up found along the way, its line>
@@ -174,7 +176,7 @@ the close-up only once it resumes and ends.
       the parallel-agents module (step 1).
    5. **Remove the worktree and the local branch.** Which way depends on the worktree:
       - **A worktree from the scripts:** `cd <main checkout> && adf-worktree-rm <branch>`.
-        - It removes the worktree, fast-forwards the base branch again (already up to date), and
+        - It removes the worktree, fast-forwards the base branch again, and
           deletes the branch when git sees it as merged.
         - After a squash merge, it keeps the branch and says so. Delete it with
           `git -C <main checkout> branch -D <branch>`: the merged pull request holds its work. An
@@ -204,7 +206,6 @@ the close-up only once it resumes and ends.
 | "The developer said 'merged', so I'll skip the check" | "Merged" starts the check. Anything left stops the close-up, whoever said it ended. |
 | "I'll remove the worktree first, then stop its containers" | The stop command runs from the worktree, and Compose names the project after its folder. Stop first, then remove. |
 | "I'll remove the worktree, then start the follow-ups" | A session whose folder is gone can't start another. Update the base branch, start the follow-ups, then remove the worktree. |
-| "`git branch -d` refused, so the branch isn't merged" | After a squash merge, git can't see it. The merged pull request is the proof; delete it with `-D`. |
 | "I'll wrap up the other finished worktrees while I'm at it" | Each task's session wraps up its own. Another worktree may hold work its session hasn't pushed. From the main checkout, the developer asks for each one. |
 | "The pull request closed, so the task is abandoned" | Closed can mean replaced, paused, or closed by mistake. Only the developer says it's dropped, and even then origin's branch stays. |
 | "It merged, so the task is delivered" | Delivered means the requester can use it. Merged but not live, post nothing and move nothing: acceptance testing and release are the developer's statuses. Say once that the delivered step waits. |
