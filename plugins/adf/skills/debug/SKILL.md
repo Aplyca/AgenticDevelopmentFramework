@@ -48,7 +48,9 @@ it fail, and go on to the fix.
 5. **Rank 3–5 hypotheses before testing any.** Trace from the symptom backwards to find candidates,
    and write each as a prediction that could prove it wrong: "if X is the cause, changing Y makes the
    signal pass." Show the ranked list to the developer — they may know which to rule out — and carry
-   on without waiting for an answer.
+   on without waiting for an answer. When the hypotheses sit in different layers — the client, the
+   server, the data, the infrastructure — `@adf:debugger` and `@adf:architect` can read them in
+   parallel, each with the signal and the list, while their reading stays out of this conversation.
 
 6. **Test one hypothesis at a time.** Each probe answers one prediction; change one thing per run.
    Prefer a debugger or a REPL; otherwise log at the boundary that separates two hypotheses, each

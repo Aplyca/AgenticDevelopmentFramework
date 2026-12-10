@@ -11,7 +11,11 @@ argument-hint: "[spec folder, branch, or files to review]"
 Review a change before it's delivered, in this conversation. Review against the spec folder and the
 project's rules — not personal preference. For high-stakes or large diffs (auth, payments, personal
 data, migrations, more than a few hundred lines), the user can run the `/adf:deep-review` workflow
-instead: separate reviewers per dimension, each finding independently verified.
+instead: separate reviewers per dimension, each finding independently verified. Where workflows are
+off — on Pro until turned on in `/config`, or where a setting turns them off — the nearest thing is
+`@adf:code-reviewer` and `@adf:security-reviewer` in parallel, with `@adf:ux-reviewer` for a UI
+change, when the user asks: report what they find together, a disagreement with both views, and
+name every agent, the ones that found nothing too.
 
 ## Steps
 
@@ -102,7 +106,7 @@ instead: separate reviewers per dimension, each finding independently verified.
 
 ## Red flags (stop and reassess)
 
-- The change touches authentication, authorization, payments, or personal data and `@adf:security-reviewer` hasn't run — run it (step 3), and suggest `/adf:deep-review` to the developer for a large diff.
+- The change touches authentication, authorization, payments, or personal data and `@adf:security-reviewer` hasn't run — run it (step 3), and suggest `/adf:deep-review` to the developer for a large diff, or the parallel reviewers where workflows are off.
 - A new dependency appeared that the plan didn't approve.
 - Errors are caught and silenced.
 - The diff is far larger than the plan's change surface suggested.

@@ -284,7 +284,6 @@ Skills run in your conversation, on its model — except the two that fork onto 
 | `/adf:record-decision` | Sonnet | Reading and comparing many files; precision matters more than depth |
 | `/adf:context-audit`, `/adf:spec-drift` | Sonnet, in a fork | The same reading and comparing, out of the session's context |
 | `/adf:evaluate` | Sonnet (or Opus for hard decisions) | Deep analysis with options and tradeoffs. The "evaluate" name implies the higher-value work where escalation often pays off. |
-| `/adf:orchestrate` | Session model | Plans and synthesizes here; the agents it spawns carry their own model |
 | `/adf:dispatch`, `/adf:wrap-up` | Session model | A few git and app calls, where the context already is |
 | `/adf:track-time` | Session model | A script measures; the skill presents the numbers |
 | `/adf:framework-feedback` | Session model | A short report, written where the evidence already is |
@@ -300,7 +299,7 @@ Agents have a `model:` field in their frontmatter, so the framework CAN enforce 
 
 | Agent | Current frontmatter | Why |
 |---|---|---|
-| `@adf:spec-writer` | `model: sonnet` | Drafts in its own context from the requirements its caller gives it (`/adf:orchestrate`); the clarifying questions and decisions — what the full lane pays Opus for — stay in the calling session. Override it to `opus` (§ Agent model overrides) to draft from raw requirements |
+| `@adf:spec-writer` | `model: sonnet` | Drafts in its own context from the requirements the session that asks for it gives it; the clarifying questions and decisions — what the full lane pays Opus for — stay in the calling session. Override it to `opus` (§ Agent model overrides) to draft from raw requirements |
 | `@adf:code-reviewer` | `model: sonnet` | Review is well-defined, repeatable work — where Anthropic's guidance places Sonnet |
 | `@adf:security-reviewer` | `model: sonnet` | Security review in the careful lane needs real reasoning about data flow; escalate to Opus for novel attack surfaces |
 | `@adf:test-runner` | `model: sonnet` | Test writing requires understanding the spec and matching patterns |

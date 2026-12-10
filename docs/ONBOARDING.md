@@ -403,7 +403,7 @@ change surface, seen every task go red before green, amended a delivered feature
 | Root-cause a bug | `/debug` |
 | Restructure code safely | `/refactor` |
 | Weigh a decision | `/evaluate` |
-| Run specialist agents in parallel | `/orchestrate` |
+| Run specialist agents in parallel | Ask for them by name (`@code-reviewer` and `@security-reviewer`), or a `/deep-…` workflow |
 | Audit a spec, or the instruction files | `/spec-drift`, `/context-audit` |
 | See every workflow | `/spec-workflow` |
 | Set up a project | `/init-project` (or the plugin's `/adopt`) |

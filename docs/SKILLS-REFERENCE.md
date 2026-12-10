@@ -1,6 +1,6 @@
 # Skills and workflows reference
 
-The Agentic Development Framework ships **twenty-two skills**, six more for modules, and **four dynamic
+The Agentic Development Framework ships **twenty-one skills**, six more for modules, and **four dynamic
 workflows**. Their source is the plugins — `plugins/adf/skills/`, `plugins/adf/workflows/`, and
 `plugins/adf-dev/skills/` ([decision 0028](decisions/0028-plugins-are-the-source.md)). A packaged
 project loads them from there, as `/adf:skill-name`; a committed one keeps copies in `.claude/`, which
@@ -51,7 +51,6 @@ In order, for a change with something to decide. Commits: `spec:` → `docs:` �
 | `/evaluate` | Deep analysis of a decision: options, trade-offs, risks, a recommendation. |
 | `/spec-drift` | Read-only audit of one spec folder against today's code, tests, and docs. Reports; doesn't fix. Runs in a forked subagent on Sonnet, so its reading stays out of the session's context. |
 | `/context-audit` | Read-only audit of the instruction and process files against the repository and against each other — stale commands and paths, false enforcement claims, contradictions where precedence would produce wrong actions, and instructions that change nothing or belong in a doc read on demand; spec folders that name people or quote the tracker. Complements Claude Code's `/doctor prompt-audit`. Runs in a forked subagent on Sonnet, so its reading stays out of the session's context. |
-| `/orchestrate` | Model-driven parallel dispatch of specialized agents (`review`, `investigate`, `pre-commit`, `pre-gate`, `custom`) with a plan you approve first. Never auto-progresses phases. |
 
 ## Module skills
 

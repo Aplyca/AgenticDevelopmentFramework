@@ -11,6 +11,34 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The framework drops `/adf:orchestrate`: the skills that own the work name the agents to run in
+  parallel** ([#218](https://github.com/aplyca/AgenticDevelopmentFramework/issues/218); decision
+  [0106](docs/decisions/0106-no-orchestrate-skill.md)).
+  - **What:** each of the skill's task types already had a home: `/adf:review` and
+    `/adf:deep-review`, `/adf:deep-spec-analysis` and the `@adf:spec-analyzer` call in
+    `/adf:write-plan`, `@adf:code-reviewer`'s change-surface check, `/adf:debug`, and any session
+    asking for agents. Nothing called the skill.
+    - **`/adf:review`** names the fallback where workflows are off — on Pro until turned on in
+      `/config`, or where a setting turns them off: `@adf:code-reviewer` and
+      `@adf:security-reviewer` in parallel, with `@adf:ux-reviewer` for a UI change, when the
+      developer asks, reported together with disagreements shown and every agent named.
+    - **`/adf:debug`** names the parallel read: when the hypotheses sit in different layers,
+      `@adf:debugger` and `@adf:architect` read them in parallel.
+  - **Where:** `plugins/adf/skills/orchestrate/` (deleted), `plugins/adf/skills/{review,debug}/SKILL.md`,
+    `plugins/adf/docs/COST-MODEL.md` (the skill's row, and `@adf:spec-writer`'s reason),
+    `docs/SKILLS-REFERENCE.md`, `docs/ONBOARDING.md`, `docs/UPGRADING.md`,
+    `docs/scenarios/{debugging,answer-only-task}.md`, the skill counts in `README.md`,
+    `plugins/adf/README.md`, and `docs/SETUP.md`, decision 0095 (status), and
+    `evals/static/{check-skills.sh,skills.checklist.md}`.
+
+  **Upgrade impact:**
+  - **Deleted:** `.claude/skills/orchestrate/SKILL.md` on a committed install. `/adf:upgrade`
+    deletes it when it matches the old release's copy; an edited copy is listed under *needs you*:
+    keep it as the team's own skill, which the framework no longer updates, or delete it. Packaged,
+    `/adf:orchestrate` is gone after the plugin updates.
+  - **Overwrite:** `.claude/skills/{review,debug}/SKILL.md` and `docs/COST-MODEL.md` on a committed
+    install; packaged, they come with the plugin.
+
 - **The hooks README says why `session-title.sh` stays**
   ([#224](https://github.com/aplyca/AgenticDevelopmentFramework/issues/224)).
   - **What:** Claude Code titles a session from its first prompt, before the task is read, so a
