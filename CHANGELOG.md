@@ -11,6 +11,33 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **A pull request that's ready can be kept green by `/steward` or Auto-fix, and their fixes follow `/adf:open-pr refresh`** ([#222](https://github.com/aplyca/AgenticDevelopmentFramework/issues/222)).
+  - **What:** once `/adf:open-pr` marks a pull request ready, nothing in the framework watches it
+    except for a merge or a close (`pr-state.sh`). A failing check after the base branch moves, a
+    conflict, or a reviewer's comment waits for the developer. Claude Code's `/steward` and the
+    desktop app's Auto-fix watch for exactly those, and only the developer can start them.
+    - **The ready report** adds, once, that typing `/steward` keeps the pull request green while it
+      waits. In the desktop app, whose Auto-fix does the same, it says nothing.
+    - **Their fixes follow the framework's rule:** `claude-code.md` says a later push to the pull
+      request, whoever starts it, follows `/open-pr refresh` (or `/open-pr sync` for a merge from
+      the base). `refresh.md` names the watchers and runs the full gate and the record before their
+      push, since their own steps leave them out. That settles what a fix pushed after ready means
+      for the gate: it passes the gate again, and the pull request stays ready.
+    - **The local walk** for a fix now happens when a person sees the change, as `/adf:open-pr`
+      step 2 already says, so a fix to a lint error or a flaky test doesn't start the environment.
+    - **Unchanged:** step 8's background `gh pr checks --watch`, which marks the pull request ready,
+      and `pr-state.sh`, which offers `/adf:wrap-up` after the merge. `/steward` does neither.
+    - **Not `/ship`:** it opens its own pull request, skipping `/adf:open-pr`'s draft, description,
+      and full gate.
+  - **Where:** `skeleton/.claude/rules/claude-code.md` § Guardrails (the *No prompt* line);
+    `plugins/adf/skills/open-pr/{SKILL.md,refresh.md}`. To make room in `SKILL.md`, step 10 shortens
+    its fix sentence, which now points to `refresh.md`, and three phrases.
+
+  **Upgrade impact:**
+  - **Merge:** `.claude/rules/claude-code.md` (one sentence at the end of the *No prompt* line).
+  - **Overwrite:** `.claude/skills/open-pr/{SKILL.md,refresh.md}` on a committed install; packaged,
+    they come with the plugin.
+
 - **Manual steps: what a person does outside the repository for a change to work** ([#228](https://github.com/aplyca/AgenticDevelopmentFramework/issues/228), [decision 0107](docs/decisions/0107-manual-steps-live-in-the-pull-request.md)).
   - **What:** a search index's settings, a CMS block's fields, a webhook, a dashboard toggle. These
     steps had no place: `/adf:open-pr` wanted them ticked before the push, `/adf:wrap-up` read them

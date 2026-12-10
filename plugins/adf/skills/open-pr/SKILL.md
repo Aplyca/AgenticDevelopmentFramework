@@ -190,16 +190,17 @@ the run stood, not these steps.
    part first — and who was requested to review it, or that no one was. Then where the developer
    reviews it: the preview's URL, and that the review instructions are in the description (*How to
    review and test*); don't repeat them here. The local environment is yours, stopped since ready:
-   don't send them there. With no preview, they review the pull request itself — the diff and the
-   evidence — so say there's none, and give the command that runs it locally if they want to
-   (`make up`, which prints where). While it's a draft, give the local URL only when they must see that for
+   don't send them there. With no preview, they review the diff and the evidence, so say there's
+   none, and give the command that runs it locally if they want to
+   (`make up`, which prints where). While it's a draft, give the local URL only when they must see it
    themselves. Say in a line what you tested and reviewed, locally and on the preview, and what you
-   could not. A fix they or a reviewer ask for goes on the same branch, walked locally before the
-   push: follow `<this skill's base directory>/refresh.md`, which keeps the record, the description,
-   and the preview current — a pull request already ready stays ready.
+   could not. A later fix — theirs, a reviewer's, or one a watcher wakes you for — follows
+   `<this skill's base directory>/refresh.md`: a pull request already ready stays ready.
    Close with their next step, once: review it on the preview; approving and merging are theirs;
-   you'll wrap up after the merge (`/adf:wrap-up`). Don't remind them on later turns or offer to merge it: when that happens
-   is theirs. For a tracker task, the report says what step 9 did, as `tracker.md` says.
+   you'll wrap up after the merge (`/adf:wrap-up`). Ready, outside the desktop app (its Auto-fix does
+   this): add that `/steward` keeps it green while it waits — failing checks, conflicts,
+   review comments. Don't remind them on later turns or offer to merge it. For a tracker task, the
+   report says what step 9 did, as `tracker.md` says.
 
 ## Rationalizations (do not accept these)
 
