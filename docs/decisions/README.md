@@ -22,7 +22,7 @@ projects.
 | [0008](0008-dispatcher-and-worker-worktrees.md) | The main checkout dispatches; worktrees do the work (optional module) | accepted; amended by 0015, 0020, 0032, 0042, 0044 |
 | [0009](0009-optional-modules.md) | Host- and team-specific harness ships as optional modules | accepted; amended by 0016, 0023 |
 | [0010](0010-model-aliases.md) | Configure models with version-less aliases | accepted |
-| [0011](0011-lanes-ceremony-follows-risk.md) | Three lanes — ceremony follows risk and uncertainty, not size | accepted; partly superseded by 0014; refined by 0050; amended by 0047, 0079 |
+| [0011](0011-lanes-ceremony-follows-risk.md) | Three lanes — ceremony follows risk and uncertainty, not size | accepted; partly superseded by 0014; refined by 0050; amended by 0047, 0079, 0105 |
 | [0012](0012-choose-the-model-by-the-work.md) | Choose the model by the work — Sonnet for well-specified work, Opus for judgment | accepted; amended by 0062 |
 | [0013](0013-adapt-practices-not-a-second-workflow.md) | Adapt practices from other skill collections into our skills — never a second workflow | accepted; amended by 0062 |
 | [0014](0014-test-first-in-every-lane.md) | Test first in every lane | accepted |
@@ -114,7 +114,8 @@ projects.
 | [0101](0101-reread-after-an-hour-screenshots-when-needed-description-sections.md) | The task is read again at the approval gate, before the pull request turns ready, and before each update, once an hour has passed since the last read; a screenshot goes in only when the followers need to see a change, around three to an update, checked by the agent and inline where the tracker can carry it; the description keeps the sections the project names below the requester's text, their first text approved | accepted |
 | [0102](0102-no-cursor-layer.md) | The framework drops Cursor support: the skeleton ships no `.cursor/rules/`, nothing names Cursor as a supported tool, the compatibility pass reads any AI tool's rule files, and an upgrade deletes the unmodified `.mdc` files and lists edited ones | accepted |
 | [0103](0103-a-browser-project-for-component-tests.md) | An opt-in `browser` Vitest project tests components in a real browser — Chromium always, WebKit where Safari matters — at the cheapest layer that proves the behavior (node, a simulated DOM, the browser, end to end); its tests are `@critical` at most and a smoke run starts no browser; in Docker mode the browser lives in the `tools` stage on a glibc base, the `tools` stage builds on the dependency install, and `make deps` rebuilds it | accepted |
-| [0104](0104-claude-codes-auto-window-bounds-the-conversation.md) | Claude Code's `auto` window bounds the conversation — about 400K on a 1M model from v2.1.334 — so the skeleton drops its `"autoCompactWindow": 300000`, which overrode each developer's `/autocompact`; the window is the developer's, and a team that wants one commits its own | accepted |
+| [0104](0104-claude-codes-auto-window-bounds-the-conversation.md) | Claude Code's `auto` window bounds the conversation — about 400K on a 1M model from v2.1.334 — so the skeleton drops its `"autoCompactWindow": 300000`, which overrode each developer's `/autocompact`; the window is the developer's, and a team that wants one commits its own | accepted; amended by 0105 |
+| [0105](0105-claude-code-measures-cost.md) | Claude Code measures cost — `/usage`, `/context`, `/skill-doctor`, `/insights`, OpenTelemetry, and the organization's dashboards — so the `adf` plugin drops `/adf:cost-report`, its hand-kept price table, and its transcript parser; `COST-MODEL.md` § Measuring lists what to look for | accepted |
 
 Changes that follow from these records are listed, with their upgrade impact, in
 [`CHANGELOG.md`](../../CHANGELOG.md).

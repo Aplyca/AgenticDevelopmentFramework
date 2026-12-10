@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 
-IDLE_CAP = 300    # seconds; a longer gap counts as this much (reading the reply), as in /cost-report
+IDLE_CAP = 300    # seconds; a longer gap counts as this much (reading the reply)
 BLOCK_GAP = 1800  # seconds; a longer break between active stretches starts a new block
 GENERATED_PREFIXES = ("claude/", "worktree-")  # the branches Claude Code names its own worktrees
 

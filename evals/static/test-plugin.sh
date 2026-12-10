@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Functional tests for the plugin's scripts: /cost-report's session_cost.py against synthetic Claude
+# Functional tests for the plugin's scripts: /track-time's session_time.py against synthetic Claude
 # Code transcripts in a throwaway projects directory, the reference-doc links /adopt and /upgrade
 # rewrite with scripts/link-reference-docs.py, on a copy of the skeleton, and the commands in the
 # plugin's bin/ in throwaway repositories. No AI invocation, no network. Needs bash, git ≥ 2.31, and
@@ -10,7 +10,6 @@ set -uo pipefail
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 REPO_ROOT="${REPO_ROOT:-$( cd "$SCRIPT_DIR/../.." && pwd )}"
-REPORT="$REPO_ROOT/plugins/adf/skills/cost-report/session_cost.py"
 
 PASS=0
 FAIL=0
@@ -21,92 +20,13 @@ check() { # check <description> <shell condition>
     if eval "$2"; then PASS=$((PASS+1)); echo "✓ $1"; else FAIL=$((FAIL+1)); echo "✘ $1"; fi
 }
 
-# A project at $WORK/code/site, its transcripts under $WORK/projects/<slug>, a .claude/worktrees
-# session, and a sibling worktree ../site-fix (the parallel-agents naming).
-PROJECT="$WORK/code/site"
-mkdir -p "$PROJECT"
+# Claude Code keeps a folder's transcripts in ~/.claude/projects/, in a folder named for its path with
+# every character but a letter or a digit turned into a hyphen.
 slug() { python3 -c 'import re,sys; print(re.sub(r"[^A-Za-z0-9]", "-", sys.argv[1]))' "$1"; }
-MAIN="$WORK/projects/$(slug "$PROJECT")"
-INNER="$WORK/projects/$(slug "$PROJECT/.claude/worktrees/calm-otter")"
-SIBLING="$WORK/projects/$(slug "$WORK/code/site-fix")"
-OTHER_PROJECT="$WORK/other/app"
-OTHER="$WORK/projects/$(slug "$OTHER_PROJECT")"
-mkdir -p "$MAIN" "$INNER" "$SIBLING" "$OTHER" "$OTHER_PROJECT"
-
-python3 - "$MAIN" "$INNER" "$SIBLING" "$OTHER" <<'PY'
-import json, os, sys, datetime
-main, inner, sibling, other = sys.argv[1:5]
-start = datetime.datetime(2026, 9, 1, 9, 0, 0)
-
-def session(path, calls, context, model="claude-opus-5-5", gap_seconds=20, browser=0, spec_edits=0, code_edits=0, title="Session", hour_cache=False, copy_of=None):
-    t = start
-    lines = [{"type": "custom-title", "customTitle": title},
-             {"type": "user", "timestamp": t.isoformat() + "Z", "message": {"role": "user", "content": "do the task"}}]
-    if copy_of:
-        lines += [json.loads(l) for l in open(copy_of) if '"assistant"' in l]
-    tag = os.path.basename(path)[:8]
-    for i in range(calls):
-        t += datetime.timedelta(seconds=gap_seconds)
-        content = []
-        if i < browser:
-            content.append({"type": "tool_use", "id": f"b{i}", "name": "mcp__Claude_Browser__computer", "input": {}})
-        elif i < browser + spec_edits:
-            content.append({"type": "tool_use", "id": f"s{i}", "name": "Edit", "input": {"file_path": "/repo/specs/001-x/spec.md"}})
-        elif i < browser + spec_edits + code_edits:
-            content.append({"type": "tool_use", "id": f"c{i}", "name": "Edit", "input": {"file_path": "/repo/src/app.ts"}})
-        usage = {"input_tokens": 10, "cache_read_input_tokens": context, "cache_creation_input_tokens": 1000, "output_tokens": 500}
-        if hour_cache:
-            usage["cache_creation"] = {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 1000}
-        lines.append({"type": "assistant", "timestamp": t.isoformat() + "Z", "message": {
-            "id": f"msg_{tag}_{i}", "model": model, "content": content, "usage": usage}})
-    with open(path, "w") as f:
-        f.write("\n".join(json.dumps(l) for l in lines) + "\n")
-
-session(f"{main}/aaaaaaaa-1.jsonl", calls=10, context=50_000, title="Quick fix")
-session(f"{main}/bbbbbbbb-2.jsonl", calls=40, context=180_000, gap_seconds=400, browser=35, title="Long one")
-session(f"{main}/cccccccc-3.jsonl", calls=12, context=60_000, model="claude-sonnet-5-5", spec_edits=6, code_edits=1, title="Spec heavy")
-session(f"{inner}/dddddddd-4.jsonl", calls=5, context=40_000, title="Inner worktree")
-session(f"{sibling}/eeeeeeee-5.jsonl", calls=5, context=40_000, title="Sibling worktree")
-# Another project: the desktop app's 1-hour cache, Haiku 5.5, and a session forked from another.
-session(f"{other}/11111111-a.jsonl", calls=10, context=50_000, gap_seconds=400, hour_cache=True, title="Hour cache")
-session(f"{other}/22222222-b.jsonl", calls=10, context=50_000, model="claude-haiku-5-5", title="Haiku")
-session(f"{other}/33333333-c.jsonl", calls=2, context=50_000, copy_of=f"{other}/11111111-a.jsonl", title="Forked")
-PY
-
-run() { python3 "$REPORT" "$PROJECT" --projects-dir "$WORK/projects" --days 0 "$@" 2>&1; }
 
 echo ""
 echo "Plugin tests — plugins/adf"
 echo "======================================="
-
-out=$(run)
-check "cost-report: counts the project's sessions and its .claude/worktrees" "echo \"\$out\" | grep -q '^4 sessions · 67 calls'"
-check "cost-report: leaves sibling worktrees out by default" "! echo \"\$out\" | grep -q 'Sibling worktree'"
-out_sib=$(run --siblings)
-check "cost-report: --siblings adds them" "echo \"\$out_sib\" | grep -q '^5 sessions'"
-check "cost-report: flags long context, pauses, and browser loops" "echo \"\$out\" | grep 'Long one' | grep -q 'long-context' && echo \"\$out\" | grep 'Long one' | grep -q 'pauses:39' && echo \"\$out\" | grep 'Long one' | grep -q 'browser:35'"
-check "cost-report: flags a spec-heavy small change" "echo \"\$out\" | grep 'Spec heavy' | grep -q 'spec-heavy'"
-check "cost-report: leaves a short, cheap session unflagged" "echo \"\$out\" | grep 'Quick fix' | grep -vq 'long-context\\|pauses\\|browser\\|spec-heavy'"
-json=$(run --json)
-cost=$(printf '%s' "$json" | python3 -c 'import json,sys; s={x["title"]: x for x in json.load(sys.stdin)}; print(s["Quick fix"]["cost"])')
-# 10 calls on Opus: 10×(10×4 + 500×20 + 50,000×0.20 + 1,000×5)/1e6 = 0.25
-check "cost-report: prices Opus calls at list prices (\$0.25 for the quick fix, got \$$cost)" "[ '$cost' = '0.25' ]"
-sonnet=$(printf '%s' "$json" | python3 -c 'import json,sys; s={x["title"]: x for x in json.load(sys.stdin)}; print(s["Spec heavy"]["model"])')
-check "cost-report: recognizes the model tier (got $sonnet)" "[ '$sonnet' = 'sonnet' ]"
-on_sonnet=$(printf '%s' "$json" | python3 -c 'import json,sys; s={x["title"]: x for x in json.load(sys.stdin)}; print(s["Quick fix"]["cost_on_sonnet"], s["Spec heavy"]["cost_on_sonnet"] == s["Spec heavy"]["cost"])')
-# The same tokens at Sonnet 5.5's prices: 10×(10×2 + 500×10 + 50,000×0.10 + 1,000×2.5)/1e6 = 0.13
-check "cost-report: re-prices an Opus session at Sonnet's prices (\$0.13; a Sonnet session unchanged — got $on_sonnet)" "[ '$on_sonnet' = '0.13 True' ]"
-check "cost-report: shows the Sonnet estimate for Opus sessions only, and totals it" "echo \"\$out\" | grep 'Quick fix' | grep -q '≈0.13' && echo \"\$out\" | grep 'Spec heavy' | grep -q ' - ' && echo \"\$out\" | grep -q '^Model: 3 sessions ran above Sonnet'"
-other=$(python3 "$REPORT" "$OTHER_PROJECT" --projects-dir "$WORK/projects" --days 0 --json)
-oq() { printf '%s' "$other" | python3 -c "import json,sys; s={x['title']: x for x in json.load(sys.stdin)}; print($1)"; }
-# 10 calls on Opus 5.5, writes at the 1-hour rate (2× input): 10×(10×4 + 500×20 + 50,000×0.20 + 1,000×8)/1e6 = 0.28
-check "cost-report: prices 1-hour cache writes at twice the input price (\$0.28, got \$$(oq 's["Hour cache"]["cost"]'))" "[ \"\$(oq 's[\"Hour cache\"][\"cost\"]')\" = '0.28' ]"
-check "cost-report: a 400-second wait doesn't flag a session with the 1-hour cache (got $(oq 's["Hour cache"]["flags"]'))" "[ \"\$(oq 's[\"Hour cache\"][\"flags\"]')\" = '[]' ]"
-# 10 calls on Haiku 5.5: 10×(10×0.10 + 500×0.50 + 50,000×0.01 + 1,000×0.125)/1e6 = 0.0088
-check "cost-report: prices Haiku 5.5 at its own rates (\$0.01, got \$$(oq 's["Haiku"]["cost"]'))" "[ \"\$(oq 's[\"Haiku\"][\"cost\"]')\" = '0.01' ]"
-check "cost-report: a forked session's copied calls count once, in the session that made them (got $(oq 's["Forked"]["calls"], s["Hour cache"]["calls"]'))" "[ \"\$(oq 's[\"Forked\"][\"calls\"], s[\"Hour cache\"][\"calls\"]')\" = '2 10' ]"
-missing=$(python3 "$REPORT" "$WORK/elsewhere" --projects-dir "$WORK/projects" 2>&1); code=$?
-check "cost-report: a project without transcripts says so and exits non-zero" "[ $code -ne 0 ] && echo \"\$missing\" | grep -q 'No Claude Code transcripts'"
 
 # /track-time's session_time.py (decision 0043): a task's active time by day and block, from the
 # transcripts of the main checkout and its worktrees, in UTC so the days are fixed.
@@ -150,7 +70,7 @@ tjson=$(timer --json)
 tq() { printf '%s' "$tjson" | python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 check "track-time: counts the task's sessions in the main checkout and its worktree, not another task's (got $(tq 'd["sessions"]'))" \
     "[ \"\$(tq 'd[\"sessions\"]')\" = \"['11111111', '22222222']\" ]"
-# A gap counts up to 5 minutes, as in /cost-report, so a block ends 5 minutes after its last event when a
+# A gap counts up to 5 minutes, so a block ends 5 minutes after its last event when a
 # longer break follows. 14th: 09:00–09:55 (triage, then the branch; the overlap counted once) and
 # 14:00–14:50; 15th: 10:00–10:30.
 check "track-time: the triage before the move counts, earlier work and overlaps don't (got $(tq 'd["days"][0]["active_min"]') min on the 14th)" \

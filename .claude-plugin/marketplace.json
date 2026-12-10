@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "adf",
-      "description": "The Agentic Development Framework for Claude Code: /adopt and /upgrade install and maintain it in a repository, committed or packaged; /cost-report measures what agent sessions cost. A packaged project also takes the framework's skills, agents, workflows, and guardrail hooks from this plugin, pinned to a release.",
+      "description": "The Agentic Development Framework for Claude Code: /adopt and /upgrade install and maintain it in a repository, committed or packaged. A packaged project also takes the framework's skills, agents, workflows, and guardrail hooks from this plugin, pinned to a release.",
       "author": {
         "name": "Aplyca",
         "email": "dev@aplyca.com"

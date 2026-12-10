@@ -11,6 +11,30 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The `adf` plugin drops `/adf:cost-report`: Claude Code measures cost**
+  ([#219](https://github.com/aplyca/AgenticDevelopmentFramework/issues/219); decision
+  [0105](docs/decisions/0105-claude-code-measures-cost.md)).
+  - **What:** Claude Code's `/usage` (also `/cost` and `/stats`), `/context`, `/skill-doctor`,
+    `/insights`, OpenTelemetry export, and the organization's dashboards cover what the skill
+    reported. What only it did needed its transcript parser and price table, both kept by hand:
+    totals from one machine's transcripts, a Sonnet comparison `COST-MODEL.md` already states as a
+    ratio, and four flags.
+    - **`COST-MODEL.md` § Measuring** points to those tools, in a session, across a developer's
+      sessions, and across a team, and lists what to look for in a session that cost more than its
+      lane's range: long context, pauses, browser loops, the model, and a spec-heavy small change.
+    - **The static price check reads `COST-MODEL.md` alone:** its tier ratios and "Opus costs twice
+      Sonnet" must follow from the list prices it states.
+  - **Where:** `plugins/adf/skills/cost-report/` (deleted), `plugins/adf/docs/COST-MODEL.md`,
+    `plugins/adf/skills/track-time/session_time.py` (a comment), `README.md`, `AGENTS.md`,
+    `plugins/adf/{README.md,.claude-plugin/plugin.json}`, `.claude-plugin/marketplace.json`,
+    `docs/SKILLS-REFERENCE.md`, decisions 0011 and 0104 (status), `evals/README.md`, and
+    `evals/static/{check-skills.sh,test-plugin.sh,README.md}`.
+
+  **Upgrade impact:**
+  - **None in the project:** the skill ran only from the plugin. After the plugin updates,
+    `/adf:cost-report` is gone; use `/usage` for a session, and § Measuring for the rest.
+  - **Overwrite:** `docs/COST-MODEL.md` on a committed install; packaged, it comes with the plugin.
+
 - **The framework drops Cursor support** ([decision 0102](docs/decisions/0102-no-cursor-layer.md)).
   - **What:** the skeleton no longer ships `.cursor/rules/` (eight `.mdc` mirrors of the workflow
     skills), and nothing names Cursor as a supported tool: the README, `docs/SETUP.md`,
