@@ -146,7 +146,7 @@ Read the relevant doc before deciding anything in its area. When a doc contradic
 | Document | Read when… |
 |---|---|
 | `docs/CONSTITUTION.md` | Before a spec, a plan, or a review — the principles each is checked against |
-| `specs/README.md` | Starting any change — when a spec is needed, the flow, change requests |
+| `specs/README.md` | Starting any change — who does what, the lanes, the flow, change requests |
 | `docs/SPEC-MODEL.md` | Writing or reviewing a spec |
 | `docs/ARCHITECTURE.md` | Designing features, reviewing data flow, choosing patterns |
 | `docs/architecture/decisions/` | Making or revisiting a technical decision (ADRs) |

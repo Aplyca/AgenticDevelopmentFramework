@@ -11,6 +11,56 @@ The tracker task (ClickUp, Jira, Linear, GitHub Issues…) stays the source of t
 requester needs**; the spec folder records **how we understood it and what we built**. Specs
 _link_ their tracker task — they never copy it.
 
+## Who does what
+
+Five roles take part in a change. One person can hold two — a developer who also asked for the
+change, a reviewer who is also the tech lead — and acts in each where the table says.
+
+- **Requester** — asked for the change on the tracker task, and owns what's needed: the task is the
+  source of truth for WHAT. Answers the open requirements, and tries the change once the review
+  update reaches them.
+- **Followers** — everyone watching the tracker task, the requester included: the stakeholder
+  updates are for them. They're told, never asked, and no update names them.
+- **Developer** — gives the agent the task and works with it in the session. Decides at every gate,
+  reviews the change on the preview, and merges it. Answers for every step after the requirement,
+  the agent's included.
+- **Reviewers** — the people `CONTRIBUTING.md`'s **Reviewers** line names, requested when the pull
+  request turns ready; never its author.
+- **Agent** — the AI agent in the session, and the agents and workflows it starts. Does most of the
+  work, decides nothing a gate holds, and answers for no step: agents implement and review; humans
+  decide.
+
+The product's end users aren't a role in the flow: they're who the usage guide and the end-user
+docs are written for.
+
+**R** does it, **A** decides and answers for it (one per step), **C** is asked before it's done,
+**I** is told after.
+
+| Step | Requester | Followers | Developer | Reviewers | Agent |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| The requirement — what's needed, on the tracker task | A, R | I | C | | I |
+| Triage — the deliverable and the lane; the started update | I | I | A | | R |
+| A question on an open requirement | C | | A | | R |
+| Spec, plan, and the approval gate; the planned update | I | I | A | | R |
+| The usage guide, when the requester will use the result | C | | A | | R |
+| Implement, test, the local check, `/review` | | | A | | R |
+| Draft pull request, the preview walk, ready, reviewers requested | | | A | I | R |
+| Review on the preview, and the fixes it asks for | | | A, R | | R |
+| Pull request review, and the fixes it asks for | | | A | R | R |
+| The review update — what to try | C | I | A | | R |
+| Merge | | | A, R | C | |
+| The delivered update, the status, and the close-up | I | I | A | | R |
+| An answer, when the task asks for one | I | I | A | | R |
+| Moving the task to quality control, acceptance testing, or release | | | A, R | | |
+
+- **Another sign-off at the approval gate** — a tech lead's, legal's — is consulted by the developer
+  and named in `approvals:` (§ Records name roles).
+- **A change request** runs the table again from the top: a new need from the requester, then the
+  gate when it has something to decide (§ Change requests).
+- **The agent's R stops at a gate:** what waits for the developer's yes is in `AGENTS.md` § Ground
+  rules and § Requirements & traceability. The rest of its work is the team's standing go-ahead
+  (`AGENTS.md` § Delivery rules).
+
 ## Records name roles
 
 A spec folder is read by everyone with access to the repository, for as long as the repository
@@ -111,7 +161,7 @@ triage → specify → (clarify) → plan → tasks → (analyze) → APPROVE �
 | **Implement** | one commit per task | Write the test, watch it fail, write the code, watch it pass, tick the task, and commit them together (`/implement`) |
 | **Verify** | `tasks.md` § Gate results | Full gate run; `/implement` records the red-then-green evidence and what could not be run; `/review` checks it |
 | **Local check** | the agent's walk and review | The agent runs the change on the local environment and walks the changed flow before any push (`AGENTS.md` § Delivery rules) — when it alters something a person can see or use — and runs `/review`, in every lane |
-| **Deliver** | draft PR | Once the local check and review pass (with nothing to run, the gate and review): push and open a **draft** PR naming the spec folder and tracker task, test and review it on the preview, and mark it ready once that and CI pass — its description carrying the review instructions — then request the reviewers and post the outcome on the tracker task (`/open-pr`). The reviewers review it on the preview, approve it, and merge. Once it's live, the task gets its delivered update and status. |
+| **Deliver** | draft PR | Once the local check and review pass (with nothing to run, the gate and review): push and open a **draft** PR naming the spec folder and tracker task, test and review it on the preview, and mark it ready once that and CI pass — its description carrying the review instructions — then request the reviewers and post the outcome on the tracker task (`/open-pr`). The developer reviews it on the preview, the reviewers review it, and the developer merges it. Once it's live, the task gets its delivered update and status. |
 
 The approval gate sits after the plan on purpose: approving a spec alone is cheap but checks
 the wrong thing — the riskiest part of an agent's convincing analysis is usually **which files

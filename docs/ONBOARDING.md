@@ -58,6 +58,12 @@ It all lives in `specs/NNN-<slug>/` (`spec.md`, `plan.md`, `tasks.md`), copied f
 `specs/_templates/`; the slug joins folder, branch (`<type>/<slug>`), and pull request.
 ([`specs/README.md`](../skeleton/specs/README.md), [decision 0001](decisions/0001-spec-folders-as-record-of-intent.md))
 
+**Who does what** at each step — the requester, the task's followers, you, the reviewers, and the
+agent — is a RACI matrix in [`specs/README.md` § Who does what](../skeleton/specs/README.md#who-does-what).
+You decide at every gate and answer for every step after the requirement, which is the requester's;
+the agent does most of the work and answers for none.
+([decision 0111](decisions/0111-who-does-what.md))
+
 Why it's shaped this way:
 
 - **One gate, after the plan.** Approving a spec alone checks the wrong thing: convincing analyses are
