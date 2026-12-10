@@ -11,6 +11,25 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:wrap-up` says what the worktree's `STOP_CMD` deletes before the developer's yes** ([#229](https://github.com/aplyca/AgenticDevelopmentFramework/issues/229)).
+  - **What:** step 6.5's `adf-worktree-rm` runs the project's `STOP_CMD`. With the docker module's
+    (`docker compose down -v`) that deletes the worktree's volumes and the data in them, yet the
+    close-up list said only "Remove the worktree … and its branch", and step 6.1 said the data
+    stays. The dev-env specification deletes data only on the developer's yes in chat (C12).
+    - **The list's line** names what `STOP_CMD` deletes, read from `ops/agent/worktree.conf`: with
+      the docker module's, the worktree's containers and volumes, the data in them included. A
+      developer who wants the data answers "keep the worktree".
+    - **Step 6.1** says the data stays until step 6.5 deletes what the list named.
+    - **A worktree removed from the main checkout** (`main-checkout.md`) gets the same warning, and
+      the `adf-worktree-rm` row in `PARALLEL-AGENTS.md` says what the docker module's `STOP_CMD`
+      deletes.
+  - **Where:** `plugins/adf/skills/wrap-up/{SKILL.md,main-checkout.md}`,
+    `plugins/adf/docs/PARALLEL-AGENTS.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/skills/wrap-up/{SKILL.md,main-checkout.md}` and
+    `docs/PARALLEL-AGENTS.md` on a committed install; packaged, they come with the plugin.
+
 - **`/adf-connect:connect` knows Algolia** ([#231](https://github.com/aplyca/AgenticDevelopmentFramework/issues/231)).
   - **What:** the catalog has Algolia's Productivity MCP (`https://mcp.algolia.com/mcp`), which is
     read-only on Algolia's side, for a project's records, index settings, and facets. It reaches
