@@ -47,6 +47,21 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
   - A project whose *Images in comments* setting already says the review update carries
     placeholders needs no change there.
 
+- **A session eval that compares reviewers on the same diffs** (framework evals,
+  [#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220),
+  [decision 0108](docs/decisions/0108-review-checks-correctness-with-code-review.md)).
+  - **Why:** decision 0108 left open whether `/code-review` belongs in the fast lane,
+    `/security-review` beside `@adf:security-reviewer`, and which `/adf:deep-review` dimensions earn
+    their cost, until someone measured them on the same diff.
+  - **Now:** the `review` suite of `run-session-evals.sh` builds a packaged newsletter site and three
+    work branches, one per lane, each with a planted correctness bug, security bug, and spec
+    violation, and the expected findings in `<case>.expected.md`. `--variants` runs each case once
+    per reviewer: `/adf:review`, `/code-review low|medium|high`, `/security-review`,
+    `@adf:security-reviewer`, `@adf:code-reviewer`, and `/adf:deep-review`. The first runs and their
+    recommendations are in `evals/dynamic/reports/2026-12-10-review-builtins.md`.
+
+  **Upgrade impact:** none — framework evals only; nothing in `skeleton/`, `modules/`, or the plugins changes.
+
 - **`/adf:review` checks correctness, with Claude Code's `/code-review` in the careful and full lanes** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0108](docs/decisions/0108-review-checks-correctness-with-code-review.md)).
   - **What:** `/adf:review` had no correctness step: nothing in it looked for logic errors,
     unhandled edge cases, or regressions in the callers of changed code.
