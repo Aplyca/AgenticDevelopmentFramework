@@ -47,6 +47,33 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
   - A project whose *Images in comments* setting already says the review update carries
     placeholders needs no change there.
 
+- **Once the pull request is ready, each later push gets a comment saying what changed** ([decision 0112](docs/decisions/0112-a-comment-for-each-push-after-ready.md)).
+  - **Why:** after ready, a push came from a review fix, a change request, a watcher's CI fix, or a
+    sync. It left only commits and a rebuilt description, which notifies no one and doesn't say
+    what changed since a reviewer last looked. The in-between updates are for the developer and
+    the reviewers, not the requester on the tracker.
+  - **Now:**
+    - `/adf:open-pr refresh` has a new step 7. Once the pull request is ready, each push gets one
+      comment on it: what changed and why (the developer's request, a reviewer's comment with its
+      link, a failing check, `CR N`) and what was verified again.
+    - There's none on a draft, nothing for the requester, and no mentions.
+    - A sync gets one only when it resolved a conflict or brought in app files.
+    - The old step 7 is now step 8.
+    - `sync.md` and the GitLab mapping (`glab mr note create`) follow.
+    - `.claude/rules/git-workflow.md` allows this comment and keeps any other for when a human asks.
+    - `AGENTS.md` § Ground rules lists it with the agent's other actions. To stay within its size
+      budget, *Evaluate honestly* drops two filler phrases.
+  - **Where:** `plugins/adf/skills/open-pr/{refresh.md,sync.md,gitlab.md}`;
+    `skeleton/.claude/rules/git-workflow.md`; `skeleton/AGENTS.md`; `docs/SKILLS-REFERENCE.md`,
+    `docs/ONBOARDING.md`; the open-pr refresh fixture.
+
+  **Upgrade impact:**
+  - **Merge:** `AGENTS.md` (§ Ground rules, the *Nothing leaves this machine* line, and § AI
+    interaction rules, *Evaluate honestly*).
+  - **Overwrite:** `.claude/rules/git-workflow.md` (§ Pull requests and outward actions), and
+    `.claude/skills/open-pr/{refresh.md,sync.md,gitlab.md}` on a committed install; packaged, they
+    come with the plugin.
+
 - **Who does what: five roles and a RACI matrix** ([decision 0111](docs/decisions/0111-who-does-what.md)).
   - **Why:** the rules said who acts at each step, but piece by piece, across `AGENTS.md`, the
     tracker guide, and the specs README, and the flow table disagreed with `AGENTS.md` on who merges.

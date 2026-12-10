@@ -25,7 +25,9 @@ developer asks. Each sync costs a re-run and a new deploy. The steps, in order:
    already sent to people show the old build: give the new address in your report.
 8. **Record it** when it changed the evidence: the sync, and what you re-ran, in `tasks.md`
    § Gate results (the pull request's *Verified* line in the fast and careful lanes), then refresh
-   the description (`refresh.md`, beside this file).
+   the description (`refresh.md`, beside this file). Once the pull request is ready, a sync that
+   resolved a conflict or brought in app files also gets `refresh.md`'s comment (step 7); a clean one
+   gets none.
 
 **In the desktop app,** its `sync_with_base_branch` tool, where you have it, fetches and merges on
 the host, where it can write the files the sandbox protects. Resolve what it reports, then carry on

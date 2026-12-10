@@ -923,6 +923,12 @@ check_practices() {
         || missing+=("/stakeholder-update screenshots.md: a visible change's review update carries screenshots, taken locally when the preview can't show it (0110)")
     file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'A change request.s gate drafts one only when' || missing+=("/write-plan: a change request's gate drafts a planned update only when it changes what was told (0110)")
     ! grep -rqE 'gh pr comment|glab mr note' "$SKILLS_DIR/stakeholder-update" || missing+=("/stakeholder-update: posts nothing on the pull request (0053)")
+    # Once the pull request is ready, each later push gets one comment for the team (0112).
+    file_contains "$SKILLS_DIR/open-pr/refresh.md" 'Already ready\? Say what the push changed, in one comment' && file_contains "$SKILLS_DIR/open-pr/refresh.md" 'A draft gets none' \
+        || missing+=("/open-pr refresh.md: a comment for each push once it's ready, none on a draft (0112)")
+    file_contains "$SKILLS_DIR/open-pr/gitlab.md" 'Comment on what a push changed' || missing+=("/open-pr gitlab.md: the comment's glab command (0112)")
+    file_contains "$REPO_ROOT/skeleton/.claude/rules/git-workflow.md" 'each later push gets one comment there' && file_contains "$AGENTS_MD" 'a comment on later pushes' \
+        || missing+=("git-workflow.md and AGENTS.md: the comment after a push is the agent's; any other waits for a human (0112)")
     file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" '\[Screenshot N: <what it shows>\]' || missing+=("/stakeholder-update: a placeholder where an image the tracker can't inline goes (0053)")
     file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" 'Never upload the images to the task' || missing+=("/stakeholder-update: never attaches images to the task to embed them (0053)")
     file_contains "$SKILLS_DIR/stakeholder-update/screenshots.md" 'accept or decline cookies' || missing+=("/stakeholder-update: hides consent banners, never accepts or declines cookies (0053)")

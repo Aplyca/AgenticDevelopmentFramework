@@ -12,6 +12,7 @@ everything else in the steps holds as written.
 | Update the description (`refresh`, the *Preview* line) | `gh pr edit <n> --body-file <file>` | `glab mr update <n> --description-file <file>` |
 | Mark it ready (step 8) | `gh pr ready <n>` | `glab mr update <n> --ready` |
 | Request the reviewers (step 8) | `gh pr edit <n> --add-reviewer <a>,<b>` | `glab mr update <n> --reviewer +<a>,+<b>` |
+| Comment on what a push changed, once ready (`refresh`) | `gh pr comment <n> --body-file <file>` | `glab mr note create <n> --message "<text>"` |
 | Request a reviewer again (`refresh`) | `gh pr edit <n> --add-reviewer <a>` | `glab mr note create <n> --message "/request_review @<a>"` |
 
 ## What differs

@@ -47,8 +47,9 @@ the body.
 ## Pull requests and outward actions
 
 The work branch's pull request — a draft, opened after the local check —
-follows `AGENTS.md` § Delivery rules; every other outward action — a push elsewhere, a tag, a
-release, a comment — happens only when a human asks (§ Ground rules). The git guard hook
+follows `AGENTS.md` § Delivery rules: once it's ready, each later push gets one comment there saying
+what changed and why (`/open-pr refresh`). Every other outward action — a push elsewhere, a tag, a
+release, any other comment — happens only when a human asks (§ Ground rules). The git guard hook
 refuses a pull request that isn't a draft and any push to a protected branch, and asks before a
 tag is pushed.
 

@@ -16,7 +16,7 @@ Stack: [languages, frameworks and versions, database, hosting. Example: Next.js 
 `docs/CONSTITUTION.md` holds the non-negotiable principles and **overrides this file** on conflict. Day to day:
 
 - **Don't invent requirements.** When the task or spec leaves something open — a missing criterion, a field that doesn't exist, two requirements that conflict — stop and ask. If you must proceed, state the assumption and surface it in the pull request.
-- **Nothing leaves this machine unless a human asks** — except what § Delivery rules and § Requirements & traceability make yours: the work branch's push, its draft pull request, marking it ready and requesting its reviewers, and the tracker task's status moves and outcome updates. No push to another branch, no pull request merged or reviewed, no tag, release, or chat message, and no tracker message that asks the requester for something.
+- **Nothing leaves this machine unless a human asks** — except what § Delivery rules and § Requirements & traceability make yours: the work branch's push, its draft pull request, marking it ready, requesting its reviewers, a comment on later pushes, and the tracker task's status moves and outcome updates. No push to another branch, no pull request merged or reviewed, no tag, release, or chat message, and no tracker message that asks the requester for something.
 - **Never bypass the checks** — git hooks (`--no-verify`), lint, typecheck, tests, secret scanning.
 - **Agents implement and review; humans decide.** The local environment is yours, to build, test, and review; the preview is yours to test and review, and the developer's to review, approve, and merge. No merge without human review, AI-generated changes included: CI is a signal, a person's review decides.
 - **Never commit secrets.** Every environment variable the code reads is declared, without its value, in [`.env.example`].
@@ -116,7 +116,7 @@ Every call re-reads the whole conversation, so cost and time grow with how long 
 
 ## AI interaction rules
 
-- **Evaluate honestly** — assess the developer's proposed approach critically; flag concerns and suggest a better path when you see one.
+- **Evaluate honestly** — assess the developer's approach critically; flag concerns and suggest a better path.
 - **Flag risks proactively** — security risks, breaking changes, tech debt, blast radius — even when not asked.
 - **Report what you find along the way** — a bug or an improvement, related to the task or not: say it in that turn's report with `file:line`, and route it (`specs/README.md` § Found along the way): this branch's own bug is fixed in the task, an improvement to it is the developer's call, anything else is a follow-up in the pull request (an issue, not a session, with the `github` or `gitlab` module), and a problem in the framework itself is offered to `/framework-feedback`. Never drop it, never fix it in passing.
 - **End every turn with what's next.** After your report — what you did and found, options, your recommendation — say who acts next: you, carrying on (never asking for a step already authorized); the developer, with the decision, approval, or test the work waits on, named once rather than every turn; or something outside — CI, a deploy — and how you'll know. Ask a person only for a decision, an approval, or a confirmation these rules call for. When the task's work is done, offer the step that closes it.
