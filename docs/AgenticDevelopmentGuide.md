@@ -50,6 +50,8 @@ The underlying premise: AI agents are excellent collaborators and terrible owner
 
 One person usually plays all four roles; the **Coordinator / Implementer / Verifier** pattern can also be split across several agents, with a human supervising.
 
+These are hats the developer wears. Who does what across everyone on a task — the requester, the followers, the developer, the reviewers, and the agent — is a RACI matrix in [`specs/README.md` § Who does what](../skeleton/specs/README.md#who-does-what).
+
 ---
 
 ## 4. Methodologies

@@ -1203,6 +1203,12 @@ check_spec_records() {
     grep -qwE 'Dana|Sam|Lee' "$REPO_ROOT"/docs/examples/newsletter-signup/{spec,plan,tasks}.md "$REPO_ROOT"/docs/examples/newsletter-topics/*-diff.md \
         && missing+=("docs/examples: a spec folder names a person")
     file_contains "$readme" '^### Before the merge' || missing+=("specs/README.md § Before the merge")
+    # Who does what: five roles and one accountable role per step (0111).
+    file_contains "$readme" '^## Who does what' && file_contains "$readme" '^\| Step \| Requester \| Followers \| Developer \| Reviewers \| Agent \|' \
+        || missing+=("specs/README.md § Who does what: the RACI matrix over the five roles (0111)")
+    ! awk -F'|' '/^## Who does what/{f=1;next} /^## /{f=0} f && /^\|/ && $2 !~ /^ (Step|-)/ {n=0; for(i=3;i<=7;i++) if($i ~ /(^| )A(,| |$)/) n++; if(n!=1) bad=1} END{exit !bad}' "$readme" \
+        || missing+=("specs/README.md § Who does what: every step has exactly one A (0111)")
+    file_contains "$REPO_ROOT/skeleton/AGENTS.md" '`specs/README.md` \| Starting any change — who does what' || missing+=("AGENTS.md: the docs table names who does what in specs/README.md (0111)")
     file_contains "$SKILLS_DIR/spec-workflow/SKILL.md" 'Feedback on an open pull request' || missing+=("/spec-workflow: routes feedback on an open pull request")
     file_contains "$SKILLS_DIR/write-spec/SKILL.md" 'Before the merge' || missing+=("/write-spec: a change request before the merge")
     file_contains "$SKILLS_DIR/implement/SKILL.md" 'Feedback arrives on the open pull request' || missing+=("/implement: feedback on the open pull request is a change request")

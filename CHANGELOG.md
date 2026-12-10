@@ -38,6 +38,22 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     `.claude/skills/open-pr/{refresh.md,sync.md,gitlab.md}` on a committed install; packaged, they
     come with the plugin.
 
+- **Who does what: five roles and a RACI matrix** ([decision 0111](docs/decisions/0111-who-does-what.md)).
+  - **Why:** the rules said who acts at each step, but piece by piece, across `AGENTS.md`, the
+    tracker guide, and the specs README, and the flow table disagreed with `AGENTS.md` on who merges.
+  - **Now:** `specs/README.md` has a new § Who does what.
+    - It defines the five roles: requester, followers, developer, reviewers, and agent.
+    - A RACI matrix gives each step, from the requirement to the release statuses, one accountable
+      role: the requester answers for the requirement, the developer for every step after it, and
+      the agent for none.
+    - The flow table's Deliver row now says the developer merges, as `AGENTS.md` does.
+    - `AGENTS.md`'s documentation table names the section in the `specs/README.md` row.
+    - The onboarding guide and the framework's guide point to it.
+
+  **Upgrade impact:**
+  - **Merge:** `specs/README.md` (the new § Who does what, before § Records name roles, and the
+    flow table's Deliver row) and `AGENTS.md` (the `specs/README.md` row in § Project documentation).
+
 - **`/adf:review` starts the reviewers its lane requires before it reads the diff itself** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0109](docs/decisions/0109-review-starts-its-reviewers-first.md)).
   - **Why:** in the review eval, `/adf:review` skipped `/code-review` and `@adf:security-reviewer`
     in 5 of 6 careful and full runs. It had already read the diff, and judged them redundant. In
