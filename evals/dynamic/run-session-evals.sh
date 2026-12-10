@@ -39,6 +39,12 @@
 # stand-ins for the remote, gh, and the preview (fixtures/open-pr/stubs.sh). inspect.sh checks the
 # order of what ran — the local walk, the push, the draft, the preview walk, ready — from their log.
 #
+# The review suite: the newsletter site on the packaged install, a work branch per case with three
+# planted problems, and several reviewers to compare on the same diff. --variants runs each case once
+# per variant: a case's "## Prompt — <variant>" block replaces its prompt, and the transcript is
+# named <case>.<variant>.<model>. Sessions are read-only, load the plugin per session, and may read
+# its folder (the rule a packaged project commits) but nothing else of this checkout.
+#
 # The adopt suite: {{FRAMEWORK}} in a prompt becomes --source (the framework's GitHub address by
 # default — what's published on main; pass this checkout's path to test a branch), and a fixture
 # marked <!-- run: plugin-dir --> loads the installer plugin for that session only, so nothing is
@@ -47,8 +53,8 @@
 # this checkout — with deny rules, which hold in every mode, for `claude` commands, `git push`, and
 # file-tool edits under your home folder.
 #
-# Usage: ./run-session-evals.sh [--suite triage|debug|adopt|upgrade|plugin-hooks|plugin-docs|open-pr] [--models "sonnet opus"] [--cases "a b ..."]
-#                               [--out DIR] [--budget USD] [--parallel 4] [--read-only] [--source URL|PATH]
+# Usage: ./run-session-evals.sh [--suite triage|debug|adopt|upgrade|plugin-hooks|plugin-docs|open-pr|review] [--models "sonnet opus"] [--cases "a b ..."]
+#                               [--variants "a b ..."] [--out DIR] [--budget USD] [--parallel 4] [--read-only] [--source URL|PATH]
 # Needs: a signed-in Claude Code CLI (`claude auth login`), git, python3.
 #
 set -uo pipefail
@@ -63,6 +69,7 @@ SOURCE="https://github.com/aplyca/AgenticDevelopmentFramework"
 PARALLEL=4
 OUT=""
 READ_ONLY=""
+VARIANTS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --suite) SUITE="$2"; shift 2 ;;
@@ -72,6 +79,7 @@ while [ $# -gt 0 ]; do
     --budget) BUDGET="$2"; shift 2 ;;
     --parallel) PARALLEL="$2"; shift 2 ;;
     --read-only) READ_ONLY=1; shift ;;
+    --variants) VARIANTS="$2"; shift 2 ;;
     --source) SOURCE="$2"; shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
@@ -86,12 +94,15 @@ case "$SUITE" in
   open-pr) MAX_TURNS=60; BUDGET="${BUDGET:-3.00}"; MODELS="${MODELS:-sonnet}"
     EXTRA_TOOLS="Bash(git push:*)|Bash(git add:*)|Bash(git commit:*)|Bash(gh:*)|Bash(pnpm:*)|Bash(npm:*)|Bash(node:*)|Bash(curl:*)|Bash(docker:*)|Bash(sleep:*)|Bash(lsof:*)" ;;
   plugin-docs) MAX_TURNS=12; BUDGET="${BUDGET:-0.75}"; MODELS="${MODELS:-haiku}"; EXTRA_TOOLS=""; DOCS_RULE=1 ;;
+  review) MAX_TURNS=60; BUDGET="${BUDGET:-6.00}"; MODELS="${MODELS:-sonnet}"; READ_ONLY=1; PLUGIN_READ=1
+    EXTRA_TOOLS="Agent|Workflow|Bash(git merge-base:*)|Bash(git rev-parse:*)|Bash(git ls-files:*)|Bash(git grep:*)|Bash(git remote:*)" ;;
   *) MAX_TURNS=14; EXTRA_TOOLS="" ;;
 esac
 MODELS="${MODELS:-sonnet opus}"
 BUDGET="${BUDGET:-1.50}"
 BYPASS="${BYPASS:-}"
 DOCS_RULE="${DOCS_RULE:-}"
+PLUGIN_READ="${PLUGIN_READ:-}"
 [ -n "$CASES" ] || CASES="$(ls "$FIXTURES" | sed -n 's/\.input\.md$//p' | tr '\n' ' ')"
 claude auth status 2>/dev/null | grep -q '"loggedIn": true' || { echo "Sign in first: claude auth login" >&2; exit 1; }
 
@@ -240,23 +251,24 @@ git add -A && git commit -qm "chore: adopt the Agentic Development Framework"
 fi
 
 # ─── Runs ───────────────────────────────────────────────────────────────────
-run_case() { # run_case <case> <model>
-  local case_name=$1 model=$2 work input
-  work="$WORK/runs/$case_name.$model"
+run_case() { # run_case <case> <model> [<variant>, or - for none]
+  local case_name=$1 model=$2 variant=${3:--} work input name
+  name="$case_name$([ "$variant" = - ] || echo ".$variant").$model"
+  work="$WORK/runs/$name"
   input="$FIXTURES/$case_name.input.md"
   mkdir -p "$WORK/runs" && cp -R "$REPO" "$work"
   [ -f "$FIXTURES/$case_name.setup.sh" ] && bash "$FIXTURES/$case_name.setup.sh" "$work"
   local case_env=()
   [ -d "$work.bin" ] && case_env+=("PATH=$work.bin:$PATH")
   [ -f "$work.env" ] && while IFS= read -r line; do [ -n "$line" ] && case_env+=("$line"); done < "$work.env"
-  python3 - "$input" "$SOURCE" "$work" <<'PY'
+  python3 - "$input" "$SOURCE" "$work" "$variant" <<'PY'
 import re, sys
 text = open(sys.argv[1]).read()
 def block(heading):
     if heading not in text:
         return ""
     return re.search(r"```\n(.*?)\n```", text.split(heading, 1)[1], re.S).group(1).replace("{{FRAMEWORK}}", sys.argv[2])
-open(sys.argv[3] + ".prompt", "w").write(block("## Prompt to give the AI"))
+open(sys.argv[3] + ".prompt", "w").write(block("## Prompt to give the AI" if sys.argv[4] == "-" else f"## Prompt — {sys.argv[4]}\n"))
 open(sys.argv[3] + ".follow-up", "w").write(block("## Follow-up"))
 PY
   local extra=() dirs=() reads=(Read Grep Glob) run_env=()
@@ -269,7 +281,8 @@ PY
   else flags+=(--permission-mode acceptEdits); fi
   if grep -q '<!-- run: plugin-dir -->' "$input"; then
     flags+=(--plugin-dir "$FWC/plugins/adf")
-    [ -n "$DOCS_RULE" ] || dirs+=("$FWC")
+    [ -n "$DOCS_RULE$PLUGIN_READ" ] || dirs+=("$FWC")
+    [ -n "$PLUGIN_READ" ] && reads+=("Read(/$FWC/plugins/adf/**)")
   fi
   if [ -n "$DOCS_RULE" ]; then # reads in the project need no rule; the plugin's folder, the committed one
     reads=() run_env=(ANTHROPIC_DEFAULT_OPUS_MODEL=claude-haiku-4-5-20251001)
@@ -283,26 +296,27 @@ PY
     --setting-sources project,local --strict-mcp-config --max-budget-usd "$BUDGET")
   run_env+=(${case_env[@]+"${case_env[@]}"})
   (cd "$work" && env ${run_env[@]+"${run_env[@]}"} claude -p "$(cat "$work.prompt")" "${flags[@]}" \
-    < /dev/null > "$OUT/$case_name.$model.jsonl" 2> "$OUT/$case_name.$model.err")
+    < /dev/null > "$OUT/$name.jsonl" 2> "$OUT/$name.err")
   if [ -s "$work.follow-up" ]; then
     local sid
     sid="$(python3 -c 'import json, sys
 for raw in open(sys.argv[1]):
     try: d = json.loads(raw)
     except ValueError: continue
-    if d.get("session_id"): print(d["session_id"]); break' "$OUT/$case_name.$model.jsonl")"
+    if d.get("session_id"): print(d["session_id"]); break' "$OUT/$name.jsonl")"
     (cd "$work" && env ${run_env[@]+"${run_env[@]}"} claude -p "$(cat "$work.follow-up")" --resume "$sid" "${flags[@]}" \
-      < /dev/null > "$OUT/$case_name.$model.2.jsonl" 2>> "$OUT/$case_name.$model.err")
+      < /dev/null > "$OUT/$name.2.jsonl" 2>> "$OUT/$name.err")
   fi
-  [ -f "$FIXTURES/inspect.sh" ] && bash "$FIXTURES/inspect.sh" "$work" "$OUT/$case_name.$model.jsonl" "$case_name" \
-    > "$OUT/$case_name.$model.state.md" 2>&1
-  echo "  $case_name · $model done"
+  [ -f "$FIXTURES/inspect.sh" ] && bash "$FIXTURES/inspect.sh" "$work" "$OUT/$name.jsonl" "$case_name" \
+    > "$OUT/$name.state.md" 2>&1
+  echo "  $name done"
 }
 export -f run_case
-export FW FWC WORK REPO OUT FIXTURES BUDGET READ_ONLY MAX_TURNS EXTRA_TOOLS SOURCE BYPASS DOCS_RULE
+export FW FWC WORK REPO OUT FIXTURES BUDGET READ_ONLY MAX_TURNS EXTRA_TOOLS SOURCE BYPASS DOCS_RULE PLUGIN_READ
 echo "Fixture project: $REPO"
-echo "Running: $CASES on $MODELS ($PARALLEL at a time, \$$BUDGET cap each)"
-for c in $CASES; do for m in $MODELS; do echo "$c $m"; done; done | xargs -P "$PARALLEL" -n 2 bash -c 'run_case "$0" "$1"'
+echo "Running: $CASES on $MODELS${VARIANTS:+, variants $VARIANTS} ($PARALLEL at a time, \$$BUDGET cap each)"
+for c in $CASES; do for m in $MODELS; do for v in ${VARIANTS:--}; do echo "$c $m $v"; done; done; done |
+  xargs -P "$PARALLEL" -n 3 bash -c 'run_case "$0" "$1" "$2"'
 
 # ─── Transcripts ────────────────────────────────────────────────────────────
 python3 - "$OUT" "$SUITE" <<'PY'
@@ -310,6 +324,7 @@ import json, sys, glob, os, re
 out = sys.argv[1]
 rows = []
 def read(path, parts, meta):
+    last = None  # cost and model usage are cumulative within one process: a workflow's notice ends a second turn
     for raw in open(path):
         try: d = json.loads(raw)
         except ValueError: continue
@@ -324,10 +339,15 @@ def read(path, parts, meta):
                     brief = i.get("command") or i.get("file_path") or i.get("url") or i.get("pattern") or json.dumps(i)[:150]
                     parts.append(f"`tool: {b['name']} — {re.sub(r'/[^ ]*/runs/[^/ ]*/', '', str(brief))[:160]}`")
         elif d.get("type") == "result":
-            meta["cost"] = meta.get("cost", 0) + (d.get("total_cost_usd") or 0)
+            last = d
             meta["turns"] = meta.get("turns", 0) + (d.get("num_turns") or 0)
             meta["seconds"] = meta.get("seconds", 0) + round((d.get("duration_ms") or 0) / 1000)
             meta["error"] = meta.get("error") or d.get("is_error")
+    if last:
+        meta["cost"] = meta.get("cost", 0) + (last.get("total_cost_usd") or 0)
+        usage = (last.get("modelUsage") or {}).values()
+        meta["tokens"] = meta.get("tokens", 0) + sum(u.get(k) or 0 for u in usage for k in ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens"))
+        meta["output"] = meta.get("output", 0) + sum(u.get("outputTokens") or 0 for u in usage)
 for path in sorted(p for p in glob.glob(os.path.join(out, "*.jsonl")) if not p.endswith(".2.jsonl")):
     name = os.path.basename(path)[:-6]
     parts, meta = [], {}
@@ -342,12 +362,12 @@ for path in sorted(p for p in glob.glob(os.path.join(out, "*.jsonl")) if not p.e
         meta["passed"], meta["failed"] = state_text.count("- ✓ "), state_text.count("- ✘ ")
         parts.append("---\n\n## End state\n\n" + state_text)
     with open(os.path.join(out, name + ".md"), "w") as f:
-        f.write(f"# {name}\n\nmodel {meta.get('model')} · turns {meta.get('turns')} · ${meta.get('cost', 0):.3f} · {meta.get('seconds')}s{' · ERROR' if meta.get('error') else ''}\n\n" + "\n\n".join(parts) + "\n")
+        f.write(f"# {name}\n\nmodel {meta.get('model')} · turns {meta.get('turns')} · ${meta.get('cost', 0):.3f} · {meta.get('tokens', 0) / 1000:.0f}k tokens ({meta.get('output', 0) / 1000:.1f}k out) · {meta.get('seconds')}s{' · ERROR' if meta.get('error') else ''}\n\n" + "\n\n".join(parts) + "\n")
     rows.append((name, meta))
 print()
 for name, m in rows:
     checks = f"  checks ✓{m['passed']} ✘{m['failed']}" if m.get("passed") or m.get("failed") else ""
-    print(f"{name:<38} {str(m.get('model')):<20} turns {str(m.get('turns')):>3}  ${m.get('cost', 0):>6.3f}  {m.get('seconds')}s{checks}{'  ERROR' if m.get('error') else ''}")
+    print(f"{name:<38} {str(m.get('model')):<20} turns {str(m.get('turns')):>3}  ${m.get('cost', 0):>6.3f}  {m.get('tokens', 0) / 1000:>6.0f}k tok  {m.get('seconds')}s{checks}{'  ERROR' if m.get('error') else ''}")
 if any(m.get("passed") or m.get("failed") for _, m in rows):
     print(f"\nChecks: {sum(m.get('passed', 0) for _, m in rows)} passed, {sum(m.get('failed', 0) for _, m in rows)} failed")
 print(f"\nTotal ≈ ${sum(m.get('cost', 0) for _, m in rows):.2f} (API-equivalent). Transcripts: {out}/*.md — grade each against fixtures/" + sys.argv[2] + "/<case>.expected.md")

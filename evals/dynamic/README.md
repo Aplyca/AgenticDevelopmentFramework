@@ -43,6 +43,11 @@ dynamic/
       inspect.sh                   - checks the order: the local walk, the push, the draft, the preview walk, ready after CI, the one report
       compose-stub.py              - prod-build's docker: Compose for dev-env's stack, its containers run on this machine
       ...                          - a visible change; a local environment that won't start; a docs-only change; a refresh after a change request; the production build in Docker mode
+    review/
+      project.sh                   - builds a packaged newsletter site with two admin endpoints that read the session
+      common.sh                    - each case's commits, and a local origin holding main
+      ...                          - a fast, a careful, and a full-lane change, each with a planted correctness bug,
+                                     security bug, and spec violation; one variant per reviewer to compare
     write-tests/
       ...
     write-docs/
@@ -59,7 +64,7 @@ Each fixture has two files:
 
 ## Running
 
-### Session evals — automated (triage, debug, adopt, upgrade, plugin-hooks, plugin-docs, open-pr)
+### Session evals — automated (triage, debug, adopt, upgrade, plugin-hooks, plugin-docs, open-pr, review)
 
 `run-session-evals.sh` runs every fixture in one suite — `fixtures/triage/` by default, or
 `--suite debug` — against real Claude Code sessions: it builds a fictional project in a temp
@@ -80,6 +85,7 @@ signal without installing anything.
 ./run-session-evals.sh --suite plugin-docs               # the plugin's reference docs, on Haiku
 ./run-session-evals.sh --suite upgrade --models sonnet   # /upgrade, switching to the packaged install
 ./run-session-evals.sh --suite open-pr                   # /adf:open-pr: the local check gates the push, on Sonnet
+./run-session-evals.sh --suite review --variants "adf-review code-review-medium security-review"   # reviewers compared, on Sonnet
 ```
 
 The adopt suite's **packaged** case, and the **upgrade** suite's **switch-to-packaged**, check the
@@ -154,6 +160,22 @@ server or `DEV_MODE=native`. Its `docker` is `compose-stub.py`, whose "container
 `<copy>.bin/`, put first on the session's PATH, and `<copy>.env`, set in its environment. Five
 sessions on Sonnet; run it after any change to `/adf:open-pr`, the delivery rules, or dev-env's
 command surface.
+
+The **review** suite compares reviewers on the same diffs (issue #220). Its project is a packaged
+newsletter site with the delivered spec folder and two admin endpoints that read the session; nothing
+is installed, since reviewers read the code rather than run it. Each case's setup puts one change on a
+work branch — `fast-issue-greeting` (fast lane), `careful-editor-lookup` (careful: authorization and
+personal data), `full-signups-per-article` (a full change request with its spec, plan, and tasks) —
+and plants three problems in it: a correctness bug, a security bug, and a spec violation, each
+written down in the case's `.expected.md` with what counts as found and the false positives to
+expect. `--variants` runs each case once per reviewer: a case's `## Prompt — <variant>` block replaces
+its prompt — `/adf:review`, `/code-review low|medium|high`, `/security-review`,
+`@adf:security-reviewer`, `@adf:code-reviewer`, `/adf:deep-review` — and the summary gives each
+run's cost and tokens. Sessions are read-only, on Sonnet. One pass of every variant is 24 sessions,
+about $10 API-equivalent, 60% of it `/adf:deep-review` (about $2 a case); run it after a
+change to `/adf:review`, the reviewer agents, or `/adf:deep-review`, and run a reviewer more than
+once before you trust a miss. Report:
+[`reports/2026-12-10-review-builtins.md`](reports/2026-12-10-review-builtins.md).
 
 The **adopt** suite builds its own project (`fixtures/adopt/project.sh`: a new repository with no
 commits) and appends each run's end state (`inspect.sh`) to the transcript. `{{FRAMEWORK}}` in a
