@@ -244,3 +244,25 @@ These are for the decision that follows; this pull request changes no skill or a
    the delegation unnecessary: run `/code-review` first, before the skill reads the diff, and make
    a skipped required reviewer a reason the verdict can't be "approve". The fixture measures it:
    run the `adf-review` variant three times and count the `Skill` and `Agent` calls.
+
+## After decision 0109
+
+Recommendation 5 became decision 0109: `/adf:review`'s step 2 starts the reviewers the lane
+requires before the skill reads the full diff, a required reviewer it skips means the verdict
+can't be approve, and the fast lane's inline read searches for callers and names the search. The
+`adf-review` variant ran three more times on each case:
+
+| | Before (3 runs a case) | After (3 runs a case) |
+|---|---|---|
+| Careful: `/code-review` and `@adf:security-reviewer` ran | 1 of 3 | 3 of 3 |
+| Full: `/code-review` and `@adf:security-reviewer` ran | 0 of 3 | 3 of 3 `/code-review`; 2 of 3 the agent, 1 a general agent asked to review security |
+| Fast: a search for callers | 1 of 3 | 3 of 3 |
+| Planted problems found | 25 of 27 | 27 of 27 |
+| Verdict | request changes, 9 of 9 | request changes, 9 of 9 |
+| Average cost: fast, careful, full | $0.15, $0.24, $0.19 | $0.16, $0.36, $0.45 |
+
+In five of the six careful and full runs, the reviewers started before the full diff was read; in
+one, the skill read the code files' diff first and started them right after. After the run that
+started a general agent, step 2 names `@adf:security-reviewer` "itself, not a general agent asked
+to look at security"; that wording hasn't been run yet.
+

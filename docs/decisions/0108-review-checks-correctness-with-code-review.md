@@ -1,6 +1,6 @@
 # 0108: `/adf:review` checks correctness, with Claude Code's `/code-review` in the careful and full lanes
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0109](0109-review-starts-its-reviewers-first.md) (`/adf:review` starts its reviewers before its own read; `/code-review` doesn't verify its findings at `low`–`high`)
 - **Date:** 2026-12-10
 
 ## Context
