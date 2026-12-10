@@ -266,3 +266,21 @@ one, the skill read the code files' diff first and started them right after. Aft
 started a general agent, step 2 names `@adf:security-reviewer` "itself, not a general agent asked
 to look at security"; that wording hasn't been run yet.
 
+## After decision 0113
+
+Recommendation 1 became decision 0113: `/code-review medium` runs in the fast lane too. The fast
+case ran three times on each of two versions:
+
+| | `/code-review medium`; the skill's caller search only without it | `/code-review medium` and the skill's caller search in every lane (0113) |
+|---|---|---|
+| `/code-review medium` ran | 3 of 3 | 3 of 3 |
+| Broken caller found | 2 of 3 | 3 of 3 |
+| Other planted problems found | 6 of 6 | 6 of 6 |
+| The "careful lane" false positive | 1 of 3, and a hedge in one more | 0 of 3 |
+| Average cost | $0.19 | $0.20 |
+
+With `/code-review` in the turn, the skill left the search for callers to it, and it skipped the
+search in one run. Decision 0109's search alone had found the caller in 3 of 3 at $0.16, so the
+fast lane now pays about four cents for a second read. One run passed `main` as a target after the
+level; step 7 now says to pass nothing after it.
+

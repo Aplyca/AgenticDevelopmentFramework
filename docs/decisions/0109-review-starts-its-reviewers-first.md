@@ -1,6 +1,6 @@
 # 0109: `/adf:review` starts the reviewers its lane requires before it reads the diff itself
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0113](0113-code-review-in-the-fast-lane.md) (step 2 starts `/code-review` in the fast lane too)
 - **Date:** 2026-12-10
 - **Amends:** [0108](0108-review-checks-correctness-with-code-review.md) — where `/code-review` runs
   in the review, and what it does at the levels the review uses

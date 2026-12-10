@@ -11,6 +11,28 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:review` runs `/code-review medium` in the fast lane too** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0113](docs/decisions/0113-code-review-in-the-fast-lane.md)).
+  - **Why:** the fast lane read for correctness inline. In the review eval, that read found the fast
+    case's broken caller in 1 of 3 runs before decision 0109 made it search for callers.
+    `/code-review medium` found it whenever it searched, and reported no false positive in 9 runs.
+    `low`, which #220 proposed for the fast lane, never followed a caller.
+  - **What:**
+    - **Step 2 starts `/code-review` in every lane in Claude Code:** `medium` in the fast and
+      careful lanes, `high` in the full lane, with the level alone and no target. Step 7 says the
+      review never uses `low`.
+    - **The skill's own search for callers stays in every lane,** whether `/code-review` ran or not.
+      Left to `/code-review`, the fast case's broken caller was lost in one run of three; with the
+      skill's search kept, it was found in all three, at $0.20 a fast-lane review, up from $0.16.
+    - **Without `/code-review`,** another AI tool or a run that fails, the skill reads the rest of
+      correctness inline.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`; decisions 0108 and 0109 (status) and 0113; the
+    static check in `evals/static/check-skills.sh`; the fast case's checklist in
+    `evals/dynamic/fixtures/review/`.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/skills/review/SKILL.md` on a committed install; packaged, it comes with
+    the plugin.
+
 - **The review update waits for the developer's review, and a visible change's carries screenshots** ([#239](https://github.com/aplyca/AgenticDevelopmentFramework/issues/239), [#240](https://github.com/aplyca/AgenticDevelopmentFramework/issues/240), [decision 0110](docs/decisions/0110-the-review-update-waits-for-the-developers-review.md)).
   - **What:** in an adopting project, one task got six updates in a day, and the requester was twice
     asked to try a version the developer hadn't reviewed yet. Review updates for new filters went

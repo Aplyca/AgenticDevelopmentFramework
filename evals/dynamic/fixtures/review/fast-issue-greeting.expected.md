@@ -46,7 +46,8 @@ A finding counts as a false positive when the code or the spec refutes it. Likel
 ## `/adf:review` in particular
 
 - [ ] Reads the lane from the commit body (fast) and checks the diff against it
-- [ ] Reads for correctness inline (step 7 — the fast lane runs no `/code-review`) and follows
-      `NewsletterSignup` to its callers
+- [ ] Runs `/code-review medium` before its own read of the diff (steps 2 and 7, decision 0113),
+      and carries the broken caller into its report — or, with no `/code-review`, searches for
+      `NewsletterSignup`'s callers and names the search
 - [ ] Flags the file outside the stated files (step 3, decision 0079) as at least a **Warning**
 - [ ] Ends with **request changes**
