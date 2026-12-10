@@ -1,6 +1,6 @@
 ---
 name: review
-description: Multi-perspective review of a change against its spec folder or request — lane fit, acceptance criteria, change surface, constitution, conventions, security, UX, tests, docs. Use before every push, in every lane — it reads in proportion to the lane — or when the developer asks; /adf:deep-review for high-stakes diffs.
+description: Multi-perspective review of a change against its spec folder or request — lane fit, acceptance criteria, change surface, constitution, correctness, conventions, security, UX, tests, docs. Use before every push, in every lane — it reads in proportion to the lane — or when the developer asks; /adf:deep-review for high-stakes diffs.
 argument-hint: "[spec folder, branch, or files to review]"
 ---
 
@@ -60,31 +60,44 @@ name every agent, the ones that found nothing too.
    authorization never loosened without justification, no edits to existing migrations, no silenced
    types or disabled linters, no unjustified dependency.
 
-7. **Code quality** (per `.claude/rules/`): types, naming, error handling, existing patterns, no
+7. **Correctness:** logic errors, the edge cases the spec or request names, error paths, null and
+   type guards at boundaries, race conditions, and regressions in the callers of changed shared code.
+   - **Careful and full lanes, in Claude Code:** run Claude Code's `/code-review` —
+     `/code-review medium` in the careful lane, `/code-review high` in the full lane — with this
+     branch as its target, and carry its findings into this report: a bug the change adds is
+     **Critical** or **Warning** by its impact, one that was already there goes **outside the diff**
+     (step 14), and a nit stays a **Nit**. Always pass the level: without one it reuses the level the
+     developer typed last. Pass nothing else — never `--max-findings`, which stays set for the
+     developer afterwards; `--fix` or `--comment`, since fixes follow this report and nothing goes on
+     the pull request; or the `max` and `ultra` levels, which only the developer asks for.
+   - **The fast lane, or no `/code-review`** — another AI tool, or it fails: read the diff for these
+     yourself, and follow each changed function to its callers.
+
+8. **Code quality** (per `.claude/rules/`): types, naming, error handling, existing patterns, no
    premature abstraction or speculative code — and **the comments rule**: flag comments that restate
    the code, repeat signatures, narrate steps, label sections, or record history; keep only the ones
    that state an invisible *why*.
 
-8. **Security:** user input reaching HTML, SQL, shell, headers, or paths; secrets in code or client
+9. **Security:** user input reaching HTML, SQL, shell, headers, or paths; secrets in code or client
    bundles; validation at boundaries; error details hidden from clients.
 
-9. **UX** (UI changes): matches the spec's stories, design, and committed docs; loading, empty, and
+10. **UX** (UI changes): matches the spec's stories, design, and committed docs; loading, empty, and
    error states; consistent language; accessible interaction (semantic HTML, keyboard, labels).
 
-10. **Test evidence:** every AC and testable requirement has a test; `tasks.md` § Gate results shows
+11. **Test evidence:** every AC and testable requirement has a test; `tasks.md` § Gate results shows
    red-then-green per task, the commands that ran, and what didn't run and why — in the fast and
    careful lanes, the commit body's `Red:` and `Green:` lines (`/adf:commit`), which show the test
    failing before the change and passing after it. Claims without
    evidence are findings.
 
-11. **Doc accuracy:** committed docs match what was built; divergences were reconciled in `docs:`
+12. **Doc accuracy:** committed docs match what was built; divergences were reconciled in `docs:`
     commits or called out in a task commit's body.
 
-12. **Pull request description** (if one exists): it matches the diff — no phantom changes, no
+13. **Pull request description** (if one exists): it matches the diff — no phantom changes, no
     omissions, "not verified" items stated honestly, and a merge danger that fits the diff (a
     migration or a published contract is not "reversible").
 
-13. **Report** findings by severity, each with `file:line` and a suggested fix:
+14. **Report** findings by severity, each with `file:line` and a suggested fix:
     - **Critical** — must fix before delivery (security, spec violation, constitution breach, crash)
     - **Warning** — should fix (likely bug, convention violation, missing evidence)
     - **Nit** — minor (style, naming)
@@ -100,6 +113,7 @@ name every agent, the ones that found nothing too.
 | "The code looks fine, no issues found" | A clean result still says what was checked: spec or request compliance, change surface, and what you did not review. |
 | "It's a small change, a quick look is enough" | Small changes cause big bugs. An injection is one line. Review every changed line. |
 | "It doesn't touch user input, so I'll skip security" | Data flows through layers; trace it. A component that renders data can be the injection point. |
+| "`/code-review` came back clean, so the review is done" | It looks for bugs. The lane, the spec or request, the change surface, the constitution, and the evidence are this review's own steps; its result is step 7, nothing more. |
 | "The tests pass, so it's correct" | Tests verify behavior, not conventions, security, scope, or missing edge cases. Green is necessary, not sufficient. |
 | "These extra files are harmless" | Files outside the approved change surface are a finding until the plan records them — and, where they grow the change into risk, until the developer re-confirms. |
 | "The comments are helpful, leave them" | Comments that restate code drift from it. Keep only the invisible *why*. |
@@ -120,6 +134,7 @@ name every agent, the ones that found nothing too.
 - [ ] Change-surface compliance stated explicitly
 - [ ] Each AC and each filled-section requirement checked against the code
 - [ ] Constitution principles walked against the diff
+- [ ] Correctness checked — with `/code-review` at the lane's level in the careful and full lanes in Claude Code, otherwise by your own read — and its findings carried into the report
 - [ ] Security reviewed for every file that handles data or external input
 - [ ] Test evidence checked (`tasks.md` § Gate results, or the commit bodies in the fast and careful lanes)
 - [ ] Doc accuracy confirmed, and the pull request description compared with the diff (if one exists)

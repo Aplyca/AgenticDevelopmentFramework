@@ -11,6 +11,29 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:review` checks correctness, with Claude Code's `/code-review` in the careful and full lanes** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0108](docs/decisions/0108-review-checks-correctness-with-code-review.md)).
+  - **What:** `/adf:review` had no correctness step: nothing in it looked for logic errors,
+    unhandled edge cases, or regressions in the callers of changed code.
+    - **New step 7, Correctness.** In the careful and full lanes, in Claude Code, it runs
+      `/code-review medium` (careful) or `/code-review high` (full) with the branch as its target,
+      and its findings join the report: a bug the change adds is Critical or Warning, one that was
+      already there goes outside the diff, a nit stays a nit.
+    - **The call passes the level and nothing else.** Without a level, `/code-review` reuses the one
+      the developer typed last; `--max-findings` stays set for the developer; `--fix` and `--comment`
+      would act before the report; `max` and `ultra` are the developer's to ask for.
+    - **The fast lane, and tools without `/code-review`,** read the diff for correctness inline,
+      following each changed function to its callers.
+    - **Steps 7–13 become 8–14.** A rationalization ("`/code-review` came back clean") and a
+      verification line are new.
+    - **Unchanged until measured:** `@adf:security-reviewer`, `/security-review`, `/adf:deep-review`'s
+      dimensions, and the reviewer agents. #220 stays open for that comparison.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`; decision 0108; a static check in
+    `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/skills/review/SKILL.md` on a committed install; packaged, it comes with
+    the plugin.
+
 - **A pull request that's ready can be kept green by `/steward` or Auto-fix, and their fixes follow `/adf:open-pr refresh`** ([#222](https://github.com/aplyca/AgenticDevelopmentFramework/issues/222)).
   - **What:** once `/adf:open-pr` marks a pull request ready, nothing in the framework watches it
     except for a merge or a close (`pr-state.sh`). A failing check after the base branch moves, a
