@@ -129,16 +129,21 @@ the close-up only once it resumes and ends.
    - Update <base> in the main checkout to origin's
    - File as issues in <owner>/<repo>, as <account>: <each follow-up found along the way, its line>
    - Start, each in its own session, from the updated <base>: <the follow-up commands and tasks, with why>
-   - Remove the worktree <path> and its branch <type>/<slug> (here and on origin)
+   - Remove the worktree <path>, <what its STOP_CMD deletes>, and its branch <type>/<slug> (here and on origin)
    - Archive this session
    ```
    The first line names the ending: `PR #<n> merged`, `The answer is delivered`, `PR #<n> closed
    and the task is dropped`, or, in the main checkout, `Nothing is left in this session` (step 1). An abandoned task keeps its branch **on origin** — the closed pull
    request points at it and can be reopened — so its line reads "its branch <type>/<slug> (here
    only; origin's stays)". Drop a line that doesn't apply. In a terminal, the last line is "end this session (`/exit`)".
+   `adf-worktree-rm` runs the project's `STOP_CMD` (`ops/agent/worktree.conf`) first: read it, and
+   name in the worktree's line what it deletes — the docker module's, `docker compose down -v`,
+   deletes the worktree's containers and volumes, the data in them included. Drop that part when it
+   deletes nothing, or for a worktree the scripts didn't make.
    Follow-ups are not unfinished work, so they don't block the close-up: they ride in the same yes,
    and the developer can drop any of them from it, or move one between an issue and a session.
-   Wait for the yes. A "yes, but keep the session" or "keep the branch" changes only that line.
+   Wait for the yes. A "yes, but keep the session", "keep the branch", or "keep the worktree" changes
+   only that line.
 
 6. **On the yes, close up in this order.** Removing the worktree takes away this session's folder,
    and a session without its folder can't start another: the follow-ups start before it, and after
@@ -149,10 +154,10 @@ the close-up only once it resumes and ends.
    1. **Stop what the task started.**
       - The background commands this session started.
       - The environment — stopped since the pull request was ready, or still running: `make down`
-        with the docker module's conventions (the containers go, the data stays), or the project's
-        stop command (`docs/getting-started/DEV-SETUP.md`). `adf-worktree-rm` also runs `STOP_CMD` when
-        the project sets one. In the main checkout with the parallel-agents module, only an
-        environment this session started (step 1).
+        with the docker module's conventions, or the project's stop command
+        (`docs/getting-started/DEV-SETUP.md`). The data stays until step 6.5, whose `adf-worktree-rm`
+        runs `STOP_CMD` and deletes what the list named. In the main checkout with the
+        parallel-agents module, only an environment this session started (step 1).
    2. **Update the base branch in the main checkout,** so the follow-ups start from the merge:
       - **From a worktree** (the scripts' or Claude Code's own): `git -C <main checkout> pull --ff-only`,
         only when `<base>` is checked out there (`git -C <main checkout> branch --show-current`) and
