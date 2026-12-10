@@ -19,7 +19,7 @@
     },
     {
       "name": "adf-connect",
-      "description": "The Agentic Development Framework's connections plugin: /adf-connect:connect connects a project to its tracker, a stack service, or the team's chat — Supabase, Vercel, Contentful, Ahrefs, GitLab, Linear, Jira, Slack — through the service's official MCP server, with safe defaults and only its read tools pre-approved.",
+      "description": "The Agentic Development Framework's connections plugin: /adf-connect:connect connects a project to its tracker, a stack service, or the team's chat — Supabase, Vercel, Contentful, Algolia, Ahrefs, GitLab, Linear, Jira, Slack — through the service's official MCP server, with safe defaults and only its read tools pre-approved.",
       "author": {
         "name": "Aplyca",
         "email": "dev@aplyca.com"

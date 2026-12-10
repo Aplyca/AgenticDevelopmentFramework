@@ -1,6 +1,6 @@
 ---
 name: connect
-description: Connect this project to a tracker, a service its stack uses, or the team's chat (Supabase, Vercel, Contentful, Ahrefs, GitLab, Linear, Jira, Slack, or another with an official MCP server) with safe defaults — read-only, never production, no credentials in the repository, only read tools pre-approved. Use when asked to connect, integrate, or add an MCP server for a service.
+description: Connect this project to a tracker, a service its stack uses, or the team's chat (Supabase, Vercel, Contentful, Algolia, Ahrefs, GitLab, Linear, Jira, Slack, or another with an official MCP server) with safe defaults — read-only, never production, no credentials in the repository, only read tools pre-approved. Use when asked to connect, integrate, or add an MCP server for a service.
 argument-hint: "[service, e.g. supabase]"
 ---
 
@@ -38,7 +38,7 @@ This skill writes that configuration. The catalog below is what it knows about e
 ## Catalog
 
 Checked on 2026-10-08; Vercel and the read-only profiles on 2026-10-28; Contentful's server name on
-2026-11-05; Ahrefs on 2026-11-30; Slack on 2026-12-06. Endpoints, options, and tool names change, so confirm them in the linked docs before
+2026-11-05; Ahrefs on 2026-11-30; Slack on 2026-12-06; Algolia on 2026-12-09. Endpoints, options, and tool names change, so confirm them in the linked docs before
 writing.
 
 | Service | Kind | `.mcp.json` entry (`"type": "http"`) | Safe defaults and caveats | Ask the developer | Docs |
@@ -46,6 +46,7 @@ writing.
 | Supabase | Database, auth, storage | `"url": "https://mcp.supabase.com/mcp?project_ref=<ref>&read_only=true"`. A local stack started by the Supabase CLI: `http://localhost:54321/mcp` | `read_only=true`. `project_ref` scopes the server to one project, so use a development one. `features=` narrows the tool groups | The project ref; which environment | [supabase.com/docs/guides/getting-started/mcp](https://supabase.com/docs/guides/getting-started/mcp) |
 | Vercel | Hosting | `"url": "https://mcp.vercel.com/<team-slug>/<project-slug>"`, scoped to one project. The bare `https://mcp.vercel.com` reaches the whole account | OAuth. Vercel has no read-only option, so the permission rules are the only limit: use § Read-only profiles. The project scope reaches its preview and production deployments alike | The team and project slugs (each under Settings → General); whether agents may read production logs | [vercel.com/docs/agent-resources/vercel-mcp](https://vercel.com/docs/agent-resources/vercel-mcp) |
 | Contentful | CMS | `"url": "https://mcp.contentful.com/mcp"`; EU data residency: `https://mcp.eu.contentful.com/mcp` | OAuth; the developer picks the spaces and environments when signing in, so the server is named after the project, `contentful-<project>`: § Read-only profiles. A space admin installs the Contentful MCP app and sets each environment's tools to read-only, and Contentful then refuses every write: use § Read-only profiles. Reading `master` is reading production content; write access, if ever, only in a sandbox environment | The space; the environments to read; the region; the space admin | [contentful.com/developers/docs/tools/mcp-server](https://www.contentful.com/developers/docs/tools/mcp-server/) |
+| Algolia | Site search | `"url": "https://mcp.algolia.com/mcp"`, the Productivity MCP, named `algolia-<project>` | OAuth; read-only on Algolia's side. It reaches every application the signed-in login can, with no application option, so the login is the scope: § Read-only profiles | The application; the index names for each environment; which Algolia login signs in | [algolia.com/doc/guides/model-context-protocol/productivity-mcp](https://www.algolia.com/doc/guides/model-context-protocol/productivity-mcp) |
 | Ahrefs | SEO data | `"url": "https://api.ahrefs.com/mcp/mcp"` | OAuth, on a paid Ahrefs plan. Where OAuth can't run, Ahrefs' MCP key (not an API v3 key) goes in a `${VARIABLE}`. The server reaches the whole Ahrefs account, with no project scope and no read-only option, so the permission rules are the only limit. Every call, reads included, spends the account's monthly API units, which the whole team shares. Its writes, such as creating, updating, or deleting scheduled social posts, stay off the allow list. The local `@ahrefs/mcp` package is archived: use the remote server | Whether the team's plan includes MCP, and who watches the API units; whether reads may run without a prompt, given what they spend | [ahrefs.com/mcp](https://ahrefs.com/mcp) |
 | Slack | Team chat | `"url": "https://mcp.slack.com/mcp"`, `"oauth": {"clientId": "1601185624273.8899143856786", "callbackPort": 3118}` | OAuth through Slack's own app for Claude Code. Its client ID is public, not a secret, and the entry needs it: Slack has no dynamic client registration. A workspace admin approves the Slack MCP integration first. The server reaches every channel and DM the developer can see, and posts as them, with no read-only option, so the permission rules are the only limit: use § Read-only profiles | Whether the admin has approved the integration; whether message search may run without a prompt; whether all the developer's projects use this workspace | [docs.slack.dev/ai/slack-mcp-server/connect-to-claude](https://docs.slack.dev/ai/slack-mcp-server/connect-to-claude) |
 | GitLab | Git host and tracker | Usually none: the `glab` CLI covers issues and merge requests, with the permissions already in `.claude/settings.json`. Only for what `glab` doesn't reach: `"url": "https://gitlab.com/api/v4/mcp"`; self-managed: `https://<host>/api/v4/mcp` | As with GitHub, the skeleton's `ask` rules make each `glab api` write prompt; the MCP server adds a second way to write that those rules don't see, so connect it only for a need the developer names, and allow only its read tools. OAuth. An admin or group owner allows the MCP server first | What it needs that `glab` doesn't do; the host; whether the instance has the MCP server on | [docs.gitlab.com/user/model_context_protocol/mcp_server](https://docs.gitlab.com/user/model_context_protocol/mcp_server/) |
@@ -106,6 +107,10 @@ allow list is the second layer.
 - **The names come from Contentful's open-source server** (`contentful/contentful-mcp-server`). The
   hosted server is expected to match them, and step 6 confirms it.
 
+**Algolia: records, settings, and facets of one application.** Read
+`<this skill's base directory>/algolia.md` and follow it: the login that scopes the server, its
+three gateway tools, production indices, and Algolia's Public MCP when search is enough.
+
 **Slack: reading threads, and posting when the developer asks.** Read
 `<this skill's base directory>/slack.md` and follow it: the allow list, message search as the
 developer's call, one sign-in per workspace, and the posting rules written down for the team.
@@ -127,9 +132,9 @@ developer's call, one sign-in per workspace, and the posting rules written down 
    `AGENTS.md`. If the service is already configured, say how and ask what should change.
 
 4. **Agree on the entry.** From the catalog, show the developer:
-   - the server name (the service, lowercase: `supabase`; Contentful's carries the project too:
-     `contentful-<project>`, and so does Slack's when the developer's projects use different
-     workspaces: `slack-<project>`);
+   - the server name (the service, lowercase: `supabase`; Contentful's and Algolia's carry the
+     project too: `contentful-<project>`, `algolia-<project>`; and so does Slack's when the
+     developer's projects use different workspaces: `slack-<project>`);
    - the URL with its options;
    - how each developer signs in;
    - the questions the catalog lists, each with your recommended answer;
@@ -195,6 +200,7 @@ developer's call, one sign-in per workspace, and the posting rules written down 
 - [ ] Every read the profile denies is in `permissions.deny`
 - [ ] Contentful: `list_spaces` returns only this project's space
 - [ ] Slack: reading a thread the team uses returns it, so the sign-in is in the right workspace
+- [ ] Algolia: `algolia_application_list` returns this project's application alone
 - [ ] `DEV-SETUP.md` names the service, and how to sign in
 
 ## Principles
