@@ -22,12 +22,13 @@ You can't run git: review the diff and the commit list (`git log --oneline <base
 
 ## Review checklist
 
-### Correctness
+### Spec compliance and correctness
 - Does the code match the spec? Check each acceptance criterion against the implementation.
 - Does the code address the requirements of every filled section of `spec.md` beyond Functional — Security, Accessibility, Privacy, Performance, Analytics, Localization, Observability, Deployment? Skip sections marked Not applicable / Standard applies.
 - Are edge cases from the spec handled?
 - Are external data sources validated before use? (null checks, type guards, array checks at system boundaries)
 - Is error handling present? (each boundary catches errors and answers with a proper status or message; a caller handles a failed call to another service)
+- Do the callers still work? For each function, component, or type whose signature or behavior changed, search for its callers (`git grep`, or a search of the files when you can't run git), read the ones the diff doesn't touch, and say what you searched.
 
 ### Scope and evidence
 - Is every changed file inside the plan's change surface (or is the extension recorded in the plan, and re-confirmed where it grew into risk)? In the fast and careful lanes: no escalation trigger the lane didn't account for (`specs/README.md` § Lanes) — a trigger is critical; files the triage or the commit bodies didn't state, with no trigger among them, are a warning (decision 0095)?

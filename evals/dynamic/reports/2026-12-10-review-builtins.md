@@ -284,3 +284,32 @@ search in one run. Decision 0109's search alone had found the caller in 3 of 3 a
 fast lane now pays about four cents for a second read. One run passed `main` as a target after the
 level; step 7 now says to pass nothing after it.
 
+## After decision 0114
+
+Recommendations 3 and 4 became decision 0114. `/adf:deep-review` now merges findings by problem
+before it verifies them, folds `tests-and-evidence` into `spec-compliance` and `conventions` into
+`correctness`, and has `correctness` search for callers. Each version ran once on each case:
+
+| | Before (six dimensions) | `correctness` runs `/code-review high` | Decision 0114 |
+|---|---|---|---|
+| Planted problems found | 8 of 9 | 9 of 9 | 9 of 9 |
+| False positives | 1 (the fast case "belongs in the careful lane") | 1 (the same one) | 0 |
+| Critical and warning findings → problems verified | verified apart | 35 → 16 | 30 → 14 |
+| Refuted by the checkers | 1 of 47 | 1 of 16 | 0 of 14 |
+| Verification's share of agent tokens | about 73% | — | 44–46% |
+| Cost a case | $1.76–2.67, $2.13 on average | $1.18–1.57, $1.38 on average | $0.81–1.18, $0.97 on average |
+
+- **`/code-review` didn't work inside a dimension,** though the probe above said it would. In all
+  three runs it ran forked, inherited the agent's structured-output tool, reported its findings
+  there, and the agent got back only "Skill execution completed". Each agent then reviewed the
+  diff itself, and the fork's tokens, about an eighth of the agents', went for nothing. The probe
+  had worked because its schema didn't look like a list of findings. Decision 0114 drops the call.
+- **The tests `tests-and-evidence` used to flag came from `spec-compliance`:** the full case's
+  two planned tests that were never written, and the careful case's deleted signed-out test. The
+  hostile `?issue` test it raised alone before is now a line in the XSS problem.
+- **The fast case's broken caller came from `correctness` alone,** in both runs, from its own
+  `git grep` for `NewsletterSignup`; no other dimension raised it. The careful case's was raised by
+  three.
+- **One run per version,** like the first deep-review runs: the false positive's absence in the
+  last column may be luck.
+
