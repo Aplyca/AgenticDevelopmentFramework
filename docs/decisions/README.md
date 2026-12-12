@@ -124,6 +124,7 @@ projects.
 | [0111](0111-who-does-what.md) | Five roles take part in a change — requester, followers, developer, reviewers, and agent — and a RACI matrix in `specs/README.md` § Who does what gives each step one accountable role: the requester answers for the requirement, the developer for every step after it, and the agent for none | accepted |
 | [0112](0112-a-comment-for-each-push-after-ready.md) | Once the pull request is ready, each later push gets one comment on it — what changed, why, and what was verified again — from `/adf:open-pr refresh`, for the developer and the reviewers: none on a draft or a clean sync, nothing for the requester, no mentions | accepted |
 | [0113](0113-code-review-in-the-fast-lane.md) | `/adf:review` runs `/code-review medium` in the fast lane too, started at step 2 like the careful (`medium`) and full (`high`) lanes; the level alone, never `low`, which doesn't follow callers; the skill's own search for callers stays in every lane, since `/code-review` doesn't always search | accepted |
+| [0114](0114-deep-review-merges-before-it-verifies.md) | `/adf:deep-review` merges findings by problem before it verifies them, so each problem gets one checker; `tests-and-evidence` folds into `spec-compliance` and `conventions` into `correctness`, which searches for the callers of what changed; `@adf:code-reviewer`'s correctness section is named for the spec check and searches for callers | accepted |
 
 Changes that follow from these records are listed, with their upgrade impact, in
 [`CHANGELOG.md`](../../CHANGELOG.md).

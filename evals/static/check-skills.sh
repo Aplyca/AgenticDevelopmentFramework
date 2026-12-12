@@ -829,6 +829,10 @@ check_lanes() {
         || missing+=("/review: correctness by /code-review in every lane — medium in the fast and careful lanes, high in the full — given its level and nothing else (0108, 0113)")
     file_contains "$SKILLS_DIR/review/SKILL.md" 'start the reviewers the lane requires before you read the diff' && file_contains "$SKILLS_DIR/review/SKILL.md" "A required reviewer you didn't" \
         || missing+=("/review: the lane's reviewers start before its own read, and one it skips blocks approval (0109)")
+    file_contains "$WORKFLOWS_DIR/deep-review.js" "phase: 'Merge'" && file_contains "$WORKFLOWS_DIR/deep-review.js" 'search for its callers \(git grep\)' && ! file_contains "$WORKFLOWS_DIR/deep-review.js" "key: '(conventions|tests-and-evidence)'" \
+        || missing+=("/deep-review: findings merge by problem before they're verified, correctness searches for callers, and conventions and tests-and-evidence fold into other dimensions (0114)")
+    file_contains "$AGENTS_DIR/code-reviewer/agent.md" '^### Spec compliance and correctness' && file_contains "$AGENTS_DIR/code-reviewer/agent.md" 'Do the callers still work\?' \
+        || missing+=("@code-reviewer: its correctness section names the spec check and searches each changed function's callers (0114)")
     file_contains "$HOOKS_DIR/config.sh" '^CAREFUL_GLOBS=' || missing+=("config.sh: CAREFUL_GLOBS")
     grep -q 'careful-paths.sh' "$SETTINGS" || missing+=("settings.json: careful-paths hook")
     file_contains "$HOOKS_DIR/config.sh" '^TRIAGE_FIRST=' || missing+=("config.sh: TRIAGE_FIRST")

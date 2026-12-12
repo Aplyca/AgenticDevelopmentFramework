@@ -76,7 +76,7 @@ raise effort. The dials are independent, so raise the one the intuition points a
 | **Understanding** | "question my request first" | Clarifying questions before any code | One exchange — though a wait past the cache lifetime re-writes the context |
 | **Design** | "compare approaches first" (`/adf:evaluate`) | Options with trade-offs and a recommendation | One analysis pass, typically 10–30 calls |
 | **Thinking** | The desktop app's effort selector or `effortLevel` in settings; `/model opus` | More reasoning per step | More output tokens per call; Opus doubles output and uncached input |
-| **Verification** | "add edge-case tests", "`@adf:security-reviewer` on this", "`/adf:deep-review` before the PR" | Independent checks | A subagent starts from a fresh ~50–60k-token context; `/adf:deep-review` runs 6–15 of them |
+| **Verification** | "add edge-case tests", "`@adf:security-reviewer` on this", "`/adf:deep-review` before the PR" | Independent checks | A subagent starts from a fresh ~50–60k-token context; `/adf:deep-review` runs 3–5 reviewers and one checker per problem they raise |
 
 ## Choosing between Sonnet and Opus
 
@@ -333,8 +333,9 @@ What doesn't change one agent's tier:
 
 The `/deep-*` workflows fan out to many agents — one per review dimension,
 spec lens, file, or spec — and then spend more agents verifying each finding. A `/adf:deep-review` of a
-moderate diff typically runs 6–7 reviewers plus one verifier per finding: several times the cost of
-`/adf:review`, for higher coverage and fewer false positives. Use them where that trade pays — high-stakes
+moderate diff runs 3–5 reviewers, one agent that merges the findings that describe the same problem,
+and one verifier per problem: several times the cost of `/adf:review`, for higher coverage and fewer
+false positives. Use them where that trade pays — high-stakes
 changes, pre-gate analysis of risky specs, periodic sweeps — and the single-context skills
 everywhere else. Each script pins its steps' models to the agents that do the same work — reviewers, file and drift checks, and verifiers on `sonnet`, the spec lenses on `opus` like `@adf:spec-analyzer`, the scoping step on `sonnet` at low effort — so a run from an Opus session doesn't fan out on Opus.
 

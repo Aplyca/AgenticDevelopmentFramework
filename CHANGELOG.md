@@ -11,6 +11,33 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:deep-review` merges findings by problem before it verifies them, with fewer dimensions** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0114](docs/decisions/0114-deep-review-merges-before-it-verifies.md)).
+  - **Why:** in the review eval, `/adf:deep-review` cost 8 to 14 times `/adf:review` and found
+    nothing `/code-review high` missed. Its checkers used about three quarters of the tokens and
+    refuted 1 finding of 47: a problem raised by four dimensions on other lines or in other words
+    was verified four times. `conventions` and `tests-and-evidence` repeated the other dimensions,
+    and no dimension followed the fast case's broken caller.
+  - **What:**
+    - **One agent merges the critical and warning findings by problem,** and each problem gets one
+      checker, which sees every dimension's evidence. Checkers are capped at 20 problems a review.
+    - **`tests-and-evidence` folds into `spec-compliance`,** and **`conventions` into
+      `correctness`,** which now searches for the callers of each changed function and says what it
+      searched.
+    - **`correctness` doesn't run `/code-review`,** as #220's report proposed: inside a workflow's
+      agent, `/code-review` ran forked and reported into the agent's structured output, and its
+      findings were lost in 3 runs of 3.
+    - **`@adf:code-reviewer`'s "Correctness" section is now "Spec compliance and correctness,"**
+      with a line that searches for each changed function's callers.
+    - **Measured on the review eval's three cases,** one run each: all 9 planted problems found,
+      up from 8, with no false positive, at $0.97 a case on average, down from $2.13.
+  - **Where:** `plugins/adf/workflows/deep-review.js`, `plugins/adf/agents/code-reviewer.md`,
+    `plugins/adf/docs/COST-MODEL.md`, `docs/SKILLS-REFERENCE.md`; decision 0114; the static checks
+    in `evals/static/check-skills.sh`; a section in the review eval report.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/workflows/deep-review.js`, `.claude/agents/code-reviewer/agent.md`, and
+    `docs/COST-MODEL.md` on a committed install; packaged, they come with the plugin.
+
 - **`/adf:review` runs `/code-review medium` in the fast lane too** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0113](docs/decisions/0113-code-review-in-the-fast-lane.md)).
   - **Why:** the fast lane read for correctness inline. In the review eval, that read found the fast
     case's broken caller in 1 of 3 runs before decision 0109 made it search for callers.

@@ -78,7 +78,7 @@ project has no `.claude/skills/` and a workflow can't reach the plugin's skills
 
 | Workflow | What it runs | Use when |
 |---|---|---|
-| `/deep-review` | Scopes the branch diff, runs one reviewer per dimension (spec & scope compliance, correctness, security, conventions, tests & evidence, plus UX and docs when relevant), then an independent skeptic tries to refute every critical and warning finding; what's outside the diff returns apart, as follow-ups | High-stakes or large changes before delivery |
+| `/deep-review` | Scopes the branch diff, runs one reviewer per dimension (spec, scope, and test evidence; correctness, with the callers of what changed and the conventions; security; plus UX and docs when relevant), merges the findings that describe the same problem, then an independent skeptic tries to refute each critical and warning problem; what's outside the diff returns apart, as follow-ups | High-stakes or large changes before delivery |
 | `/deep-spec-analysis` | Five lenses on a spec folder (coverage, change surface against the code, constitution and decisions, consistency and assumptions, multi-perspective completeness), each finding verified; returns a readiness verdict | Before the approval gate on risky specs |
 | `/deep-context-audit` | One agent per instruction or process file checks its claims against the repository, and one sweeps the spec folders for names and tracker quotes; a cross-check finds contradictions between files and names the winner by precedence | Monthly, after process changes or upgrades |
 | `/deep-drift-sweep` | One drift audit per spec folder (or per spec in an area), with contradictions and missing behavior re-verified | Quarterly, or before a large change to an old area |

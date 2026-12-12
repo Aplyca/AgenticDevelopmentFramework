@@ -5,7 +5,8 @@ export const meta = {
   phases: [
     { title: 'Scope', model: 'sonnet', detail: 'diff against the base branch, spec folder, dimensions that apply' },
     { title: 'Review', model: 'sonnet', detail: 'one reviewer per dimension, in parallel' },
-    { title: 'Verify', model: 'sonnet', detail: 'a skeptic tries to refute each critical and warning finding' },
+    { title: 'Merge', model: 'sonnet', detail: 'findings that describe the same problem become one' },
+    { title: 'Verify', model: 'sonnet', detail: 'a skeptic tries to refute each critical and warning problem' },
   ],
 }
 
@@ -66,6 +67,24 @@ const VERDICT_SCHEMA = {
   },
 }
 
+const MERGE_SCHEMA = {
+  type: 'object',
+  required: ['groups'],
+  properties: {
+    groups: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['members', 'title'],
+        properties: {
+          members: { type: 'array', items: { type: 'integer' }, description: 'the numbers of the findings that describe this one problem' },
+          title: { type: 'string', description: 'the problem, in one line' },
+        },
+      },
+    },
+  },
+}
+
 const requestedBase = typeof args === 'string' ? args.trim() : (args && args.base) || ''
 
 phase('Scope')
@@ -91,12 +110,12 @@ const context = `Branch diff: git diff ${scope.base}...HEAD (${scope.files.lengt
 Report only real issues with concrete evidence (file and line). If the dimension has nothing to report, return an empty findings list and say what you checked.
 A bug or an improvement you notice in code this change does not touch gets severity "outside": it is a follow-up for its own task (specs/README.md § Found along the way), not part of this verdict.`
 
+// Correctness doesn't run /code-review: in a workflow's agent it runs forked, reports through the
+// agent's own structured output, and its findings never reach the agent (decision 0114).
 const DIMENSIONS = [
-  { key: 'spec-compliance', prompt: `Review for SPEC, SCOPE, AND LANE COMPLIANCE. Every acceptance criterion and every requirement from each filled spec section is implemented — or, in the fast and careful lanes, the request and its "done when"; nothing beyond it was built; every changed file is inside plan.md's change surface (or the extension is recorded in plan.md, and re-confirmed in approvals where it grew into risk), or in the fast and careful lanes, the files the commit bodies state; no principle in docs/CONSTITUTION.md is violated. The lane fits the diff (specs/README.md § Lanes): a risk or sensitive-area trigger the lane doesn't cover is critical; a careful-lane change shows its area's checklist in the diff and tests.` },
-  { key: 'correctness', prompt: `Review for CORRECTNESS. Logic errors, unhandled edge cases the spec lists, error handling, null and type guards at boundaries, race conditions, and regressions in callers or other consumers of changed shared code.` },
+  { key: 'spec-compliance', prompt: `Review for SPEC, SCOPE, LANE, AND EVIDENCE. Every acceptance criterion and every requirement from each filled spec section is implemented — or, in the fast and careful lanes, the request and its "done when"; nothing beyond it was built; every changed file is inside plan.md's change surface (or the extension is recorded in plan.md, and re-confirmed in approvals where it grew into risk), or in the fast and careful lanes, the files the commit bodies state; no principle in docs/CONSTITUTION.md is violated. The lane fits the diff (specs/README.md § Lanes): a risk or sensitive-area trigger the lane doesn't cover is critical; a careful-lane change shows its area's checklist in the diff and tests. TESTS AND EVIDENCE: each acceptance criterion and testable requirement has a test; tests assert behavior, not implementation; external services are mocked; the evidence records red-then-green, commands and counts, and what was not run — tasks.md § Gate results in the full lane, the commit bodies' Red and Green lines in the fast and careful lanes — and claims without evidence are findings.` },
+  { key: 'correctness', prompt: `Review for CORRECTNESS. Logic errors, unhandled edge cases the spec lists, error handling, null and type guards at boundaries, race conditions. For each function, component, or type whose signature or behavior changed, search for its callers (git grep) and read the ones the diff doesn't touch; say what you searched in "checked". Then check the diff against AGENTS.md and .claude/rules/: naming, typing (no silenced types), existing patterns over new ones, no premature abstraction or speculative code, no unjustified dependencies, and the comments rule in .claude/rules/code-quality.md (flag comments that restate code, repeat signatures, narrate steps, label sections, or record history).` },
   { key: 'security', prompt: `Review for SECURITY: injection (HTML, SQL, shell, headers, paths), secrets in code or client bundles, validation at boundaries, authorization loosened or bypassed, error details leaked, risky new dependencies. If nothing is security-relevant, say so. ${SECURITY_REVIEWER_CHECKLIST}` },
-  { key: 'conventions', prompt: `Review for CONVENTIONS against AGENTS.md and .claude/rules/: naming, typing (no silenced types), existing patterns over new ones, no premature abstraction or speculative code, no unjustified dependencies — and the comments rule in .claude/rules/code-quality.md (flag comments that restate code, repeat signatures, narrate steps, label sections, or record history).` },
-  { key: 'tests-and-evidence', prompt: `Review TESTS AND EVIDENCE. Each acceptance criterion and testable requirement has a test; tests assert behavior, not implementation; external services are mocked; the evidence records red-then-green, commands and counts, and what was not run — tasks.md § Gate results in the full lane, the commit bodies' Red and Green lines in the fast and careful lanes — and claims without evidence are findings.` },
 ]
 if (scope.hasUI) {
   DIMENSIONS.push({ key: 'ux-accessibility', prompt: `Review UX AND ACCESSIBILITY: the UI matches the spec's stories, design and committed docs; loading, empty and error states; semantic HTML, keyboard support, labels, contrast; consistent language. ${UX_REVIEWER_CHECKLIST}` })
@@ -104,76 +123,126 @@ if (scope.hasUI) {
 if (scope.hasDocs) {
   DIMENSIONS.push({ key: 'docs', prompt: `Review DOC ACCURACY. Committed user-facing docs match what was built; divergences were reconciled in docs: commits or called out in a task commit; nothing fabricated.` })
 }
+log(`${DIMENSIONS.length} reviewers.`)
 
-// A finding two reviewers both raise is verified once, and a dimension's checkers are capped, highest
-// severity first: the rest come back unverified rather than unbounded.
-const MAX_VERIFIED_PER_DIMENSION = 12
-const queued = new Set()
-const findingKey = (finding) => `${finding.file}:${finding.line}:${finding.title.toLowerCase()}`
-log(`${DIMENSIONS.length} reviewers; up to ${MAX_VERIFIED_PER_DIMENSION} checkers each.`)
-
-const reviewed = await pipeline(
-  DIMENSIONS,
-  (dimension) =>
-    agent(`${context}\n\n${dimension.prompt}`, { label: `review:${dimension.key}`, phase: 'Review', schema: FINDINGS_SCHEMA, model: 'sonnet' }).then(
-      (result) => ({ dimension: dimension.key, returned: Boolean(result), checked: result ? result.checked : 'reviewer did not return', findings: result ? result.findings : [] }),
+const reviews = (
+  await parallel(
+    DIMENSIONS.map((dimension) => () =>
+      agent(`${context}\n\n${dimension.prompt}`, { label: `review:${dimension.key}`, phase: 'Review', schema: FINDINGS_SCHEMA, model: 'sonnet' }).then(
+        (result) => ({ dimension: dimension.key, returned: Boolean(result), checked: result ? result.checked : 'reviewer did not return', findings: result ? result.findings : [] }),
+      ),
     ),
-  (review) => {
-    const rank = { critical: 0, warning: 1, nit: 2, outside: 3 }
-    let verifying = 0
-    return parallel(
-      [...review.findings].sort((x, y) => rank[x.severity] - rank[y.severity]).map((finding) => () => {
-        if (finding.severity === 'nit' || finding.severity === 'outside') {
-          return Promise.resolve({ ...finding, dimension: review.dimension, verdict: null })
-        }
-        const key = findingKey(finding)
-        if (queued.has(key)) return Promise.resolve({ ...finding, dimension: review.dimension, duplicate: true, verdict: null })
-        if (verifying >= MAX_VERIFIED_PER_DIMENSION) return Promise.resolve({ ...finding, dimension: review.dimension, overCap: true, verdict: null })
-        queued.add(key)
-        verifying += 1
-        return agent(
-          `Try to REFUTE this code review finding. ${READ_ONLY}
-Finding (${review.dimension}, ${finding.severity}) at ${finding.file}:${finding.line}: ${finding.title}
-Evidence given: ${finding.evidence}
+  )
+).filter(Boolean)
+
+// Several reviewers often raise the same problem on different lines or in other words. One agent
+// groups them by problem before anything is verified, so each problem is checked once; without it,
+// a review verified the same bug four or five times (evals/dynamic/reports/2026-12-10-review-builtins.md).
+const severityRank = { critical: 0, warning: 1, nit: 2, outside: 3 }
+const findingKey = (finding) => `${finding.file}:${finding.line}:${finding.title.toLowerCase()}`
+const raised = reviews.flatMap((review) => review.findings.map((finding) => ({ ...finding, dimension: review.dimension })))
+const toVerify = raised.filter((finding) => finding.severity === 'critical' || finding.severity === 'warning')
+
+const groupsByKey = (findings) => {
+  const byKey = new Map()
+  findings.forEach((finding, index) => {
+    const key = findingKey(finding)
+    if (!byKey.has(key)) byKey.set(key, { members: [], title: finding.title })
+    byKey.get(key).members.push(index)
+  })
+  return [...byKey.values()]
+}
+
+let groups = groupsByKey(toVerify)
+if (toVerify.length > 1) {
+  phase('Merge')
+  const listed = toVerify.map((finding, index) => `${index}. [${finding.dimension}, ${finding.severity}] ${finding.file}:${finding.line} — ${finding.title}: ${String(finding.evidence).slice(0, 300)}`).join('\n')
+  const merged = await agent(
+    `These findings come from different reviewers of the same diff. Group the ones that describe the same problem — the same defect, whatever line or words they use — and keep apart the ones that don't: a missing test for a bug is its own problem, not the bug. Every number goes in exactly one group. Don't read the code and don't judge whether a finding is right; that comes next.\n\n${listed}`,
+    { label: 'merge', phase: 'Merge', schema: MERGE_SCHEMA, model: 'sonnet', effort: 'low' },
+  )
+  if (merged && Array.isArray(merged.groups)) {
+    const placed = new Set()
+    const fromAgent = []
+    for (const group of merged.groups) {
+      const members = (group.members || []).filter((index) => Number.isInteger(index) && index >= 0 && index < toVerify.length && !placed.has(index))
+      members.forEach((index) => placed.add(index))
+      if (members.length > 0) fromAgent.push({ members, title: group.title || toVerify[members[0]].title })
+    }
+    toVerify.forEach((finding, index) => {
+      if (!placed.has(index)) fromAgent.push({ members: [index], title: finding.title })
+    })
+    groups = fromAgent
+  } else {
+    log('The merge step did not return; findings are grouped by file, line, and title instead.')
+  }
+}
+
+const problems = groups
+  .map((group) => {
+    const members = group.members.map((index) => toVerify[index]).sort((x, y) => severityRank[x.severity] - severityRank[y.severity])
+    const lead = members[0]
+    return {
+      file: lead.file,
+      line: lead.line,
+      severity: lead.severity,
+      title: group.title,
+      evidence: members.map((finding) => `(${finding.dimension}) ${finding.evidence}`).join('\n'),
+      fix: lead.fix,
+      raisedBy: [...new Set(members.map((finding) => finding.dimension))],
+      findings: members.map((finding) => ({ dimension: finding.dimension, file: finding.file, line: finding.line, title: finding.title })),
+    }
+  })
+  .sort((x, y) => severityRank[x.severity] - severityRank[y.severity] || y.raisedBy.length - x.raisedBy.length)
+
+// Checkers are capped, highest severity first: the rest come back unverified rather than unbounded.
+const MAX_VERIFIED = 20
+log(`${raised.length} findings; ${toVerify.length} critical or warning, as ${problems.length} problems; up to ${MAX_VERIFIED} checkers.`)
+phase('Verify')
+const verified = await parallel(
+  problems.map((problem, index) => () => {
+    if (index >= MAX_VERIFIED) return Promise.resolve({ ...problem, verdict: null })
+    return agent(
+      `Try to REFUTE this code review finding. ${READ_ONLY}
+Finding (${problem.severity}, raised by ${problem.raisedBy.join(', ')}) at ${problem.file}:${problem.line}: ${problem.title}
+Evidence given:
+${problem.evidence}
 Read the code and the spec folder${scope.specFolder ? ` (${scope.specFolder})` : ''}. Refute it if the evidence is wrong, the behavior is intended by the spec or plan, or it is handled elsewhere. If it stands, confirm the severity or correct it. Default to refuted=true when you cannot confirm it from the code.`,
-          { label: `verify:${finding.file}:${finding.line}`, phase: 'Verify', schema: VERDICT_SCHEMA, model: 'sonnet' },
-        ).then((verdict) => ({ ...finding, dimension: review.dimension, verdict }))
-      }),
-    ).then((findings) => ({ ...review, findings: findings.filter(Boolean) }))
-  },
+      { label: `verify:${problem.file}:${problem.line}`, phase: 'Verify', schema: VERDICT_SCHEMA, model: 'sonnet' },
+    ).then((verdict) => ({ ...problem, verdict }))
+  }),
 )
 
-const reviews = reviewed.filter(Boolean)
-const all = reviews.flatMap((review) => review.findings)
-const seen = new Set()
 const confirmed = []
 const refuted = []
 const unverified = []
+for (const problem of verified.filter(Boolean)) {
+  if (!problem.verdict) unverified.push(problem)
+  else if (!problem.verdict.refuted) confirmed.push({ ...problem, severity: problem.verdict.severity })
+  else refuted.push(problem)
+}
+const seen = new Set()
 const nits = []
 const followUps = []
-for (const finding of all) {
-  if (finding.duplicate) continue // its first copy was verified, in whichever dimension finished first
+for (const finding of raised) {
+  if (finding.severity !== 'nit' && finding.severity !== 'outside') continue
   const key = findingKey(finding)
   if (seen.has(key)) continue
   seen.add(key)
   if (finding.severity === 'nit') nits.push(finding)
-  else if (finding.severity === 'outside') followUps.push(finding)
-  else if (!finding.verdict) unverified.push(finding)
-  else if (!finding.verdict.refuted) confirmed.push({ ...finding, severity: finding.verdict.severity })
-  else refuted.push(finding)
+  else followUps.push(finding)
 }
-const rank = { critical: 0, warning: 1, nit: 2 }
-confirmed.sort((a, b) => rank[a.severity] - rank[b.severity] || a.file.localeCompare(b.file) || a.line - b.line)
+confirmed.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.file.localeCompare(b.file) || a.line - b.line)
 
 const incomplete = DIMENSIONS.filter((dimension) => !reviews.some((review) => review.dimension === dimension.key && review.returned)).map((dimension) => dimension.key)
-log(`${confirmed.length} confirmed, ${refuted.length} refuted by verification, ${unverified.length} not verified, ${nits.length} nits (not verified), ${followUps.length} follow-ups outside the diff.`)
+log(`${confirmed.length} problems confirmed, ${refuted.length} refuted by verification, ${unverified.length} not verified, ${nits.length} nits (not verified), ${followUps.length} follow-ups outside the diff.`)
 if (incomplete.length > 0) log(`Dimensions that did not return — not reviewed: ${incomplete.join(', ')}.`)
 
 return {
   scope,
   dimensions: reviews.map((review) => ({ dimension: review.dimension, checked: review.checked, findings: review.findings.length })),
   confirmed,
-  refuted: refuted.map((finding) => ({ file: finding.file, line: finding.line, title: finding.title, reason: finding.verdict.reason })),
+  refuted: refuted.map((problem) => ({ file: problem.file, line: problem.line, title: problem.title, raisedBy: problem.raisedBy, reason: problem.verdict.reason })),
   unverified,
   incomplete,
   nits,
