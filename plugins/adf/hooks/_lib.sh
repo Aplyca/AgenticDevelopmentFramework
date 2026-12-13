@@ -112,6 +112,18 @@ json_get() {
   fi
 }
 
+# json_file_get <.dotted.path> <file> — print a string field of a JSON file, or nothing.
+json_file_get() {
+  [ -f "$2" ] || return 0
+  local text
+  text="$(cat -- "$2" 2>/dev/null)"
+  if command -v jq >/dev/null 2>&1; then
+    printf '%s' "$text" | jq -r --arg path "$1" -f "${CLAUDE_PLUGIN_ROOT}/hooks/json-get.jq" 2>/dev/null
+  elif command -v python3 >/dev/null 2>&1; then
+    printf '%s' "$text" | python3 "${CLAUDE_PLUGIN_ROOT}/hooks/json-get.py" "$1"
+  fi
+}
+
 # tool_input_keys — print the top-level field names of the tool call's input, one per line.
 tool_input_keys() {
   if command -v jq >/dev/null 2>&1; then

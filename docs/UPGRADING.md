@@ -203,7 +203,11 @@ adds it by the source in its settings: the `repo`, or the `url` of a `git` sourc
 - **Don't remove the marketplace to re-add it.** `claude plugin marketplace remove aplyca` without
   `--scope` uninstalls every plugin from it, and rewrites the project's committed settings.
 - **One registration per machine.** A machine with two projects pinned to different releases follows
-  whichever one ran the add last ([decision 0016](decisions/0016-packaged-install.md)).
+  whichever one ran the add last ([decision 0016](decisions/0016-packaged-install.md)), and a session
+  that starts in a checkout with another pin can move it too. The session-context hook says when the
+  plugins running differ from the checkout's pin, gives these commands, and names the checkouts of
+  the repository that pin another release: a feature branch cut before an upgrade keeps the old pin
+  until it's brought up to date ([decision 0116](decisions/0116-a-session-says-when-its-plugins-arent-the-pin.md)).
 
 ## Upgrade procedure
 
