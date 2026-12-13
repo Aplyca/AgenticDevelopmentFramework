@@ -12,7 +12,7 @@ behavioral suites (`test-hooks.sh`, `test-modules.sh`, `test-plugin.sh`, `test-u
 - [ ] Discipline skills have `## Rationalizations (do not accept these)` with ≥4 rows and `## Verification` with ≥4 checkboxes
 
 Discipline skills: `triage`, `write-spec`, `write-plan`, `write-tests`, `write-docs`, `implement`,
-`review`, `commit`, `refactor`, `debug`, `spec-drift`, `open-pr`, `stakeholder-update`,
+`review`, `commit`, `refactor`, `diagnose`, `spec-drift`, `open-pr`, `stakeholder-update`,
 `record-decision`, `context-audit`, `dispatch`, `dev-env`, `e2e`, `unit`, `wrap-up`, `track-time`,
 `end-user-docs`, `framework-feedback`.
 

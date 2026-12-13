@@ -15,7 +15,7 @@ dynamic/
       <case-name>.expected.md      - invariants the output must satisfy
     triage/
       ...                          - lane routing: fast, careful, full, sensitive areas, the developer's call
-    debug/
+    diagnose/
       setup.sh                     - makes the fixture project runnable (Node's test runner) and plants the bugs
       ...                          - a failing signal first; effort matched to the bug
     adopt/
@@ -64,22 +64,22 @@ Each fixture has two files:
 
 ## Running
 
-### Session evals — automated (triage, debug, adopt, upgrade, plugin-hooks, plugin-docs, open-pr, review)
+### Session evals — automated (triage, diagnose, adopt, upgrade, plugin-hooks, plugin-docs, open-pr, review)
 
 `run-session-evals.sh` runs every fixture in one suite — `fixtures/triage/` by default, or
-`--suite debug` — against real Claude Code sessions: it builds a fictional project in a temp
+`--suite diagnose` — against real Claude Code sessions: it builds a fictional project in a temp
 directory (the skeleton, the delivered newsletter-signup spec folder from `docs/examples/`, stub
 source files matching the fixtures, plus whatever the suite's `setup.sh` adds), runs each prompt
 headless with `claude -p` on each model, and writes one transcript per run to grade against the
 fixture's `.expected.md`. Each run edits only its own throwaway copy — so the project's hooks take
-part — and is turn- and budget-capped; `--read-only` denies edits instead. The debug suite's
+part — and is turn- and budget-capped; `--read-only` denies edits instead. The diagnose suite's
 project runs its tests with Node's built-in runner (Node 22.18+), so sessions can build a failing
 signal without installing anything.
 
 ```bash
 ./run-session-evals.sh                                   # every triage case, sonnet and opus
 ./run-session-evals.sh --models sonnet --cases "fast-copy-change careful-migration"
-./run-session-evals.sh --suite debug                     # the /debug cases
+./run-session-evals.sh --suite diagnose                  # the /diagnose cases
 ./run-session-evals.sh --suite adopt --source "$PWD/../.."   # adoption, against this checkout
 ./run-session-evals.sh --suite plugin-hooks              # the plugin's hooks, on Haiku
 ./run-session-evals.sh --suite plugin-docs               # the plugin's reference docs, on Haiku

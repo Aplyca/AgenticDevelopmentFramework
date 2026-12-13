@@ -137,11 +137,11 @@ class Machinery:
         names = {**self.skills, **{name: CORE for name in self.workflows}}
         alternation = lambda words: "|".join(map(re.escape, sorted(words, key=len, reverse=True)))
         plugins = alternation(self.plugins)
-        # A name counts only on its own: not inside a path (skills/review/SKILL.md), a URL, or a longer
-        # name. A script counts on its own too: not the end of a longer path ("$root/ops/agent/…",
-        # which a hook tests for).
-        self.bare_skill = re.compile(r"(?<![\w./@:-])/(" + alternation(names) + r")(?![\w-])")
-        self.plugin_skill = re.compile(r"(?<![\w./@:-])/(" + plugins + r"):(" + alternation(names) + r")(?![\w-])")
+        # A name counts only on its own: not inside a path (skills/review/SKILL.md), a URL, a longer
+        # name, or a file name (<this skill's base directory>/diagnose.md). A script counts on its own
+        # too: not the end of a longer path ("$root/ops/agent/…", which a hook tests for).
+        self.bare_skill = re.compile(r"(?<![\w./@:-])/(" + alternation(names) + r")(?![\w-]|\.\w)")
+        self.plugin_skill = re.compile(r"(?<![\w./@:-])/(" + plugins + r"):(" + alternation(names) + r")(?![\w-]|\.\w)")
         self.bare_agent = re.compile(r"(?<![\w./-])@(" + alternation(self.agents) + r")(?![\w-])")
         self.plugin_agent = re.compile(r"(?<![\w./-])@(" + plugins + r"):(" + alternation(self.agents) + r")(?![\w-])")
         self.script = re.compile(r"(?<![\w./$-])(" + alternation(self.script_of) + r")(?![\w-])") if self.script_of else None

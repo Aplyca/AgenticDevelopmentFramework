@@ -1,7 +1,7 @@
 # Diagnose — a failing or flaky end-to-end test
 
 `/adf-dev:e2e` reads this for the diagnose mode (step 4): a test that fails or flakes. It needs no
-specification. `/adf:debug`'s order, applied to an end-to-end test (F5).
+specification. `/adf:diagnose`'s order, applied to an end-to-end test (F5).
 
 1. **Get the failure:** run the one test, `make e2e t=<file> g="<title>"`. Show the error, trimmed.
 2. **Read what it kept:** `error-context.md` (the error, and the page as a person reads it), the
@@ -10,7 +10,7 @@ specification. `/adf:debug`'s order, applied to an end-to-end test (F5).
    developer.
 3. **Name the cause:**
    - **The app changed or broke:** the page no longer does what the spec says. It's a bug: hand over
-     to `/adf:debug` with the failing test as its signal.
+     to `/adf:diagnose` with the failing test as its signal.
    - **The test is wrong:** a locator that names the DOM rather than what a person sees (A1), a
      missing wait (A2), data it didn't create (B1), or a test that depends on another (A3). Fix the
      test, and say what was wrong.

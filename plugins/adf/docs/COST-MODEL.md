@@ -56,7 +56,7 @@ half at the same number of calls:
 | Typo, copy, a precise adjustment | Fast | 8–20 | 2–10 min | $0.5–1.5 |
 | Bug with a clear cause | Fast | 15–30 | 5–15 min, plus test runtime | $1–2 |
 | Either, in a risk area | Careful | fast + 5–15 for the checklist | +5–10 min | $1.5–3 |
-| Bug, cause unknown | `/adf:debug`, then a lane | 30–60 | 15–40 min | $2–5 |
+| Bug, cause unknown | `/adf:diagnose`, then a lane | 30–60 | 15–40 min | $2–5 |
 | Change request with something to decide | Full | 60–120 | 30–90 min, plus the wait at the gate | $5–12 |
 | New feature | Full | 150–400 | hours | $10–40 |
 | A `/deep-*` workflow run | Opt-in | 6–15 agents, each starting from a fresh context | — | $2–8 |
@@ -276,7 +276,7 @@ Skills run in your conversation, on its model — except the two that fork onto 
 | `/adf:write-docs` | Sonnet | Synthesis from spec + tests; matters for tone and accuracy |
 | `/adf:implement` | Sonnet | An approved plan with named tests is a clear spec with a way to check the result; Opus for a task that turns out genuinely hard |
 | `/adf:review` | Sonnet | Multi-perspective review of diffs |
-| `/adf:debug` | Sonnet → Opus | Sonnet for most diagnoses; Opus after two disproven hypotheses, or for concurrency, caching, and distributed state |
+| `/adf:diagnose` | Sonnet → Opus | Sonnet for most diagnoses; Opus after two disproven hypotheses, or for concurrency, caching, and distributed state |
 | `/adf:refactor` | Sonnet | Pattern extraction + maintaining test parity |
 | `/adf:commit` | Session model | A few short calls; switching to Haiku for them would re-read the whole context uncached |
 | `/adf:handoff` | Session model | A short message of pointers, written where the context already is |
@@ -304,7 +304,7 @@ Agents have a `model:` field in their frontmatter, so the framework CAN enforce 
 | `@adf:security-reviewer` | `model: sonnet` | Security review in the careful lane needs real reasoning about data flow; escalate to Opus for novel attack surfaces |
 | `@adf:test-runner` | `model: sonnet` | Test writing requires understanding the spec and matching patterns |
 | `@adf:architect` | `model: opus` | Architecture review weighs trade-offs across the system — judgment work; it runs rarely |
-| `@adf:debugger` | `model: sonnet` | Most diagnoses follow a failing signal and ranked hypotheses; `/adf:debug` moves to Opus in the session after two disproven ones |
+| `@adf:debugger` | `model: sonnet` | Most diagnoses follow a failing signal and ranked hypotheses; `/adf:diagnose` moves to Opus in the session after two disproven ones |
 | `@adf:ux-reviewer` | `model: sonnet` | Review against the spec's stories, states, and accessibility — well-defined review work |
 | `@adf:spec-analyzer` | `model: opus` | Adversarial analysis of a plan is judgment work, and it runs once per full-lane folder, before the gate — where a missed problem is most expensive |
 

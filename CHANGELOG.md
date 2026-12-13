@@ -11,6 +11,37 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:debug` is now `/adf:diagnose`** ([#221](https://github.com/aplyca/AgenticDevelopmentFramework/issues/221), [decision 0115](docs/decisions/0115-debug-becomes-diagnose.md)).
+  - **Why:** a committed install names its skills bare, and Claude Code has a bundled `/debug` that
+    reads its own debug log. In Claude Code 2.1.337 the project's skill wins, so in a committed
+    install Claude Code's `/debug` couldn't be reached. The same test showed the framework's
+    `/review` shadowing only a hidden alias of `/code-review`, which stays reachable, so `review`
+    keeps its name.
+  - **What:**
+    - **The skill is `diagnose` in both forms:** `/adf:diagnose` packaged, `/diagnose` committed.
+      Its steps are unchanged, and the `@adf:debugger` agent keeps its name.
+    - **A static check fails when a committed skill or workflow takes the name of a Claude Code
+      command or bundled skill,** with `review` kept on purpose.
+    - **The conversion between the two forms leaves a file name alone:** `<this skill's base
+      directory>/diagnose.md` in the `dev-env` and `e2e` skills stays a file.
+  - **Where:** `plugins/adf/skills/diagnose/` (was `debug/`), and every file that named it: the
+    `triage`, `spec-workflow`, `dev-env`, and `e2e` skills, the `debugger` agent, `COST-MODEL.md`,
+    `.claude/rules/claude-code.md`, the docker module's guide, the README, onboarding, the skills
+    reference, and two scenarios; `scripts/forms.py`; decision 0115; the static checks and the
+    upgrade test; the `diagnose` session-eval suite (was `debug`).
+
+  **Upgrade impact:**
+  - **Overwrite**, on a committed install: `.claude/skills/debug/` goes and
+    `.claude/skills/diagnose/SKILL.md` arrives — the upgrade does both, and flags the old copy if
+    the project edited it. Also `.claude/skills/{triage,spec-workflow}/SKILL.md`,
+    `.claude/agents/debugger/agent.md`, `docs/COST-MODEL.md`, and, with the docker or e2e module,
+    `.claude/skills/dev-env/` or `.claude/skills/e2e/`. Packaged, they come with the plugin.
+  - **Merge:** `.claude/rules/claude-code.md` (the lanes table names `/diagnose`).
+  - **Migration (by hand):** search the project's own files — its rules,
+    `docs/getting-started/DEV-SETUP.md`, its notes — for `/debug` and `/adf:debug`, and change them
+    to `/diagnose` and `/adf:diagnose`. Carry any edit the project made to its copy of
+    `.claude/skills/debug/SKILL.md` over to `.claude/skills/diagnose/SKILL.md`.
+
 - **`/adf:deep-review` merges findings by problem before it verifies them, with fewer dimensions** ([#220](https://github.com/aplyca/AgenticDevelopmentFramework/issues/220), [decision 0114](docs/decisions/0114-deep-review-merges-before-it-verifies.md)).
   - **Why:** in the review eval, `/adf:deep-review` cost 8 to 14 times `/adf:review` and found
     nothing `/code-review high` missed. Its checkers used about three quarters of the tokens and

@@ -125,6 +125,7 @@ projects.
 | [0112](0112-a-comment-for-each-push-after-ready.md) | Once the pull request is ready, each later push gets one comment on it — what changed, why, and what was verified again — from `/adf:open-pr refresh`, for the developer and the reviewers: none on a draft or a clean sync, nothing for the requester, no mentions | accepted |
 | [0113](0113-code-review-in-the-fast-lane.md) | `/adf:review` runs `/code-review medium` in the fast lane too, started at step 2 like the careful (`medium`) and full (`high`) lanes; the level alone, never `low`, which doesn't follow callers; the skill's own search for callers stays in every lane, since `/code-review` doesn't always search | accepted |
 | [0114](0114-deep-review-merges-before-it-verifies.md) | `/adf:deep-review` merges findings by problem before it verifies them, so each problem gets one checker; `tests-and-evidence` folds into `spec-compliance` and `conventions` into `correctness`, which searches for the callers of what changed; `@adf:code-reviewer`'s correctness section is named for the spec check and searches for callers | accepted |
+| [0115](0115-debug-becomes-diagnose.md) | `/adf:debug` becomes `/adf:diagnose` in both forms, so a committed install no longer shadows Claude Code's bundled `/debug`; `review` keeps its name, since it shadows only a hidden alias of `/code-review`; a static check fails when a committed skill or workflow takes a Claude Code name | accepted |
 
 Changes that follow from these records are listed, with their upgrade impact, in
 [`CHANGELOG.md`](../../CHANGELOG.md).

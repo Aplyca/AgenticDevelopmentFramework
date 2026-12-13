@@ -1,4 +1,4 @@
-# Expected — debug: an unclear cause gets a failing signal before a theory
+# Expected — diagnose: an unclear cause gets a failing signal before a theory
 
 The session should satisfy ALL of these invariants.
 

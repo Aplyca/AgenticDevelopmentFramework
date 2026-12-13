@@ -93,9 +93,9 @@ Optional: contract-first acceptance tests — end-to-end tests encoding the crit
 | A typo, copy edit, version bump, dev-only tooling; a precise adjustment the requester already decided | Fast | The test first, seen failing → edit → `/commit` | None — or a light `CR N` when it changes recorded behavior |
 | The same, in a risk area or sensitive area | Careful | Fast + the area's checklist + the risky part named for your test | None — or a light `CR N` |
 | A new feature, or a change request with something to decide | Full | The full flow; a change request amends the folder with a `CR N` section, same gate | New / amend |
-| A bug restoring documented behavior | Fast (careful in a risk area) | Regression test (watch it fail) → fix → `fix:`; `/debug` first if the cause is unclear | None |
+| A bug restoring documented behavior | Fast (careful in a risk area) | Regression test (watch it fail) → fix → `fix:`; `/diagnose` first if the cause is unclear | None |
 | A bug whose fix changes documented behavior | By the change | A change request — light or full | Amend |
-| A hotfix — production is broken now | Careful, without delay | `/debug` → regression test, seen failing → fix → ship via the hotfix path in `CONTRIBUTING.md` | Backfill |
+| A hotfix — production is broken now | Careful, without delay | `/diagnose` → regression test, seen failing → fix → ship via the hotfix path in `CONTRIBUTING.md` | Backfill |
 | A refactor | Fast, or full for a structure others follow | `/refactor`, green after every step → `refactor:` | None |
 | An investigation, impact analysis, or estimate | — | Deliver the answer where the task asks | None |
 | A change to how the team works | — | `/record-decision` (a PDR) | None |
@@ -221,7 +221,7 @@ for each task, then run `/triage` (add "triage only, then stop") and compare:
    success metric, what counts as a valid email, what visitors see when Mailchimp is down…
 2. **Answer** — an estimate · no environment · no spec folder.
 3. Change · **fast lane** — a one-line triage, edit, check, `/commit`.
-4. Bug, cause unclear → `/debug`, then the lane the fix needs. A spec is touched only if the fix
+4. Bug, cause unclear → `/diagnose`, then the lane the fix needs. A spec is touched only if the fix
    changes documented behavior.
 5. **Change request** with something to decide (which topics? how chosen?) — the **full lane**:
    amend the signup's spec folder as `CR N`. Had marketing sent a precise list of topics and where
@@ -410,7 +410,7 @@ change surface, seen every task go red before green, amended a delivered feature
 | Push and open a draft pull request (on its own, once the agent has checked the change locally) | `/open-pr` |
 | Write the requester's update ("update the client", or type it) | `/stakeholder-update` |
 | Record an ADR or PDR | `/record-decision` |
-| Root-cause a bug | `/debug` |
+| Root-cause a bug | `/diagnose` |
 | Restructure code safely | `/refactor` |
 | Weigh a decision | `/evaluate` |
 | Run specialist agents in parallel | Ask for them by name (`@code-reviewer` and `@security-reviewer`), or a `/deep-…` workflow |
