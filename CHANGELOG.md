@@ -11,6 +11,30 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **A packaged session says when its plugins come from another release than its pin** ([#212](https://github.com/aplyca/AgenticDevelopmentFramework/issues/212), [decision 0116](docs/decisions/0116-a-session-says-when-its-plugins-arent-the-pin.md)).
+  - **Why:** Claude Code keeps one copy of a marketplace's plugins per machine, and a session that
+    starts in a checkout with another pin moves it. On one machine, a worktree of an old feature
+    branch moved it to v2.12.0, and a v2.13.1 project ran v2.12.0's skills with nothing saying so.
+  - **What:**
+    - **The session-context hook compares the plugin release running with the checkout's pin** in
+      `.claude/settings.json`. On a release pin that doesn't match, it says which release runs and
+      why, and asks the agent to tell the developer.
+    - **It suggests what fits the direction.** An older pin is likely a branch cut before an
+      upgrade: bring it up to date. A newer one gets the commands that bring the machine to it,
+      which an upgrade's report also gives.
+    - **It names the repository's other checkouts that pin another release,** which move the copy
+      again when a session starts there.
+    - **Only a plugin with this check can report,** so a machine whose copy an older release moved
+      stays silent until its pins reach this release. One registration per release line, which
+      would stop projects sharing a copy, is left for its own decision.
+  - **Where:** `plugins/adf/hooks/session-context.sh` and `_lib.sh`, the hooks README,
+    `docs/UPGRADING.md` § On each machine, decision 0116, and the hook tests.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/hooks/session-context.sh` and `.claude/hooks/_lib.sh` on a committed
+    install, where the check stays silent: it reads the plugin's version. Packaged, it comes with
+    the plugin, and reports from the first session that runs this release.
+
 - **`/adf:debug` is now `/adf:diagnose`** ([#221](https://github.com/aplyca/AgenticDevelopmentFramework/issues/221), [decision 0115](docs/decisions/0115-debug-becomes-diagnose.md)).
   - **Why:** a committed install names its skills bare, and Claude Code has a bundled `/debug` that
     reads its own debug log. In Claude Code 2.1.337 the project's skill wins, so in a committed

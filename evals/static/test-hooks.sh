@@ -602,6 +602,49 @@ if [ "$names" = 1 ] && [ "$guide" = 1 ] && [ "$kept" = 0 ]; then
 else
     FAIL=$((FAIL+1)); echo "✘ session-context.sh: reference-docs line printed $names time(s) (want 1), $guide with the guide (want 1), $kept with local copies (want 0)"
 fi
+# Decision 0116: a packaged session whose plugins come from another release than the project's pin says
+# so, with the commands that bring the machine back, and names the checkouts that pin another release.
+mkdir -p "$PKG_ROOT/.claude-plugin" && printf '{"name":"adf","version":"2.13.1"}\n' > "$PKG_ROOT/.claude-plugin/plugin.json"
+pin_settings() { # pin_settings <dir> <ref>
+    printf '{"extraKnownMarketplaces":{"aplyca":{"source":{"source":"github","repo":"aplyca/AgenticDevelopmentFramework","ref":"%s"},"autoUpdate":true}},"enabledPlugins":{"adf@aplyca":true,"adf-dev@aplyca":true,"adf-connect@aplyca":false}}\n' "$2" > "$1/.claude/settings.json"
+}
+check_pin() { # check_pin <description> <must match, or "" for no pin line> [<must match too>]
+    local out; out="$(pkg_context)"
+    if { [ -z "$2" ] && ! echo "$out" | grep -q "pins v"; } ||
+       { [ -n "$2" ] && echo "$out" | grep -q -F -- "$2" && { [ -z "${3:-}" ] || echo "$out" | grep -q -F -- "$3"; }; }; then
+        PASS=$((PASS+1)); echo "✓ session-context.sh: $1"
+    else
+        FAIL=$((FAIL+1)); echo "✘ session-context.sh: $1"; echo "$out" | sed 's/^/    /'
+    fi
+}
+check_pin "no settings: no pin line" ""
+pin_settings "$PROJ" v2.13.1
+check_pin "the plugins match the pin: no pin line" ""
+pin_settings "$PROJ" main
+check_pin "a pin that isn't a release: no pin line" ""
+pin_settings "$PROJ" v2.12.0
+check_pin "the plugins come from another release: says which, and why" \
+    "- The adf plugins running here are 2.13.1, but this checkout pins v2.12.0 in .claude/settings.json. Claude Code keeps one copy of them per machine"
+check_pin "an older pin than the plugins: bring the branch up to date first, since moving the machine back moves every project" \
+    "This checkout's pin is the older one: if its branch is behind the base branch, bring it up to date, which moves the pin. To run v2.12.0 anyway"
+pin_settings "$PROJ" v2.14.0
+check_pin "a newer pin than the plugins: bring the machine to it" "  To bring this machine to v2.14.0, run from this folder:" "#v2.14.0 --scope project"
+pin_settings "$PROJ" v2.12.0
+check_pin "the commands re-add the marketplace at the pin and update each plugin the project turns on" \
+    "  claude plugin marketplace add aplyca/AgenticDevelopmentFramework#v2.12.0 --scope project" \
+    "  claude plugin update <plugin>   # each one: adf@aplyca adf-dev@aplyca"
+git -C "$PROJ" -c user.email=t@e -c user.name=t commit -q --allow-empty -m one
+git -C "$PROJ" worktree add -q -b feat/old-pin "$WORK/old-pin"
+mkdir -p "$WORK/old-pin/.claude" && pin_settings "$WORK/old-pin" v2.10.0
+check_pin "a checkout that pins another release is named" "$WORK/old-pin (v2.10.0)"
+git -C "$PROJ" worktree remove --force "$WORK/old-pin"
+committed_pin=$(printf '{"cwd":"%s","hook_event_name":"SessionStart"}' "$PROJ" | CLAUDE_PROJECT_DIR="$PROJ" "$H/session-context.sh" | grep -c "pins v")
+if [ "$committed_pin" = 0 ]; then
+    PASS=$((PASS+1)); echo "✓ session-context.sh: a committed install's copy says nothing about the pin"
+else
+    FAIL=$((FAIL+1)); echo "✘ session-context.sh: a committed install's copy printed a pin line"
+fi
+rm -f "$PROJ/.claude/settings.json"
 # Decision 0027: a packaged project with the parallel-agents module commits only its settings, and the
 # plugin's hooks name the plugin's skill for the move to the task's worktree.
 mkdir -p "$PROJ/ops/agent" && printf 'BASE_BRANCH="main"\n' > "$PROJ/ops/agent/worktree.conf"
