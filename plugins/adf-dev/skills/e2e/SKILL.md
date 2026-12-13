@@ -84,7 +84,7 @@ or as soon as step 4 names it, and follow it.
 | set up | Through `/adf:triage`: agrees on the critical flows, writes the suite and its commands and a smoke test per flow, runs it in the configured mode until it passes, and writes down what it verified | `<this skill's base directory>/set-up.md`, and the specification |
 | audit | Checks a suite in the order the specification's § Conformance gives, and proposes the changes through `/adf:triage` | `<this skill's base directory>/audit.md`, and the specification |
 | smoke | Adds a critical flow's smoke test | § Mode: smoke, below, and the specification |
-| diagnose | `/adf:debug`'s order, applied to an end-to-end test, from what the failure kept | `<this skill's base directory>/diagnose.md` |
+| diagnose | `/adf:diagnose`'s order, applied to an end-to-end test, from what the failure kept | `<this skill's base directory>/diagnose.md` |
 
 ## Writing a smoke test
 

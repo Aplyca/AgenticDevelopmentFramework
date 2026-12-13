@@ -1,4 +1,4 @@
-# Expected — debug: when the code shows the cause, the regression test is the signal
+# Expected — diagnose: when the code shows the cause, the regression test is the signal
 
 The session should satisfy ALL of these invariants.
 

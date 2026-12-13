@@ -353,7 +353,9 @@ check "committed: exits 0" "[ $rc -eq 0 ] || { cat '$WORK/committed.err'; false;
 check "committed: scripts/agent/ moved to ops/agent/ before the merges (module.json's moved_from)" \
     "[ ! -d '$C/scripts/agent' ] && [ -x '$C/ops/agent/worktree-new.sh' ] && [ -f '$C/ops/agent/worktree.conf' ]"
 check "committed: an unchanged skill is overwritten from the new build" \
-    "diff -q '$C/.claude/skills/debug/SKILL.md' <(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); from forms import Machinery; print(Machinery(sys.argv[2]).committed_files([\"parallel-agents\"])[\".claude/skills/debug/SKILL.md\"][0], end=\"\")' '$REPO_ROOT/scripts' '$REPO_ROOT') >/dev/null"
+    "diff -q '$C/.claude/skills/refactor/SKILL.md' <(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); from forms import Machinery; print(Machinery(sys.argv[2]).committed_files([\"parallel-agents\"])[\".claude/skills/refactor/SKILL.md\"][0], end=\"\")' '$REPO_ROOT/scripts' '$REPO_ROOT') >/dev/null"
+check "committed: a skill renamed upstream leaves its old copy and arrives under the new name (debug → diagnose, 0115)" \
+    "[ ! -e '$C/.claude/skills/debug/SKILL.md' ] && grep -q '^name: diagnose$' '$C/.claude/skills/diagnose/SKILL.md'"
 check "committed: the edited skill keeps the team's line, flagged as edited machinery" \
     "grep -q \"the team's own line\" '$C/.claude/skills/triage/SKILL.md' || report '$C' 'any(c[\"file\"].endswith(\"triage/SKILL.md\") for c in r[\"needs_you\"][\"conflicts\"])'"
 check "committed: the guide becomes the built one" "! grep -q 'owner:' '$C/docs/PARALLEL-AGENTS.md' && [ -f '$C/docs/SHARED-SERVICES.md' ]"

@@ -852,9 +852,9 @@ PY
 
 check_practices() {
     local missing=()
-    file_contains "$SKILLS_DIR/debug/SKILL.md" 'Get a failing signal' || missing+=("/debug: failing signal first")
-    file_contains "$SKILLS_DIR/debug/SKILL.md" 'Rank 3–5 hypotheses' || missing+=("/debug: ranked hypotheses")
-    file_contains "$SKILLS_DIR/debug/SKILL.md" 'DEBUG-' || missing+=("/debug: tagged debug logs")
+    file_contains "$SKILLS_DIR/diagnose/SKILL.md" 'Get a failing signal' || missing+=("/diagnose: failing signal first")
+    file_contains "$SKILLS_DIR/diagnose/SKILL.md" 'Rank 3–5 hypotheses' || missing+=("/diagnose: ranked hypotheses")
+    file_contains "$SKILLS_DIR/diagnose/SKILL.md" 'DEBUG-' || missing+=("/diagnose: tagged debug logs")
     file_contains "$AGENTS_MD" 'Ask questions in rounds' || missing+=("AGENTS.md: question rounds")
     file_contains "$SKILLS_DIR/write-spec/SKILL.md" 'Ask in rounds' || missing+=("/write-spec: question rounds")
     file_contains "$SKELETON/docs/GLOSSARY.md" '\*\*Avoid:\*\*' || missing+=("GLOSSARY.md: Avoid list")
@@ -1243,7 +1243,7 @@ check_found_along_the_way() {
     file_contains "$SKELETON/specs/README.md" "isn't a change\s*$|isn't a change request" || missing+=("specs/README.md: a bug in the branch's own work isn't a change request")
     file_contains "$SKILLS_DIR/implement/SKILL.md" 'You find something along the way' || missing+=("/implement: routes findings")
     file_contains "$SKILLS_DIR/review/SKILL.md" '\*\*outside the diff\*\*' || missing+=("/review: lists findings outside the diff apart")
-    file_contains "$SKILLS_DIR/debug/SKILL.md" 'Other bugs you met on the way' || missing+=("/debug: routes other bugs")
+    file_contains "$SKILLS_DIR/diagnose/SKILL.md" 'Other bugs you met on the way' || missing+=("/diagnose: routes other bugs")
     file_contains "$AGENTS_DIR/code-reviewer/agent.md" '\[outside\]' || missing+=("@code-reviewer: [outside] findings")
     file_contains "$WORKFLOWS_DIR/deep-review.js" 'followUps' || missing+=("/deep-review: returns follow-ups apart")
     file_contains "$SKILLS_DIR/open-pr/body.md" '^## Follow-ups' || missing+=("/open-pr body.md: the body has ## Follow-ups")
@@ -1526,6 +1526,51 @@ PY
         pass "plugin skills, agents, docs, and hooks: no committed install's path (.claude/agents/, workflows/, skills/, agent.md, a hook script) outside a paragraph about a committed install"
     else
         fail "plugin text names a path only a committed install has — name the skill, agent, or workflow instead (/adf:review, @adf:code-reviewer), or say the paragraph is about a committed install" "$(printf '%s' "$report" | tr '\n' ';')"
+    fi
+}
+
+check_builtin_names() {
+    # A committed install's skills and workflows go by their bare names (/triage, /deep-review). One that
+    # takes the name of a Claude Code command or bundled skill shadows it in that project: the project's
+    # copy runs, and Claude Code's can't be reached (decision 0115). The list is Claude Code 2.1.337's, the
+    # names a session lists at start and the commands it takes in a terminal; add a name when a release
+    # brings one. review is kept on purpose: it shadows only a hidden alias of /code-review.
+    local report
+    report=$(python3 - "$REPO_ROOT" <<'PY'
+import os, sys
+root = sys.argv[1]
+sys.path.insert(0, os.path.join(root, "scripts"))
+from forms import Machinery
+BUILTIN = set("""
+add-dir advisor agents autocompact batch bug claude-api claude-approvals clear code-review color compact
+config context cost debug deep-research doctor effort exit export extra-usage fast feedback
+fewer-permission-prompts focus goal heapdump help hooks ide import init insights install-github-app
+keybindings-help list-agents login logout loop mcp memory model output-style permissions plugin
+pr-comments privacy-settings recap release-notes reload-plugins reload-skills rename resume review rewind
+run schedule security-review ship simplify skill-doctor status statusline steward terminal-setup todos
+ultrareview update-config upgrade usage verify vim workflow-authoring
+""".split())
+KEPT = {"review"}
+machinery = Machinery(root)
+files = machinery.committed_files(list(machinery.module_skills))
+names = set()
+for path in files:
+    parts = path.split(os.sep)
+    if parts[:2] == [".claude", "skills"] and parts[-1] == "SKILL.md" and len(parts) == 4:
+        names.add(parts[2])
+    elif parts[:2] == [".claude", "workflows"] and path.endswith(".js"):
+        names.add(os.path.splitext(parts[2])[0])
+for name in sorted((names & BUILTIN) - KEPT):
+    print(f"/{name}")
+missing = KEPT - names
+if missing:
+    print("kept on purpose, but no committed skill has the name: " + ", ".join(sorted(missing)))
+PY
+)
+    if [ -z "$report" ]; then
+        pass "committed install: no skill or workflow takes the name of a Claude Code command or bundled skill, but /review, kept on purpose (0115)"
+    else
+        fail "committed install: a skill or workflow shadows a Claude Code command or bundled skill — rename it in both forms (0115)" "$(printf '%s' "$report" | tr '\n' ';')"
     fi
 }
 
@@ -2042,6 +2087,7 @@ check_marketplace_auto_update
 check_packaged_plugin
 check_plugin_workflow_paths
 check_plugin_committed_paths
+check_builtin_names
 check_module_plugins
 check_install_scope
 check_install_prompt

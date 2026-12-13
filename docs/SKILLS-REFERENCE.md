@@ -46,7 +46,7 @@ In order, for a change with something to decide. Commits: `spec:` → `docs:` �
 
 | Skill | Purpose |
 |---|---|
-| `/debug` | Root-cause analysis that starts with a command that fails on the bug, then ranks three to five hypotheses and tests them one at a time; after the diagnosis, routes to the lane the fix needs — a regression-test fix (fast, or careful in a risk area), a change request (light or full), or the hotfix path. Other bugs it meets on the way become follow-ups. |
+| `/diagnose` | Root-cause analysis that starts with a command that fails on the bug, then ranks three to five hypotheses and tests them one at a time; after the diagnosis, routes to the lane the fix needs — a regression-test fix (fast, or careful in a risk area), a change request (light or full), or the hotfix path. Other bugs it meets on the way become follow-ups. |
 | `/refactor` | Restructure code with tests green throughout. |
 | `/evaluate` | Deep analysis of a decision: options, trade-offs, risks, a recommendation. |
 | `/spec-drift` | Read-only audit of one spec folder against today's code, tests, and docs. Reports; doesn't fix. Runs in a forked subagent on Sonnet, so its reading stays out of the session's context. |

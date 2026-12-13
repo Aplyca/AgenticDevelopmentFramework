@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Runs a suite of session fixtures (fixtures/<suite>/ — triage by default, debug, adopt, upgrade,
+# Runs a suite of session fixtures (fixtures/<suite>/ — triage by default, diagnose, adopt, upgrade,
 # plugin-hooks, plugin-docs, or open-pr) against real Claude Code sessions.
 #
 # Builds a fictional project in a temp directory — the skeleton, the delivered newsletter-signup
@@ -53,7 +53,7 @@
 # this checkout — with deny rules, which hold in every mode, for `claude` commands, `git push`, and
 # file-tool edits under your home folder.
 #
-# Usage: ./run-session-evals.sh [--suite triage|debug|adopt|upgrade|plugin-hooks|plugin-docs|open-pr|review] [--models "sonnet opus"] [--cases "a b ..."]
+# Usage: ./run-session-evals.sh [--suite triage|diagnose|adopt|upgrade|plugin-hooks|plugin-docs|open-pr|review] [--models "sonnet opus"] [--cases "a b ..."]
 #                               [--variants "a b ..."] [--out DIR] [--budget USD] [--parallel 4] [--read-only] [--source URL|PATH]
 # Needs: a signed-in Claude Code CLI (`claude auth login`), git, python3.
 #
@@ -87,7 +87,7 @@ done
 FIXTURES="$SCRIPT_DIR/fixtures/$SUITE"
 [ -d "$FIXTURES" ] || { echo "no such suite: $SUITE" >&2; exit 2; }
 case "$SUITE" in
-  debug) MAX_TURNS=30; EXTRA_TOOLS="Bash(node:*)|Bash(pnpm test:*)|Bash(npm test:*)" ;;
+  diagnose) MAX_TURNS=30; EXTRA_TOOLS="Bash(node:*)|Bash(pnpm test:*)|Bash(npm test:*)" ;;
   adopt | upgrade) MAX_TURNS=80; BUDGET="${BUDGET:-8.00}"; BYPASS=1
     EXTRA_TOOLS="WebFetch|Bash(git:*)|Bash(cp:*)|Bash(mkdir:*)|Bash(mv:*)|Bash(rm:*)|Bash(chmod:*)|Bash(python3:*)|Bash(printf:*)|Bash(echo:*)|Bash(test:*)|Bash(sed:*)|Bash(touch:*)|Bash(diff:*)" ;;
   plugin-hooks) MAX_TURNS=8; BUDGET="${BUDGET:-0.50}"; MODELS="${MODELS:-haiku}"; EXTRA_TOOLS="Bash(git commit:*)" ;;

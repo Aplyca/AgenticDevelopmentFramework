@@ -17,7 +17,7 @@ Something is broken or behaves unexpectedly, and nobody knows why yet:
 ## Diagnose, then decide
 
 Typing "fix this" and accepting the first plausible patch works some of the time and produces the
-"fixed it, it came back" pattern the rest of the time. `/debug` enforces the order: evidence,
+"fixed it, it came back" pattern the rest of the time. `/diagnose` enforces the order: evidence,
 hypotheses, the root cause that explains every symptom — and only then a decision about what to do.
 That decision matters as much as the diagnosis: the same symptom can end as a one-commit fix, a
 change request, or a hotfix.
@@ -31,7 +31,7 @@ change request, or a hotfix.
    paraphrased; steps to reproduce; expected versus actual; when it started (which deploy, which
    content edit); where (local, CI, preview, production); how reliably.
 
-3. **Diagnose** — `/debug` in this conversation, or the [`@debugger`](../../plugins/adf/agents/debugger.md)
+3. **Diagnose** — `/diagnose` in this conversation, or the [`@debugger`](../../plugins/adf/agents/debugger.md)
    agent for an isolated, read-only investigation (it can't edit, so it can't "just fix it"). Either
    way it starts with a **signal** — one command that fails on this bug, every time, in seconds —
    then ranks three to five hypotheses, shows them to you, and tests them one at a time. You often
@@ -65,7 +65,7 @@ the commit body and in the pull request's "verified / not verified".
 first preview build.
 
 ```
-/debug Newsletter signup returns 500 on preview deployments, works locally.
+/diagnose Newsletter signup returns 500 on preview deployments, works locally.
 Log: TypeError: Cannot read properties of undefined (reading 'split')
      at mailchimpHost (lib/newsletter/mailchimp.ts:9)
      at POST (app/api/newsletter/route.ts:18)
@@ -110,7 +110,7 @@ the variable; the route already maps that error to the 502 the form answers with
 (AC6). Green, and the route's existing tests stay green.
 
 **Same feature, a different row.** Readers at a university report the form's error message on their
-first try. `/debug` finds the whole campus behind one network address — and the route allows 10
+first try. `/diagnose` finds the whole campus behind one network address — and the route allows 10
 signups per IP per minute, exactly what the spec's Security section says, answered with the error
 message, as its Clarifications decided. Nothing is broken, so nothing gets
 "fixed": raising the limit or keying on something other than the address is a security decision. It
@@ -130,7 +130,7 @@ The university case produces no fix commit. Its first commit is the change reque
 
 | Mistake | What happens | Instead |
 |---|---|---|
-| "Fix this" without a diagnosis | A plausible patch lands; the bug moves elsewhere | `/debug`; fix only a confirmed root cause |
+| "Fix this" without a diagnosis | A plausible patch lands; the bug moves elsewhere | `/diagnose`; fix only a confirmed root cause |
 | Treating the symptom | A `try/catch` and a log line, a bigger timeout, a retry — the cause stays | Ask what mechanism produced the symptom, and fix that |
 | No regression test | The bug is back in three months | Every diagnosed bug gets a test that failed first |
 | Fixing working-as-specified behavior | A requirement changes in a `fix:` commit nobody approved | Check the spec first; behavior changes are change requests |
@@ -144,6 +144,6 @@ undefined; catches an error without knowing which one to expect; raises a timeou
 why it times out; adds a retry without naming the failure; or reorders two lines and you can't say why
 that helps.
 
-**Reference:** [`/debug`](../../plugins/adf/skills/debug/SKILL.md) ·
+**Reference:** [`/diagnose`](../../plugins/adf/skills/diagnose/SKILL.md) ·
 [testing rules — red, then green](../../skeleton/.claude/rules/testing.md) ·
 [`specs/README.md` § Lanes](../../skeleton/specs/README.md#lanes--how-much-process-a-change-gets)

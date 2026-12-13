@@ -1,7 +1,7 @@
 # Diagnose — the local environment fails
 
 `/adf-dev:dev-env` reads this for the diagnose mode (step 4): something fails. It needs no
-specification. `/adf:debug`'s order, applied to the environment.
+specification. `/adf:diagnose`'s order, applied to the environment.
 
 1. **Get a failing signal** — one command that fails on this problem: `make up`, the state and health
    in `make ps`, or `curl -fsS` on the URL `make urls` gives. Show the command and its output,
@@ -25,7 +25,7 @@ specification. `/adf:debug`'s order, applied to the environment.
    - a full disk (`docker system df`).
 3. **Rank 3–5 hypotheses** when the simple things don't explain it, each with what would prove it
    wrong, and test them one at a time.
-4. **The cause is in the application, not the environment?** Hand over to `/adf:debug` with the signal.
+4. **The cause is in the application, not the environment?** Hand over to `/adf:diagnose` with the signal.
 5. **Fix:** a local step that touches only this project — start the daemon, restart this stack — just
    do it and say so. Stopping or removing anything that isn't this project's waits for a yes. A change
    to `compose.yaml`, the `Makefile`, or anything in `ops/` goes through `/adf:triage`

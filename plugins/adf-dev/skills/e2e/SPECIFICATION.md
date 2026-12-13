@@ -211,7 +211,7 @@ departure (§ Conformance), recorded with its reason.
   - `test-failed-1.png`: the screenshot.
   - `trace.zip`: every step and the network, which a person opens with `npx playwright show-trace`.
 
-  A failure is a regression in the app (`/adf:debug`), a test that's wrong (A1–A4), or the stack
+  A failure is a regression in the app (`/adf:diagnose`), a test that's wrong (A1–A4), or the stack
   (`/adf-dev:dev-env diagnose`).
 - **F6.** **Evidence.** `tasks.md` § Gate results records the end-to-end commands and their counts,
   the red seen before the green, and any flow the suite couldn't reach.

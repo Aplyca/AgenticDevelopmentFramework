@@ -28,7 +28,7 @@ whether an environment is needed.
 | A change request on delivered work | A light `CR N` with a fast or careful change; a full one (`/adf:write-spec`, change-request mode) when something is left to decide — after the merge, on a fresh branch | `AGENTS.md` § 4; `specs/README.md` § Change requests |
 | **Feedback on an open pull request** | A change request on the same branch and the same draft | `specs/README.md` § Before the merge |
 | An answer — investigation, impact analysis, estimate | Read-only; delivered where the task asks; a change it recommends gets a lane once someone approves it | `AGENTS.md` § 5 |
-| A bug whose cause is unclear | `/adf:debug`, then the lane the fix needs | `/adf:debug` |
+| A bug whose cause is unclear | `/adf:diagnose`, then the lane the fix needs | `/adf:diagnose` |
 | A hotfix — production is broken | The careful lane, without delay: regression test, seen failing → fix → the draft pull request; backfill the spec | `AGENTS.md` § 5; `CONTRIBUTING.md` |
 | A refactor | `/adf:refactor`; the full lane when it sets a structure others must follow | `/adf:refactor` |
 | A change to how we work | A PDR (`/adf:record-decision`) | `/adf:record-decision` |

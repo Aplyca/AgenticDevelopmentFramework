@@ -165,8 +165,8 @@ one a new session (`/adf:dispatch` too).
 | Change · careful lane | As fast, plus the area's checklist and `@adf:security-reviewer` for authorization, personal data, or payments; the pull request names the risky part for the developer's test, and the push needs no yes |
 | Change · full lane, new feature | `/adf:write-spec` → `/adf:write-plan` → approval gate |
 | Change · full lane, change request | `/adf:write-spec` in change-request mode (full `CR N`) → `/adf:write-plan` → approval gate |
-| Change · bug, root cause unclear | `/adf:debug`, then the lane the fix needs |
-| Change · hotfix (production broken) | Careful lane, without delay: `/adf:debug` → regression test, watched failing → fix → the draft pull request (`/adf:open-pr`); backfill the spec if behavior changed |
+| Change · bug, root cause unclear | `/adf:diagnose`, then the lane the fix needs |
+| Change · hotfix (production broken) | Careful lane, without delay: `/adf:diagnose` → regression test, watched failing → fix → the draft pull request (`/adf:open-pr`); backfill the spec if behavior changed |
 | Change · refactor (no behavior change) | `/adf:refactor` — tests green throughout. A structure others must follow takes the full lane, or an ADR (`/adf:record-decision`) |
 | Answer | Investigate read-only; deliver where the task asks. A recommended change gets a lane once someone approves it |
 | Process change | `/adf:record-decision` (PDR) |

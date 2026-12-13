@@ -90,7 +90,7 @@ names it, and follow it.
 | set up | Writes a missing stack from the templates, or audits one in the order the specification's § Conformance gives — either one through `/adf:triage` — then starts it, verifies it, and writes down what it verified | `<this skill's base directory>/set-up.md`, and the specification |
 | worktrees | With parallel-agents: audits isolation (W1–W3), proposes the `worktree.conf` change, and verifies two worktrees' stacks side by side | `<this skill's base directory>/worktrees.md`, and the specification |
 | native | Fills in running the app on the host (`ops/native/Makefile`), and starts it only in a checkout configured for native mode | `<this skill's base directory>/native.md`, and the specification |
-| diagnose | `/adf:debug`'s order, applied to the environment: a failing signal, the simple things, ranked hypotheses, a fix that touches only this project | `<this skill's base directory>/diagnose.md` |
+| diagnose | `/adf:diagnose`'s order, applied to the environment: a failing signal, the simple things, ranked hypotheses, a fix that touches only this project | `<this skill's base directory>/diagnose.md` |
 | reset | The smallest step that works, `make reset` last | § Mode: reset, below |
 
 ## Mode: reset

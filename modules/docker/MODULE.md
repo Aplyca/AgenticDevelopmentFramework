@@ -4,7 +4,7 @@ For projects whose local environment runs on Docker Compose. Adds `/dev-env`, wh
 to the [local environment specification](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/plugins/adf-dev/skills/dev-env/SPECIFICATION.md) it carries — or audits an existing one against it and
 proposes the move — runs the app natively when
 the developer prefers, gives each worktree a stack of its own when the project runs agents in
-parallel, diagnoses a stack that won't start the way `/debug` diagnoses a bug, and resets one without
+parallel, diagnoses a stack that won't start the way `/diagnose` diagnoses a bug, and resets one without
 touching anything else on the machine. Docker and `make` commands run without a prompt, `make run` included, which
 in native mode runs its command on the host.
 

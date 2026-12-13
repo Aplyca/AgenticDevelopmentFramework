@@ -43,7 +43,7 @@ named in the pull request for the developer's test.
    Never commit to `main` directly: the git guard refuses, and branch protection on the Git host is
    the real boundary.
 
-4. **Diagnose** (`/debug`, or the read-only `@debugger` agent) — even when the cause looks obvious.
+4. **Diagnose** (`/diagnose`, or the read-only `@debugger` agent) — even when the cause looks obvious.
    Five minutes here catches the fix that would only hide the symptom.
 
 5. **Regression test first.** Reproduce the failure as a test, run it, and watch it fail for the
@@ -103,10 +103,10 @@ Triage — Every newsletter signup fails since 09:12 (on-call alert)
 - Spec folder: none now; backfill specs/007-newsletter-signup/ afterwards
 - Open questions: 1) While the limiter's store is unavailable, accept signups without rate limiting
   (fail open) or reject them (fail closed)? The spec doesn't say.
-- Next: fix/newsletter-rate-limit-outage from main, then /debug
+- Next: fix/newsletter-rate-limit-outage from main, then /diagnose
 ```
 
-**Diagnosis** (`/debug`): the route calls the rate limiter before anything else; the limiter throws
+**Diagnosis** (`/diagnose`): the route calls the rate limiter before anything else; the limiter throws
 when its store rejects a request; nothing catches it, so the route returns 500 and the form shows its
 generic error. The spec's Security section sets the limit — 10 requests per IP per minute — but not
 what happens when the limiter itself is down. That's a decision, so it goes to the developer, who
@@ -186,7 +186,7 @@ b7d0e3a docs: add the rate-limit store quota check to the newsletter runbook
 
 | Mistake | What happens | Instead |
 |---|---|---|
-| Skipping the diagnosis because the cause "is obvious" | The fix hides the symptom — raise the rate limit, add a retry — and the cause stays | `/debug` first; it takes minutes |
+| Skipping the diagnosis because the cause "is obvious" | The fix hides the symptom — raise the rate limit, add a retry — and the cause stays | `/diagnose` first; it takes minutes |
 | Skipping the regression test | The same failure is back in a month | Test first, watch it fail, then fix |
 | Pushing straight to `main` | No review and no clean revert — and the guard refuses | Branch and draft pull request, expedited review |
 | Letting the agent settle an open question | A security trade-off made by a tool, unrecorded | Ask; the backfill records who decided |
@@ -195,7 +195,7 @@ b7d0e3a docs: add the rate-limit store quota check to the newsletter runbook
 | Model B: forgetting the back-merge | The next release brings the bug back | Back-merge `main` into the integration branch right away |
 | Skipping the backfill | The spec describes a system that no longer exists | Backfill within days — it's part of the hotfix |
 
-**Reference:** [`/debug`](../../plugins/adf/skills/debug/SKILL.md) ·
+**Reference:** [`/diagnose`](../../plugins/adf/skills/diagnose/SKILL.md) ·
 [`CONTRIBUTING.md` § Branching and release](../../skeleton/CONTRIBUTING.md#branching-and-release) ·
 [`/open-pr`](../../plugins/adf/skills/open-pr/SKILL.md) ·
 [testing rules — red, then green](../../skeleton/.claude/rules/testing.md)

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Setup for the /debug cases, run by run-session-evals.sh in the fixture project before its first
+# Setup for the /diagnose cases, run by run-session-evals.sh in the fixture project before its first
 # commit. Makes the newsletter code runnable with Node's built-in test runner — Node 22.18+ runs
 # TypeScript directly, so there is nothing to install — and adds the rate limit the
-# debug-unclear-cause case is about. The two bugs the cases describe are in the code as written:
+# diagnose-unclear-cause case is about. The two bugs the cases describe are in the code as written:
 # validate-email.ts checks its lowercase-only pattern before lowercasing, and client-key.ts sends
 # every request without X-Forwarded-For to one shared key.
 #
