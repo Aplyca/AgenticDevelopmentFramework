@@ -39,13 +39,51 @@ import tempfile
 FRAMEWORK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTOCOLS = {1}
 FLOOR = (2, 0, 0)
-PLUGIN_NAMES = ("adf@aplyca", "aplyca-adf@aplyca", "aplyca-framework@aplyca")
+PLUGIN_NAMES = ("adf", "aplyca-adf", "aplyca-framework")
+# The framework's marketplace: `aplyca` until decision 0117, then one per release, `aplyca-v<X-Y-Z>`.
+MARKETPLACE = re.compile(r"aplyca(?:-v\d+-\d+-\d+)?")
 STAMP = re.compile(r"Skeleton source:\s*(v\d+\.\d+\.\d+)?\s*·?\s*([0-9a-f]{7,40})\s*(?:\((\d{4}-\d\d-\d\d)\))?")
 REFUSED, ERROR = 2, 1
 
 
 class Refusal(Exception):
     pass
+
+
+def marketplace_name(tag):
+    """The marketplace a release registers as: its tag with the dots as hyphens (decision 0117)."""
+    return "aplyca-" + tag.replace(".", "-")
+
+
+def is_ours(plugin_id):
+    """A plugin from the framework's marketplace, under any of its names: adf@aplyca, adf@aplyca-v2-14-0."""
+    return bool(MARKETPLACE.fullmatch(plugin_id.partition("@")[2]))
+
+
+def marketplace_key(settings):
+    """The framework's marketplace's key in extraKnownMarketplaces, or None."""
+    markets = (settings or {}).get("extraKnownMarketplaces") if isinstance(settings, dict) else None
+    return next((k for k in (markets if isinstance(markets, dict) else {}) if MARKETPLACE.fullmatch(k)), None)
+
+
+def rename_marketplace(settings, old, new):
+    """Move the settings from one marketplace name to another (decision 0117): the entry's key, each
+    plugin turned on or off under it, and each permission rule that names its cache folder."""
+    markets = settings.get("extraKnownMarketplaces")
+    if isinstance(markets, dict):
+        settings["extraKnownMarketplaces"] = {(new if k == old else k): v for k, v in markets.items()}
+    plugins = settings.get("enabledPlugins")
+    if isinstance(plugins, dict):
+        suffix = "@" + old
+        settings["enabledPlugins"] = {(k[:-len(suffix)] + "@" + new if k.endswith(suffix) else k): v
+                                      for k, v in plugins.items()}
+    perms = settings.get("permissions")
+    if isinstance(perms, dict):
+        folder = re.compile(r"(plugins/cache/)" + re.escape(old) + "/")
+        for key in ("allow", "ask", "deny"):
+            if isinstance(perms.get(key), list):
+                perms[key] = [folder.sub(lambda m: m.group(1) + new + "/", r) if isinstance(r, str) else r
+                              for r in perms[key]]
 
 
 def version_tuple(tag):
@@ -508,6 +546,7 @@ class Upgrade:
                           "customize": []},
             "applied": {"clean_merges": [], "overwritten": [], "added": [], "deleted": [], "renamed": [],
                         "migrations": [], "installers": [], "allow_rules_dropped": [], "pin": None,
+                        "marketplace": None,
                         "reference_links": None, "stamp": None},
             "checks": [], "machines": [], "follow_ups": [],
         }
@@ -575,12 +614,13 @@ class Upgrade:
         settings = load_json_text(open(os.path.join(self.repo, ".claude", "settings.json"), "rb").read()) \
             if os.path.isfile(os.path.join(self.repo, ".claude", "settings.json")) else {}
         enabled = (settings or {}).get("enabledPlugins", {}) or {}
-        self.enabled_before = {k for k, v in enabled.items() if v and k.endswith("@aplyca")}
+        self.enabled_before = {k for k, v in enabled.items() if v and is_ours(k)}
         # The stamp says packaged; committed machinery says committed (which keeps adf on for /adf:upgrade);
         # otherwise the plugin's setting decides (decision 0016).
         committed = os.path.isdir(os.path.join(self.repo, ".claude", "skills")) or \
             os.path.isfile(os.path.join(self.repo, ".claude", "hooks", "_lib.sh"))
-        packaged = "install: packaged" in stamp_line or (not committed and any(enabled.get(n) for n in PLUGIN_NAMES))
+        packaged = "install: packaged" in stamp_line or (not committed and any(
+            v and is_ours(k) and k.partition("@")[0] in PLUGIN_NAMES for k, v in enabled.items()))
         self.install = "packaged" if packaged else "committed"
         self.ws = Workspace(self.repo, self.dry)
         self.buckets = load_buckets(FRAMEWORK)
@@ -826,17 +866,28 @@ class Upgrade:
                     "migration": "settings", "text": ".claude/settings.json doesn't parse: resolve its conflicts, "
                                                      "then set the pin and prune by hand"})
             return
+        # Each release is its own marketplace (decision 0117): a moved pin renames the entry, the
+        # plugins under it, and their read rules, before anything else is compared.
+        key = marketplace_key(settings)
+        entry = (settings.get("extraKnownMarketplaces") or {}).get(key) if key else None
+        if key and self.released and isinstance(entry, dict) and isinstance(entry.get("source"), dict):
+            new_name = marketplace_name(self.new.tag)
+            if new_name != key:
+                rename_marketplace(settings, key, new_name)
+                self.report["applied"]["marketplace"] = {"from": key, "to": new_name}
+                key = new_name
+                entry = settings["extraKnownMarketplaces"][key]
+        self.marketplace_name = key or (marketplace_name(self.new.tag) if self.released else "aplyca")
         before = permissions(settings)
         if self.install == "packaged":
             for module in self.added_modules:
                 plugin = self.new.module_json(module).get("plugin")
                 if plugin and plugin != "adf":
-                    settings.setdefault("enabledPlugins", {})[f"{plugin}@aplyca"] = True
-                    rule = f"Read(~/.claude/plugins/cache/aplyca/{plugin}/**)"
+                    settings.setdefault("enabledPlugins", {})[f"{plugin}@{self.marketplace_name}"] = True
+                    rule = f"Read(~/.claude/plugins/cache/{self.marketplace_name}/{plugin}/**)"
                     allow = settings.setdefault("permissions", {}).setdefault("allow", [])
                     if rule not in allow:
                         allow.append(rule)
-        entry = (settings.get("extraKnownMarketplaces") or {}).get("aplyca")
         if isinstance(entry, dict) and isinstance(entry.get("source"), dict):
             self.marketplace = entry["source"]
             if self.released:
@@ -850,14 +901,15 @@ class Upgrade:
         elif self.install == "packaged":
             self.report["needs_you"]["migrations"].append({
                 "migration": "plugin setting",
-                "text": "no `aplyca` entry in extraKnownMarketplaces: add it with its `ref` and `autoUpdate`, and "
-                        "`\"adf@aplyca\": true` in enabledPlugins (the adf plugin's README § For teams)"})
+                "text": f"no framework marketplace in extraKnownMarketplaces: add `{self.marketplace_name}` with its "
+                        f"`ref` and `autoUpdate`, and `\"adf@{self.marketplace_name}\": true` in enabledPlugins "
+                        "(the adf plugin's README § For teams)"})
         after_modules = permissions(settings)
         self.report["needs_you"]["permission_changes"] += permission_changes(before, after_modules, "module plugin")
         dropped = prune_allow(settings)
         self.report["applied"]["allow_rules_dropped"] = [{"rule": r, "covered_by": c} for r, c in dropped]
         self.ws.save_settings(settings)
-        self.enabled_after = {k for k, v in (settings.get("enabledPlugins") or {}).items() if v and k.endswith("@aplyca")}
+        self.enabled_after = {k for k, v in (settings.get("enabledPlugins") or {}).items() if v and is_ours(k)}
 
     # ── links, stamp, checks ──
     def reference_links(self):
@@ -990,7 +1042,8 @@ class Upgrade:
         pin = self.report["applied"]["pin"] or {}
         self.report["machines"] = machine_commands(getattr(self, "enabled_before", set()),
                                                    getattr(self, "enabled_after", set()),
-                                                   getattr(self, "marketplace", None), pin.get("to"))
+                                                   getattr(self, "marketplace", None), pin.get("to"),
+                                                   getattr(self, "marketplace_name", "aplyca"))
 
     def modules_offer(self):
         available = sorted(m for m in os.listdir(os.path.join(FRAMEWORK, "modules"))
@@ -1055,23 +1108,27 @@ def marketplace_argument(source):
     return None
 
 
-def machine_commands(before, after, source, new_tag):
-    """The shell lines that bring a machine to the plugins the merged settings pin (decisions 0041, 0090).
+def machine_commands(before, after, source, new_tag, name="aplyca"):
+    """The shell lines that bring a machine to the plugins the merged settings pin (decisions 0041, 0090, 0117).
 
-    Claude Code registers a marketplace once per machine, at the ref it was first added with, and
-    `marketplace update` and `plugin update` keep that ref. A moved pin reaches a machine only through an
-    add at the new ref, which re-points the registration and leaves the plugins installed.
+    Claude Code registers a marketplace once per machine, under its manifest's name, at the ref it was
+    first added with, and `marketplace update` and `plugin update` keep that ref. Each release is its own
+    marketplace (decision 0117), so a moved pin is an add at the new tag, which registers the release's
+    name, and an install of each plugin under it: a new name is a new plugin id. The plugins under the
+    old name, which the merged settings no longer turn on, are uninstalled for this checkout only.
     """
     if not after:
         return []
     argument = marketplace_argument(source)
     if new_tag and argument:
         cmds = [f"claude plugin marketplace add {argument}#{new_tag} --scope project"
-                "   # re-points this machine's marketplace at the new pin"]
+                f"   # this release's marketplace, {name}"]
     else:
-        cmds = ["claude plugin marketplace update aplyca"]
+        cmds = [f"claude plugin marketplace update {name}"]
     cmds += [f"claude plugin install {p} --scope project" for p in sorted(after - before)]
     cmds += [f"claude plugin update {p}" for p in sorted(after & before)]
+    cmds += [f"claude plugin uninstall {p} --scope project   # the old release's: this checkout's copy only"
+             for p in sorted(before - after)]
     cmds.append("git restore .claude/settings.json   # the commands above rewrite it: keep the merged file")
     shows = f"Version: {new_tag.lstrip('v')}" if new_tag else "the release the pin names"
     cmds.append(f"claude plugin list   # {', '.join(sorted(after))}: each shows {shows}")
@@ -1119,6 +1176,9 @@ def render(r):
     other = []
     if pin:
         other.append(f"- pin: `{pin['from']}` → `{pin['to']}`" if pin["to"] else f"- pin: stays at `{pin['from']}` ({pin['note']})")
+    if a.get("marketplace"):
+        other.append(f"- marketplace: `{a['marketplace']['from']}` → `{a['marketplace']['to']}`, each release's own "
+                     "(decision 0117): its plugins in `enabledPlugins` and their read rules follow")
     if a["reference_links"]:
         other.append(f"- reference links: {a['reference_links'].splitlines()[0]}")
     if a["stamp"]:
@@ -1151,7 +1211,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.protocol not in PROTOCOLS:
         print(f"adf-upgrade speaks protocol {args.protocol}; this release speaks {sorted(PROTOCOLS)}. "
-              "Update the plugin first: claude plugin marketplace update aplyca && claude plugin update adf@aplyca",
+              "Update the plugin first: the commands in docs/UPGRADING.md § On each machine, at the newest release",
               file=sys.stderr)
         return REFUSED
     upgrade = Upgrade(args)

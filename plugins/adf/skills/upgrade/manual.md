@@ -25,8 +25,9 @@ If the line is missing, infer the baseline from `git log` on skeleton-derived fi
 agents) and confirm the inferred SHA with the user before proceeding.
 
 **The install** (decision 0016): `· install: packaged` in the stamp, or the plugin in
-`enabledPlugins` — `adf@aplyca`, or one of its old names, `aplyca-adf@aplyca` (until v2.0.0) or
-`aplyca-framework@aplyca` (until v1.0.0) — means the skills, agents, workflows, and hook scripts come
+`enabledPlugins` — `adf@aplyca-v<X-Y-Z>`, `adf@aplyca` (before decision 0117), or one of its old
+names, `aplyca-adf@aplyca` (until v2.0.0) or `aplyca-framework@aplyca` (until v1.0.0) — means the
+skills, agents, workflows, and hook scripts come
 from the pinned plugin. Otherwise the install is committed.
 
 ## Step 2 — Locate the framework source and NEW_SHA
@@ -97,8 +98,8 @@ A path none of the lists names is a merge. The JSON is what the script reads, so
 `modules/docker/install.sh <repo>`, `modules/e2e/install.sh <repo>`, or `modules/unit/install.sh <repo>`.
 In a packaged project, a module whose skills the release's plugins carry leaves its `.claude/skills/`
 out, and the plugin its `module.json` names, when that isn't `adf`, is turned on:
-`"<plugin>@aplyca": true` in `enabledPlugins` and `Read(~/.claude/plugins/cache/aplyca/<plugin>/**)` in
-`permissions.allow`. Each module's
+`"<plugin>@aplyca-v<X-Y-Z>": true` in `enabledPlugins` and `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/<plugin>/**)` in
+`permissions.allow`, under the new release's marketplace. Each module's
 `MODULE.md` § Customize steps join the plan's
 checklist — for `parallel-agents`, `worktree.conf` (only `BASE_BRANCH` and `SETUP_CMD` unless worktrees
 run a server) and the "Parallel sessions" line in `AGENTS.md` § Delivery rules; for `docker`, `/dev-env set up`
@@ -170,7 +171,10 @@ version), so the reviewer knows where to look; they need no plan row.
   names note and the stamp, and its PDR (`<this skill's base directory>/switch-install.md`).
 - The plugin setting, when the developer accepted it: merge both entries into `.claude/settings.json`.
 - Pin the new release: set the marketplace's `"ref"` in `.claude/settings.json` to `v<X.Y.Z>` (add it
-  if the project has none), and add `"autoUpdate": true` to the same `aplyca` entry if it lacks it.
+  if the project has none), and add `"autoUpdate": true` to the same entry if it lacks it. Each
+  release is its own marketplace (decision 0117): rename the entry to the new release's,
+  `aplyca-v<X-Y-Z>`, and with it every `<plugin>@aplyca` in `enabledPlugins` and every rule naming
+  `plugins/cache/aplyca/`, as `scripts/upgrade.py` does.
   In a packaged project that one line upgrades the plugin's skills, agents,
   workflows, hooks, and reference docs; in a committed one it keeps the plugin's copies at the same
   release as the committed files. It reaches each machine through the commands in Step 6 (item 5).
@@ -179,7 +183,7 @@ version), so the reviewer knows where to look; they need no plan row.
   files that name a reference doc at the new release, and lists the other files that still name one
   and the reference docs still in `docs/`. A copy unchanged since OLD_SHA goes; one the team edited
   is the developer's call — under a name of its own, or the committed install. Add
-  `Read(~/.claude/plugins/cache/aplyca/adf/**)` to `permissions.allow` in
+  `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf/**)` to `permissions.allow` in
   `.claude/settings.json` if it isn't there: the plugin's skills and agents read the docs from its
   folder, and Claude Code asks first without it. Add the last sentence of `docs/SETUP.md`'s names
   note to the project's, if it lacks it.
@@ -195,8 +199,8 @@ version), so the reviewer knows where to look; they need no plan row.
   `ops/agent/worktree-new.sh`, and so on — in `AGENTS.md` § Quick reference and any other doc of
   the project's, and add the commands' sentence of `docs/SETUP.md`'s names note to the project's.
 - Packaged, with an installed module whose `module.json` at the new release names a plugin other than
-  `adf` (`adf-dev`, decision 0023): turn that plugin on — `"<plugin>@aplyca": true` in
-  `enabledPlugins`, `Read(~/.claude/plugins/cache/aplyca/<plugin>/**)` in `permissions.allow` — delete
+  `adf` (`adf-dev`, decision 0023): turn that plugin on — `"<plugin>@aplyca-v<X-Y-Z>": true` in
+  `enabledPlugins`, `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/<plugin>/**)` in `permissions.allow` — delete
   each committed skill it carries that's unchanged since OLD_SHA (the same call as `/dispatch` for one
   the team edited), and give its skills their full names in `DEV-SETUP.md` (`/adf-dev:dev-env`).
 - Restamp: `Skeleton source:` → `<new version> · NEW_SHA (<date>) · modules: <list>` — the list includes

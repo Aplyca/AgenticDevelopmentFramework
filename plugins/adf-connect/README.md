@@ -18,13 +18,13 @@ framework's `clickup` module, and GitHub needs only the `gh` CLI
 ([decision 0057](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0057-read-only-profiles-for-connected-services.md)).
 
 Turn it on in any project that connects services, committed or packaged:
-`"adf-connect@aplyca": true` in `enabledPlugins`, beside `adf`. It's listed in the `aplyca`
-marketplace at the same version as `adf`, and a project pins them together. Its skill is written here
+`"adf-connect@aplyca-v<X-Y-Z>": true` in `enabledPlugins`, beside `adf`. It's listed in the same release's
+marketplace as `adf`, `aplyca-v<X-Y-Z>`, at the same version, and a project pins them together. Its skill is written here
 by hand; `scripts/build-plugins.sh` only keeps the version equal.
 
 Turning it on is a one-line change to the committed settings: make it on a work branch
 (`/adf:dispatch` with the parallel-agents module) and merge it by pull request. Teammates get the
 plugin once they trust the folder; on a machine that doesn't download it,
-`claude plugin install adf-connect@aplyca --scope project` does. Run that only once the settings
+`claude plugin install adf-connect@aplyca-v<X-Y-Z> --scope project` does. Run that only once the settings
 already enable the plugin: for one they don't, it writes the `enabledPlugins` entry itself and can
 rewrite the whole `.claude/settings.json` in the checkout where you ran it.

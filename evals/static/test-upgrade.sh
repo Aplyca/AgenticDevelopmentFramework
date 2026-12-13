@@ -59,34 +59,100 @@ check "prune: Read rules and wildcard prefixes are never touched" \
 check "prune: ask and deny are never touched" \
     "has x 'd[\"ask\"] == [\"Bash(make reset*)\", \"Bash(make *)\"] and d[\"deny\"] == [\"Bash(git push --force *)\"]'"
 
-# ─── the commands for each machine (decision 0090) ──────────────────────────
+# ─── the commands for each machine (decisions 0090, 0117) ────────────────────
 out=$(python3 - "$REPO_ROOT/scripts" <<'PY'
 import importlib.util, json, sys
 spec = importlib.util.spec_from_file_location("upgrade", sys.argv[1] + "/upgrade.py")
 u = importlib.util.module_from_spec(spec); spec.loader.exec_module(u)
 github = {"source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": "v9.1.0"}
 fork = {"source": "git", "url": "https://git.example.com/tools/adf.git", "ref": "v9.1.0"}
-on = {"adf@aplyca", "adf-dev@aplyca"}
+new = {"adf@aplyca-v9-1-0", "adf-dev@aplyca-v9-1-0"}
 print(json.dumps({
-    "moved": u.machine_commands({"adf@aplyca"}, on, github, "v9.1.0"),
-    "fork": u.machine_commands({"adf@aplyca"}, {"adf@aplyca"}, fork, "v9.1.0"),
-    "stays": u.machine_commands({"adf@aplyca"}, {"adf@aplyca"}, github, None),
+    "moved": u.machine_commands({"adf@aplyca-v9-0-0"}, new, github, "v9.1.0", "aplyca-v9-1-0"),
+    "first": u.machine_commands({"adf@aplyca"}, {"adf@aplyca-v9-1-0"}, github, "v9.1.0", "aplyca-v9-1-0"),
+    "legacy": u.machine_commands({"adf@aplyca"}, {"adf@aplyca", "adf-dev@aplyca"}, github, "v9.1.0", "aplyca"),
+    "fork": u.machine_commands({"adf@aplyca"}, {"adf@aplyca-v9-1-0"}, fork, "v9.1.0", "aplyca-v9-1-0"),
+    "stays": u.machine_commands({"adf@aplyca-v9-0-0"}, {"adf@aplyca-v9-0-0"}, github, None, "aplyca-v9-0-0"),
     "directory": u.machine_commands({"adf@aplyca"}, {"adf@aplyca"}, {"source": "directory", "path": "/x"}, "v9.1.0"),
-    "off": u.machine_commands(set(), set(), github, "v9.1.0")}))
+    "off": u.machine_commands(set(), set(), github, "v9.1.0", "aplyca-v9-1-0")}))
 PY
 )
-check "machines: a moved pin re-adds the marketplace at the new tag, at project scope, before any install" \
-    "has x 'd[\"moved\"][0].startswith(\"claude plugin marketplace add aplyca/AgenticDevelopmentFramework#v9.1.0 --scope project\")'"
+check "machines: a moved pin adds the marketplace at the new tag, at project scope, before any install" \
+    "has x 'd[\"moved\"][0].startswith(\"claude plugin marketplace add aplyca/AgenticDevelopmentFramework#v9.1.0 --scope project\") and \"aplyca-v9-1-0\" in d[\"moved\"][0]'"
 check "machines: never refreshes at the old ref when the pin moved" "has x 'not any(\"marketplace update\" in c for c in d[\"moved\"])'"
-check "machines: installs a plugin the upgrade turned on, updates one already on" \
-    "has x '\"claude plugin install adf-dev@aplyca --scope project\" in d[\"moved\"] and \"claude plugin update adf@aplyca\" in d[\"moved\"]'"
+check "machines: a new release's name installs every plugin under it, and updates none (0117)" \
+    "has x '\"claude plugin install adf@aplyca-v9-1-0 --scope project\" in d[\"moved\"] and \"claude plugin install adf-dev@aplyca-v9-1-0 --scope project\" in d[\"moved\"] and not any(\" update \" in c for c in d[\"moved\"])'"
+check "machines: the old name's plugins are uninstalled for this checkout, after the installs (0117)" \
+    "has x 'any(c.startswith(\"claude plugin uninstall adf@aplyca-v9-0-0 --scope project\") for c in d[\"moved\"]) and max(i for i, c in enumerate(d[\"moved\"]) if \" install \" in c) < min(i for i, c in enumerate(d[\"moved\"]) if \" uninstall \" in c)'"
+check "machines: a project leaving the shared name uninstalls adf@aplyca (0117)" \
+    "has x 'any(c.startswith(\"claude plugin uninstall adf@aplyca --scope project\") for c in d[\"first\"])'"
+check "machines: under one name, installs a plugin the upgrade turned on and updates one already on (0090)" \
+    "has x '\"claude plugin install adf-dev@aplyca --scope project\" in d[\"legacy\"] and \"claude plugin update adf@aplyca\" in d[\"legacy\"]'"
 check "machines: restores the committed settings the commands rewrite, then shows the versions" \
     "has x 'd[\"moved\"][-2].startswith(\"git restore .claude/settings.json\") and d[\"moved\"][-1].startswith(\"claude plugin list\") and \"Version: 9.1.0\" in d[\"moved\"][-1]'"
 check "machines: a fork's git source is re-added by its URL" \
     "has x 'd[\"fork\"][0].startswith(\"claude plugin marketplace add https://git.example.com/tools/adf.git#v9.1.0 --scope project\")'"
-check "machines: a pin that stays, or a local directory, only refreshes" \
-    "has x 'd[\"stays\"][0] == d[\"directory\"][0] == \"claude plugin marketplace update aplyca\"'"
+check "machines: a pin that stays, or a local directory, only refreshes, by the marketplace's name" \
+    "has x 'd[\"stays\"][0] == \"claude plugin marketplace update aplyca-v9-0-0\" and d[\"directory\"][0] == \"claude plugin marketplace update aplyca\"'"
 check "machines: nothing when no plugin from aplyca is on" "has x 'd[\"off\"] == []'"
+
+# ─── the marketplace's name moves with the pin (decision 0117) ─────────────
+out=$(python3 - "$REPO_ROOT/scripts" <<'PY'
+import importlib.util, json, sys, types
+spec = importlib.util.spec_from_file_location("upgrade", sys.argv[1] + "/upgrade.py")
+u = importlib.util.module_from_spec(spec); spec.loader.exec_module(u)
+
+def settings(name, tag, extra_plugins=()):
+    return {
+        "extraKnownMarketplaces": {
+            "other": {"source": {"source": "github", "repo": "example/tools"}},
+            name: {"source": {"source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": tag},
+                   "autoUpdate": True}},
+        "enabledPlugins": {"adf@" + name: True, "adf-connect@" + name: False, "tool@other": True,
+                           **{p + "@" + name: True for p in extra_plugins}},
+        "permissions": {"allow": ["Bash(git *)", f"Read(~/.claude/plugins/cache/{name}/adf/**)",
+                                  "Read(~/.claude/plugins/cache/other/tool/**)"],
+                        "deny": [f"Read(~/.claude/plugins/cache/{name}/adf/secrets/**)"]}}
+
+def step(start, released=True, added=()):
+    class WS:
+        def __init__(self, s): self.s = s
+        def settings(self): return self.s
+        def save_settings(self, s): self.s = s
+        def exists(self, rel): return True
+    up = u.Upgrade.__new__(u.Upgrade)
+    up.ws, up.released, up.install, up.added_modules = WS(start), released, "packaged", list(added)
+    up.new = types.SimpleNamespace(tag="v9.1.0", module_json=lambda m: {"plugin": "adf-dev"})
+    up.report = {"applied": {"pin": None, "marketplace": None, "allow_rules_dropped": []},
+                 "needs_you": {"migrations": [], "permission_changes": []}}
+    up.settings_steps()
+    return up.ws.s, up.report, sorted(up.enabled_after)
+
+first, r1, on1 = step(settings("aplyca", "v9.0.0"), added=["docker"])
+again, r2, _ = step(settings("aplyca-v9-0-0", "v9.0.0"))
+same, r3, _ = step(settings("aplyca-v9-1-0", "v9.1.0"))
+head, r4, _ = step(settings("aplyca-v9-0-0", "v9.0.0"), released=False)
+print(json.dumps({"first": first, "r1": r1, "on1": on1, "again": again, "r2": r2, "r3": r3, "head": head, "r4": r4,
+                  "names": [u.marketplace_name("v2.14.0"), u.is_ours("adf@aplyca"), u.is_ours("adf@aplyca-v2-14-0"),
+                            u.is_ours("adf@aplyca-dev"), u.is_ours("adf@other"), u.marketplace_key({"extraKnownMarketplaces": {"x": {}, "aplyca-v2-14-0": {}}})]}))
+PY
+)
+check "marketplace: a release's name is its tag with the dots as hyphens; aplyca and aplyca-v… are ours, nothing else" \
+    "has x 'd[\"names\"] == [\"aplyca-v2-14-0\", True, True, False, False, \"aplyca-v2-14-0\"]'"
+check "marketplace: an upgrade to a release renames aplyca's entry and pins the tag, keeping autoUpdate and the order" \
+    "has x 'list(d[\"first\"][\"extraKnownMarketplaces\"]) == [\"other\", \"aplyca-v9-1-0\"] and d[\"first\"][\"extraKnownMarketplaces\"][\"aplyca-v9-1-0\"] == {\"source\": {\"source\": \"github\", \"repo\": \"aplyca/AgenticDevelopmentFramework\", \"ref\": \"v9.1.0\"}, \"autoUpdate\": True}'"
+check "marketplace: each plugin under the old name follows, on or off; another marketplace's stays" \
+    "has x 'd[\"first\"][\"enabledPlugins\"] == {\"adf@aplyca-v9-1-0\": True, \"adf-connect@aplyca-v9-1-0\": False, \"tool@other\": True, \"adf-dev@aplyca-v9-1-0\": True}'"
+check "marketplace: the read rules under the old cache folder follow, in allow and deny; others stay" \
+    "has x 'd[\"first\"][\"permissions\"][\"allow\"][:3] == [\"Bash(git *)\", \"Read(~/.claude/plugins/cache/aplyca-v9-1-0/adf/**)\", \"Read(~/.claude/plugins/cache/other/tool/**)\"] and d[\"first\"][\"permissions\"][\"deny\"] == [\"Read(~/.claude/plugins/cache/aplyca-v9-1-0/adf/secrets/**)\"]'"
+check "marketplace: a module's plugin is turned on under the new name, with its read rule, as the one permission change" \
+    "has x '\"Read(~/.claude/plugins/cache/aplyca-v9-1-0/adf-dev/**)\" in d[\"first\"][\"permissions\"][\"allow\"] and [c[\"rule\"] for c in d[\"r1\"][\"needs_you\"][\"permission_changes\"]] == [\"Read(~/.claude/plugins/cache/aplyca-v9-1-0/adf-dev/**)\"]'"
+check "marketplace: the report says the name moved, and the plugins on after it carry the new name" \
+    "has x 'd[\"r1\"][\"applied\"][\"marketplace\"] == {\"from\": \"aplyca\", \"to\": \"aplyca-v9-1-0\"} and d[\"on1\"] == [\"adf-dev@aplyca-v9-1-0\", \"adf@aplyca-v9-1-0\"]'"
+check "marketplace: the previous release's name moves the same way" \
+    "has x 'd[\"r2\"][\"applied\"][\"marketplace\"] == {\"from\": \"aplyca-v9-0-0\", \"to\": \"aplyca-v9-1-0\"} and \"adf@aplyca-v9-1-0\" in d[\"again\"][\"enabledPlugins\"]'"
+check "marketplace: a name already the release's, or an unreleased upgrade, renames nothing" \
+    "has x 'd[\"r3\"][\"applied\"][\"marketplace\"] is None and d[\"r4\"][\"applied\"][\"marketplace\"] is None and \"aplyca-v9-0-0\" in d[\"head\"][\"extraKnownMarketplaces\"] and d[\"head\"][\"extraKnownMarketplaces\"][\"aplyca-v9-0-0\"][\"source\"][\"ref\"] == \"v9.0.0\"'"
 
 # ─── a project adopted at $FROM ─────────────────────────────────────────────
 FW="$WORK/fw-$FROM"
@@ -204,6 +270,15 @@ check "run: the report has every section, Follow-ups last" \
 check "run: the machines' commands update adf" "grep -q 'claude plugin update adf@aplyca' '$WORK/run.md'"
 check "run: the machines' commands are one bash block, ending with the version check" \
     "sed -n '/^## On each machine/,/^## Follow-ups/p' '$WORK/run.md' | grep -A12 -x '\`\`\`bash' | grep -q '^claude plugin list'"
+check "run: a renamed marketplace shows in the report, beside the pin (0117)" \
+    "python3 - '$REPO_ROOT/scripts' \"\$(gitdir '$P')/adf-upgrade/report.json\" <<'PY' | grep -qF -- '- marketplace: \`aplyca\` → \`aplyca-v9-1-0\`'
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location('upgrade', sys.argv[1] + '/upgrade.py')
+u = importlib.util.module_from_spec(spec); spec.loader.exec_module(u)
+r = json.load(open(sys.argv[2]))
+r['applied']['marketplace'] = {'from': 'aplyca', 'to': 'aplyca-v9-1-0'}
+print(u.render(r))
+PY"
 check "run: the docker spec change gives a dev-env follow-up, or none when it didn't change" \
     "report '$P' 'all(set(f) == {\"command\", \"why\", \"source\", \"plugin\", \"when\"} for f in r[\"follow_ups\"])'"
 check "run: Vercel and Contentful servers get /adf-connect:connect follow-ups, found by name and by host (0057)" \
@@ -405,6 +480,23 @@ out=$(cd "$W" && XDG_CACHE_HOME="$WORK/cache" ADF_FRAMEWORK="$REPO_ROOT" "$REPO_
 check "adf-upgrade: runs the target's own script from the cached tree" \
     "[ $rc -eq 0 ] && [ -f '$WORK/cache/adf/trees/$(git -C "$REPO_ROOT" rev-parse HEAD)/.complete' ] && printf '%s' \"\$out\" | grep -q 'dry run: nothing changed'"
 check "adf-upgrade: passes --dry-run through" "[ -z \"\$(git -C '$W' status --porcelain)\" ]"
+# The framework's checkout from a marketplace folder: aplyca or a release's name, the first with history (0117).
+stub_claude() { # stub_claude <name of the marketplace at this repository>
+    mkdir -p "$WORK/stub-bin"
+    cat > "$WORK/stub-bin/claude" <<EOF
+#!/bin/sh
+printf '%s' '[{"name": "aplyca-v9-0-0", "installLocation": "$WORK/nowhere"}, {"name": "$1", "installLocation": "$REPO_ROOT"}]'
+EOF
+    chmod +x "$WORK/stub-bin/claude"
+}
+stub_claude aplyca-v9-1-0
+out=$(cd "$W" && PATH="$WORK/stub-bin:$PATH" XDG_CACHE_HOME="$WORK/cache-empty" "$REPO_ROOT/plugins/adf/bin/adf-upgrade" --unreleased HEAD --offline --dry-run 2>&1); rc=$?
+check "adf-upgrade: finds the framework in a release's marketplace folder, past one without history (0117)" \
+    "[ $rc -eq 0 ] && printf '%s' \"\$out\" | grep -q 'dry run: nothing changed'"
+stub_claude other
+out=$(cd "$W" && PATH="$WORK/stub-bin:$PATH" XDG_CACHE_HOME="$WORK/cache-empty" "$REPO_ROOT/plugins/adf/bin/adf-upgrade" --unreleased HEAD --offline --dry-run 2>&1); rc=$?
+check "adf-upgrade: another marketplace's folder isn't the framework's" \
+    "[ $rc -eq 2 ] && printf '%s' \"\$out\" | grep -q 'no cached checkout'"
 out=$(cd "$WORK" && "$REPO_ROOT/plugins/adf/bin/adf-upgrade" 2>&1); rc=$?
 check "adf-upgrade: outside a repository it says so" "[ $rc -eq 2 ] && printf '%s' \"\$out\" | grep -q 'not inside a git repository'"
 

@@ -58,8 +58,8 @@ conventions, and its § Conformance records each requirement the project departs
 - **Committed install:** `scripts/build-committed.py /path/to/your-repo --modules docker`, which writes
   `/dev-env` and its templates from the `adf-dev` plugin, then `modules/docker/install.sh /path/to/your-repo`.
 - **Packaged install:** run `modules/docker/install.sh /path/to/your-repo`, and turn the plugin on in `.claude/settings.json`
-  beside `adf` — `"adf-dev@aplyca": true` in `enabledPlugins`, and
-  `Read(~/.claude/plugins/cache/aplyca/adf-dev/**)` in `permissions.allow`.
+  beside `adf` — `"adf-dev@aplyca-v<X-Y-Z>": true` in `enabledPlugins`, and
+  `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf-dev/**)` in `permissions.allow`.
 
 `install.sh` merges into `.claude/settings.json`: it keeps your rules and their order, adds only
 what's missing, and is safe to run again — `/upgrade` reruns it to pick up new rules.

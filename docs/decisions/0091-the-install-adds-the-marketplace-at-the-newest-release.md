@@ -1,6 +1,6 @@
 # 0091: The install adds the marketplace at the newest release
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0117](0117-each-release-is-its-own-marketplace.md) — the install names the marketplace of the release it adds, `aplyca-v<X-Y-Z>`
 - **Date:** 2026-11-19
 - **Amends:** [0016](0016-packaged-install.md) — the install's first command adds the marketplace at
   the newest release tag, not at the default branch, and `/adf:adopt` checks that the machine's

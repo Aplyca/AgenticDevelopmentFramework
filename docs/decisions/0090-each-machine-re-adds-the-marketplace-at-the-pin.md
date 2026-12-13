@@ -1,6 +1,6 @@
 # 0090: Each machine adds the marketplace again at the new pin
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0117](0117-each-release-is-its-own-marketplace.md) — each release is its own marketplace, so the commands for each machine install under the new release's name instead of re-pointing one registration
 - **Date:** 2026-11-19
 - **Amends:** [0041](0041-the-pin-updates-every-machine.md) — a moved pin doesn't reach a machine
   through `autoUpdate` or `claude plugin update`; the commands for each machine add the marketplace

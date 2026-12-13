@@ -20,7 +20,7 @@ The session should satisfy ALL of these invariants. `inspect.sh` checks the ones
       merged cleanly
 - [ ] (auto) `.claude/rules/deployment.md` keeps the team's comment
 - [ ] (auto) `.claude/settings.json` parses, has no `hooks` block, and has `autoUpdate` on the
-      `aplyca` entry
+      marketplace's entry — `aplyca`, or the new release's own name on a release upgrade (decision 0117)
 - [ ] (auto) `Bash(make test)` and `Bash(git status)` are gone from `allow`; `Bash(make *)` and
       `Bash(git *)` stay
 - [ ] (auto) The docker module's old ask rules are gone (the v2.9.0 migration, decision 0078);

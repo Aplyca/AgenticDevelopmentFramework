@@ -56,8 +56,8 @@ tier.
 - **Committed install:** `scripts/build-committed.py /path/to/your-repo --modules unit`, then
   `modules/unit/install.sh /path/to/your-repo`.
 - **Packaged install:** run `modules/unit/install.sh /path/to/your-repo`, and turn the plugin on in
-  `.claude/settings.json` beside `adf` — `"adf-dev@aplyca": true` in `enabledPlugins`, and
-  `Read(~/.claude/plugins/cache/aplyca/adf-dev/**)` in `permissions.allow`.
+  `.claude/settings.json` beside `adf` — `"adf-dev@aplyca-v<X-Y-Z>": true` in `enabledPlugins`, and
+  `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf-dev/**)` in `permissions.allow`.
 
 Then add `unit` to the `modules:` list in the stamp on `AGENTS.md`'s first line: `/unit` stops in
 a project whose stamp doesn't name it.

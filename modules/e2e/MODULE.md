@@ -56,8 +56,8 @@ copy of how a test is written.
 - **Committed install:** `scripts/build-committed.py /path/to/your-repo --modules e2e`, which writes
   `/e2e` and its specification from the `adf-dev` plugin, then `modules/e2e/install.sh /path/to/your-repo`.
 - **Packaged install:** run `modules/e2e/install.sh /path/to/your-repo`, and turn the plugin on in
-  `.claude/settings.json` beside `adf` — `"adf-dev@aplyca": true` in `enabledPlugins`, and
-  `Read(~/.claude/plugins/cache/aplyca/adf-dev/**)` in `permissions.allow`.
+  `.claude/settings.json` beside `adf` — `"adf-dev@aplyca-v<X-Y-Z>": true` in `enabledPlugins`, and
+  `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf-dev/**)` in `permissions.allow`.
 
 `install.sh` merges into `.claude/settings.json`: it keeps your rules and their order, adds only
 what's missing, and is safe to run again.
