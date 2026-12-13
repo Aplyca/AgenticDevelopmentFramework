@@ -22,7 +22,7 @@ offer*; decisions 0016, 0018; `docs/SETUP.md` § Packaged install).
   write the machinery — `python3 <framework-root>/scripts/build-committed.py <repo> --modules <installed>`,
   which brings the installed modules' skills and the reference docs — copy the modules' scripts and the
   `hooks` block back, remove `install: packaged`, the
-  names note, the plugin's read rule, every other `<plugin>@aplyca` (`adf-dev`) with its read rule,
+  names note, the plugin's read rule, every other `<plugin>@aplyca-v<X-Y-Z>` (`adf-dev`) with its read rule,
   the `adf:` and `<plugin>:` prefixes in `DEV-SETUP.md`, and the commands' names in `AGENTS.md`
   § Quick reference (`ops/agent/worktree-new.sh` again), and run
   `python3 <framework-root>/scripts/link-reference-docs.py <repo> --committed`.

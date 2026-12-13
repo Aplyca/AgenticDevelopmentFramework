@@ -22,7 +22,7 @@ same goes for maintenance such as a framework upgrade: it moves to a worktree of
 other task.
 
 The hook stops the agent's edits, not a command you run there.
-`claude plugin install <plugin>@aplyca --scope project` writes `.claude/settings.json` itself for a
+`claude plugin install <plugin>@aplyca-v<X-Y-Z> --scope project` writes `.claude/settings.json` itself for a
 plugin the committed settings don't enable — it adds the `enabledPlugins` entry and can rewrite the
 whole file — and leaves an uncommitted change on the base branch. Run it in the main checkout only
 once the settings enable the plugin. Turning a plugin on is a one-line change to those settings: a

@@ -14,12 +14,14 @@ stops.
 It is one of the framework's plugins by concern
 ([decision 0023](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0023-plugins-by-concern.md)):
 `adf` carries the process, `adf-dev` development, and `adf-connect` the connections to trackers and
-services. All of them are listed in the `aplyca` marketplace at the same version, and a
+services. All of them are listed in the same marketplace at the same version — one per release,
+`aplyca-v<X-Y-Z>`, the tag with its dots as hyphens
+([decision 0117](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0117-each-release-is-its-own-marketplace.md)) — and a
 project pins them together.
 
 `/adf:adopt` and `/adf:upgrade` turn it on in a packaged project that installs one of its
-modules: `"adf-dev@aplyca": true` in `enabledPlugins`, and
-`Read(~/.claude/plugins/cache/aplyca/adf-dev/**)` in `permissions.allow`. A committed project keeps
+modules: `"adf-dev@aplyca-v<X-Y-Z>": true` in `enabledPlugins`, and
+`Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf-dev/**)` in `permissions.allow`. A committed project keeps
 copies of the modules' skills instead, which `scripts/build-committed.py` writes from here, and leaves
 it off.
 

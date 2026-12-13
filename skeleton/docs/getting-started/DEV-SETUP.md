@@ -135,17 +135,16 @@ desktop app, or an IDE — and accept the prompt to trust the folder. The commit
 at the release the project pins; Claude Code downloads the plugin, and `/plugin` lists it. Cloud
 sessions don't load it.
 
-If typing `/adf:` offers nothing, the plugin didn't download — on a machine whose copy of the
-`aplyca` marketplace is older than this project's release, for instance, since Claude Code keeps
-one copy for every project, at the release it was first added with. From the project's folder, add
-it again at this project's release — the `"ref"` of the `aplyca` entry in `.claude/settings.json` —
-and install each plugin the settings turn on, then start a new session:
+If typing `/adf:` offers nothing, the plugin didn't download. From the project's folder, add the
+marketplace at this project's release — the `"ref"` of the `aplyca-v<X-Y-Z>` entry in
+`.claude/settings.json`, whose name is the release's — and install each plugin the settings turn on
+under that name, then start a new session:
 
 ```bash
 claude plugin marketplace add aplyca/AgenticDevelopmentFramework#v<X.Y.Z> --scope project
-claude plugin install adf@aplyca --scope project
-claude plugin install adf-dev@aplyca --scope project      # only if the settings already turn it on
-claude plugin install adf-connect@aplyca --scope project  # only if the settings already turn it on
+claude plugin install adf@aplyca-v<X-Y-Z> --scope project
+claude plugin install adf-dev@aplyca-v<X-Y-Z> --scope project      # only if the settings already turn it on
+claude plugin install adf-connect@aplyca-v<X-Y-Z> --scope project  # only if the settings already turn it on
 git restore .claude/settings.json
 ```
 
@@ -155,8 +154,8 @@ a way to turn it on: it writes the `enabledPlugins` entry itself. Turning one on
 to the committed settings, made on a work branch and merged by pull request. Always pass
 `--scope project`: without it, Claude Code declares the marketplace and installs the plugin at user
 scope, which turns it on in every project on your machine. After a framework upgrade merges, run the
-same commands with the new release, and `claude plugin update` for a plugin you already have;
-`claude plugin list` shows each version.
+commands its pull request gives for each machine: each release is its own marketplace, so they
+install the plugins under the new release's name; `claude plugin list` shows each version.
 
 Key commands:
 - `/triage [task link]` — read a task in full and decide what it needs, before setting anything up

@@ -24,6 +24,9 @@
 #   carries the text.
 # - Every plugin's version, which is adf's: a release sets it by hand (decision 0017), and this script
 #   copies it into the others' manifests (decision 0023).
+# - The marketplace's name, from adf's version: aplyca-v<X-Y-Z>, the release's tag with the dots as
+#   hyphens. Claude Code registers a marketplace under its manifest's name, so each release's tag
+#   carries its own, and projects that pin different releases don't share one copy (decision 0117).
 #
 # Each plugin's .generated file lists the paths this script owns; never edit those. Change the module's
 # script, the doc, an agent's checklist, a skill's steps, or adf's version, and run this again;
@@ -189,4 +192,15 @@ for plugin in machinery.plugins:
     with open(path, "w", encoding="utf-8") as f:
         f.write(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
 print(f"{len(machinery.plugins) - 1} other plugin(s) at adf's version, {version}")
+
+# ─── The marketplace's name (decision 0117) ──────────────────────────────────
+
+path = os.path.join(out_root, ".claude-plugin", "marketplace.json")
+if os.path.exists(path):
+    with open(path, encoding="utf-8") as f:
+        marketplace = json.load(f)
+    marketplace["name"] = "aplyca-v" + version.replace(".", "-")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(marketplace, indent=2, ensure_ascii=False) + "\n")
+    print(f"the marketplace is {marketplace['name']}")
 PY

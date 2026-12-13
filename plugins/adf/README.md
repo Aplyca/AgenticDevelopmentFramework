@@ -36,7 +36,8 @@ where it was before decision 0032), and run the committed script instead where a
 `adf-upgrade` fetches a framework checkout and runs the new release's `scripts/upgrade.py`, which
 `/adf:upgrade` calls.
 
-It carries the process. The `aplyca` marketplace also lists `adf-dev`, the development plugin —
+It carries the process. Its marketplace — one per release, `aplyca-v<X-Y-Z>`
+([decision 0117](../../docs/decisions/0117-each-release-is-its-own-marketplace.md)) — also lists `adf-dev`, the development plugin —
 the `docker` module's `/dev-env` and the `e2e` module's `/e2e`, and the `unit` module's `/unit` — at this plugin's version
 ([decision 0023](../../docs/decisions/0023-plugins-by-concern.md)). `/adf:adopt` and `/adf:upgrade` turn it on
 in a packaged project that installs one of its modules.
@@ -52,7 +53,7 @@ Install the adf plugin (Agentic Development Framework) for this project only —
 at user scope.
 
 1. Check that this folder is the root of a git repository. If .claude/settings.json already enables
-   adf@aplyca, or aplyca-adf@aplyca (its name before v2.0.0), there is nothing to install: tell me
+   adf@aplyca-v<…>, adf@aplyca, or aplyca-adf@aplyca (its name before v2.0.0), there is nothing to install: tell me
    to start a new session here and accept the prompt to trust the folder, which turns the plugin
    on, then to run /adf:upgrade — /aplyca-adf:upgrade under the old name, which renames it — and
    stop.
@@ -63,10 +64,12 @@ at user scope.
    git ls-remote --tags --refs --sort=-v:refname https://github.com/aplyca/AgenticDevelopmentFramework 'v*'
    Then, from this folder, run, with that tag in place of <tag>:
    claude plugin marketplace add aplyca/AgenticDevelopmentFramework#<tag> --scope project
-   claude plugin install adf@aplyca --scope project
+   claude plugin install adf@<marketplace> --scope project
+   with the marketplace's name the first command printed in place of <marketplace>: each release
+   is its own, aplyca-v2-14-0 for v2.14.0, and a bare adf takes whichever marketplace lists it.
    Never add it without the tag: this machine's copy of the marketplace stays at the ref it was
    first added with, and with none, it follows the default branch and its unreleased changes.
-4. Show me the diff of .claude/settings.json: it should add only the aplyca marketplace, with
+4. Show me the diff of .claude/settings.json: it should add only that marketplace, with
    "ref": "<tag>", and the plugin. Don't commit it — /adopt or /upgrade puts it in its pull
    request.
 5. If claude plugin list also shows the plugin at user scope, tell me, with the commands that remove
@@ -86,7 +89,7 @@ An add at another ref moves a copy added before, for another project, to this re
 cd your-project
 tag=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/aplyca/AgenticDevelopmentFramework 'v*' | head -1 | cut -d/ -f3)
 claude plugin marketplace add "aplyca/AgenticDevelopmentFramework#$tag" --scope project
-claude plugin install adf@aplyca --scope project
+claude plugin install "adf@aplyca-${tag//./-}" --scope project
 ```
 
 Always pass `--scope`: without it, Claude Code installs at `user` scope, which turns the plugin on in
@@ -119,7 +122,8 @@ made with the commands above works there too. To install from the app instead:
    ```
 
 2. In a local or SSH session on the project, click **+** next to the prompt box, then **Plugins** →
-   **Add plugin**. Select `adf` and choose **this project** as the scope.
+   **Add plugin**. Select `adf` from the release's marketplace, `aplyca-v<X-Y-Z>` (the tag with its
+   dots as hyphens), and choose **this project** as the scope.
 
 **+ → Plugins → Manage plugins** enables, disables, or uninstalls it later. Worktree sessions the app
 creates load a project-scope plugin (Claude Code 2.1.200 or later). Plugins don't load in WSL
@@ -170,39 +174,41 @@ installed another way). They work like a package manifest: a teammate who opens 
 accepts the prompt to trust the folder gets the plugin with no install command. Claude Code fetches
 the marketplace at the pinned release and loads the plugin from it, because the marketplace lists
 the plugin by a relative path. A machine where nobody trusts the folder — CI — installs it first
-([SETUP.md](../../docs/SETUP.md)). On a machine whose copy of the `aplyca` marketplace is older than
-the project's release, the plugin may not download; the README's
+([SETUP.md](../../docs/SETUP.md)). Each release is its own marketplace, `aplyca-v<X-Y-Z>` — the
+tag with its dots as hyphens — so projects on one machine that pin different releases don't share
+one copy of the plugins ([decision 0117](../../docs/decisions/0117-each-release-is-its-own-marketplace.md)).
+Before it, every release was `aplyca`. If the plugin doesn't download, the README's
 [joining note](../../README.md#install-in-a-project) has the commands that fetch it.
 
 ```json
 {
   "extraKnownMarketplaces": {
-    "aplyca": {
-      "source": { "source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": "v2.13.1" },
+    "aplyca-v<X-Y-Z>": {
+      "source": { "source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": "v<X.Y.Z>" },
       "autoUpdate": true
     }
   },
-  "enabledPlugins": { "adf@aplyca": true }
+  "enabledPlugins": { "adf@aplyca-v<X-Y-Z>": true }
 }
 ```
 
 A packaged project also lets Claude read the plugin's own folder,
-`"permissions": { "allow": ["Read(~/.claude/plugins/cache/aplyca/adf/**)"] }`, so its skills
+`"permissions": { "allow": ["Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf/**)"] }`, so its skills
 and agents open the reference docs without asking
 ([decision 0019](../../docs/decisions/0019-reference-docs-in-the-plugin.md)). With a development
 module, a packaged project turns `adf-dev` on too, with its own read rule —
-`"adf-dev@aplyca": true` and `Read(~/.claude/plugins/cache/aplyca/adf-dev/**)`; the same pin covers
+`"adf-dev@aplyca-v<X-Y-Z>": true` and `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf-dev/**)`; the same pin covers
 it.
 
 Every project pins its release with `"ref"`, and `/adf:adopt` and `/adf:upgrade` keep
 it equal to the release in the project's stamp. In a packaged project the pin chooses the
 machinery; in a committed one it keeps the plugin's copies at the same release as the committed
 files, so a skill listed twice never runs a different version. A pin that moves doesn't reach a
-machine on its own: Claude Code registers the marketplace once per machine, at the ref it was
-first added with, and `"autoUpdate": true` refreshes that ref. After an upgrade merges, each machine
-adds the marketplace at the new pin and updates or installs each plugin — `install` only once the
-merged settings turn it on, since the command writes `.claude/settings.json` for a plugin they
-don't. `/adf:upgrade`'s report lists the commands
+machine on its own: Claude Code registers each marketplace once per machine, and an upgrade moves
+the project to the new release's. After an upgrade merges, each machine adds that marketplace at the
+new pin and installs each plugin under its name, then uninstalls the old release's for this
+checkout — `install` only once the merged settings turn it on, since the command writes
+`.claude/settings.json` for a plugin they don't. `/adf:upgrade`'s report lists the commands
 ([UPGRADING.md](../../docs/UPGRADING.md#on-each-machine-after-the-merge)).
 
 ## Updating the plugin

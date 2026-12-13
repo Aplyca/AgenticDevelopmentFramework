@@ -11,6 +11,49 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **Each release registers as its own marketplace, `aplyca-v<X-Y-Z>`** ([#212](https://github.com/aplyca/AgenticDevelopmentFramework/issues/212), [decision 0117](docs/decisions/0117-each-release-is-its-own-marketplace.md)).
+  - **Why:** Claude Code keeps one registration and one copy per marketplace name per machine, so
+    every packaged project and worktree on a machine shared `aplyca`, and a session in a checkout
+    with another pin moved it for all of them. Decision 0116 reports that; this stops it. Tested on
+    Claude Code 2.1.337: two names from one repository get a clone, a cache, and an install record
+    each, and the skills stay `adf:`. One name per minor line still moves on a patch release.
+  - **What:**
+    - **The marketplace's name is the release's tag with the dots as hyphens,** `aplyca-v2-14-0` for
+      v2.14.0. `scripts/build-plugins.sh` writes it into `.claude-plugin/marketplace.json` from
+      `adf`'s version, and the static checks fail on drift.
+    - **`/adf:adopt` names it in `.claude/settings.json`:** the `extraKnownMarketplaces` key, each
+      `<plugin>@aplyca-v<X-Y-Z>` in `enabledPlugins`, and the read rules on
+      `~/.claude/plugins/cache/aplyca-v<X-Y-Z>/`.
+    - **An upgrade to a release renames all three,** from `aplyca` or the previous release's name,
+      and its report says so beside the pin. An upgrade to an unreleased commit keeps the name.
+    - **The commands for each machine install under the new name** and uninstall this checkout's
+      install of the old one, instead of re-pointing a shared registration. Joining and installing
+      name the marketplace too: a shell derives it from the tag, never a bare `adf`.
+    - **The session-context hook finds the project's marketplace by its name,** names a copy of the
+      plugins from another release's marketplace (a user- or local-scope install, which runs its
+      hooks beside the project's), and lists another checkout only when it shares the name.
+    - **`adf-upgrade` finds the cached checkout** under the release's marketplace folder.
+  - **Where:** `scripts/build-plugins.sh`, `scripts/upgrade.py`, `scripts/adf-upgrade.sh` (and its
+    copy in `plugins/adf/bin/`), `.claude-plugin/marketplace.json`,
+    `plugins/adf/hooks/session-context.sh` and the hooks README, the `adopt` and `upgrade` skills
+    and their reference files, the three plugins' READMEs, `README.md`, `ADOPT.md`,
+    `docs/SETUP.md`, `docs/UPGRADING.md`, `modules/README.md` and the `docker`, `e2e`, and `unit`
+    guides, `PARALLEL-AGENTS.md`, `DEV-SETUP.md`, decision 0117 (amending 0016, 0090, 0091, and
+    0116), the static checks, the upgrade and hook tests, and the packaged dynamic fixtures.
+
+  **Upgrade impact:**
+  - **Merge, scripted:** `.claude/settings.json` on a packaged project. The upgrade renames the
+    marketplace's key, its plugins in `enabledPlugins`, and their read rules; the pull request shows
+    the renamed lines. Then each machine runs the commands the report gives (also in
+    `docs/UPGRADING.md` § On each machine): add the release's marketplace, install each plugin under
+    its name, uninstall the old ones from this checkout, and restore the settings file. The old
+    registration stays for the checkouts that still pin it; `claude plugin marketplace remove
+    aplyca` drops it once none does.
+  - **Overwrite:** `.claude/hooks/session-context.sh` on a committed install, where the new check
+    stays silent.
+  - **Release soon after merging:** until a tag carries the new name, the install's derived name
+    (`aplyca-v<newest tag>`) doesn't match the newest tag's manifest, which still says `aplyca`.
+
 - **A packaged session says when its plugins come from another release than its pin** ([#212](https://github.com/aplyca/AgenticDevelopmentFramework/issues/212), [decision 0116](docs/decisions/0116-a-session-says-when-its-plugins-arent-the-pin.md)).
   - **Why:** Claude Code keeps one copy of a marketplace's plugins per machine, and a session that
     starts in a checkout with another pin moves it. On one machine, a worktree of an old feature
@@ -25,8 +68,8 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     - **It names the repository's other checkouts that pin another release,** which move the copy
       again when a session starts there.
     - **Only a plugin with this check can report,** so a machine whose copy an older release moved
-      stays silent until its pins reach this release. One registration per release line, which
-      would stop projects sharing a copy, is left for its own decision.
+      stays silent until its pins reach this release. One registration per release, which stops
+      projects sharing a copy, is decision 0117.
   - **Where:** `plugins/adf/hooks/session-context.sh` and `_lib.sh`, the hooks README,
     `docs/UPGRADING.md` § On each machine, decision 0116, and the hook tests.
 
