@@ -11,6 +11,30 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The `/deep-*` workflows say when a step didn't return, and `/adf:deep-review`'s reviewers say what they couldn't check.**
+  - **Why:** a harness audit of the workflows and hooks. When a workflow's first agent didn't
+    return, the workflow reported the same as an empty branch or repository: `/adf:deep-review` said
+    "No changes found", `/adf:deep-spec-analysis` "NO SPEC FOLDER". And `/adf:deep-context-audit`
+    reported a cross-check that didn't return as "0 contradictions". The review eval of 2026-12-10
+    also saw deep-review's reviewers carry on after a refused command without saying so.
+  - **What:**
+    - **A first step that didn't return is reported as such** in all four workflows (scope, locate,
+      discover, inventory), with `incomplete` naming the step; `/adf:deep-spec-analysis` gives its
+      `INCOMPLETE` verdict.
+    - **`/adf:deep-context-audit` returns `incomplete`,** like the other workflows: the files whose
+      check didn't return, the spec-records sweep, and the cross-check. Each file's result keeps the
+      path it was given, not the one the agent wrote back.
+    - **Each `/adf:deep-review` reviewer returns `notChecked`:** what it couldn't check and why (a
+      refused or failing command, a file it couldn't read), shown with its dimension in the result.
+  - **Where:** `plugins/adf/workflows/deep-review.js`, `deep-spec-analysis.js`, `deep-drift-sweep.js`,
+    and `deep-context-audit.js`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/workflows/deep-review.js`,
+    `.claude/workflows/deep-spec-analysis.js`, `.claude/workflows/deep-drift-sweep.js`, and
+    `.claude/workflows/deep-context-audit.js`, as `/adf:upgrade` writes them; packaged, they come
+    with the plugin.
+
 - **Reviewers report what they find, and a filter decides; `/adf:open-pr` keeps the developer informed while it waits.**
   - **Why:** a prompt audit of the `adf` plugin against Opus 5.5 and Sonnet 5.5. Both follow a
     conservative reporting instruction ("report only real issues") literally: they find a bug and

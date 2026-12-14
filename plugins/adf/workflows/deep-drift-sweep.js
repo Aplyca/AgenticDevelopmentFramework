@@ -61,7 +61,11 @@ Spec folders are specs/NNN-<slug>/ containing spec.md; legacy single-file specs 
   { label: 'discover', phase: 'Discover', schema: DISCOVER_SCHEMA, model: 'sonnet', effort: 'low' },
 )
 
-const specs = discovered ? discovered.specs : []
+if (!discovered) {
+  log('The discover step did not return — no spec was audited.')
+  return { audited: [], findings: [], incomplete: ['discover'] }
+}
+const specs = discovered.specs
 if (specs.length === 0) {
   log('No specs found.')
   return { audited: [], findings: [] }

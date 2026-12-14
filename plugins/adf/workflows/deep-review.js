@@ -36,9 +36,10 @@ const SCOPE_SCHEMA = {
 
 const FINDINGS_SCHEMA = {
   type: 'object',
-  required: ['findings', 'checked'],
+  required: ['findings', 'checked', 'notChecked'],
   properties: {
     checked: { type: 'string', description: 'what this reviewer checked, in one or two sentences' },
+    notChecked: { type: 'string', description: 'what you could not check and why: a command that was refused or failed, a file you could not read. Empty when nothing stopped you' },
     findings: {
       type: 'array',
       items: {
@@ -98,7 +99,11 @@ Summarize the change in two sentences.`,
   { label: 'scope', phase: 'Scope', schema: SCOPE_SCHEMA, model: 'sonnet', effort: 'low' },
 )
 
-if (!scope || scope.files.length === 0) {
+if (!scope) {
+  log('The scope step did not return — nothing was reviewed.')
+  return { scope, confirmed: [], refuted: [], nits: [], followUps: [], incomplete: ['scope'] }
+}
+if (scope.files.length === 0) {
   log('No changes found against the base branch — nothing to review.')
   return { scope, confirmed: [], refuted: [], nits: [], followUps: [] }
 }
@@ -129,7 +134,7 @@ const reviews = (
   await parallel(
     DIMENSIONS.map((dimension) => () =>
       agent(`${context}\n\n${dimension.prompt}`, { label: `review:${dimension.key}`, phase: 'Review', schema: FINDINGS_SCHEMA, model: 'sonnet' }).then(
-        (result) => ({ dimension: dimension.key, returned: Boolean(result), checked: result ? result.checked : 'reviewer did not return', findings: result ? result.findings : [] }),
+        (result) => ({ dimension: dimension.key, returned: Boolean(result), checked: result ? result.checked : 'reviewer did not return', notChecked: result ? result.notChecked || '' : '', findings: result ? result.findings : [] }),
       ),
     ),
   )
@@ -240,7 +245,7 @@ if (incomplete.length > 0) log(`Dimensions that did not return — not reviewed:
 
 return {
   scope,
-  dimensions: reviews.map((review) => ({ dimension: review.dimension, checked: review.checked, findings: review.findings.length })),
+  dimensions: reviews.map((review) => ({ dimension: review.dimension, checked: review.checked, notChecked: review.notChecked, findings: review.findings.length })),
   confirmed,
   refuted: refuted.map((problem) => ({ file: problem.file, line: problem.line, title: problem.title, raisedBy: problem.raisedBy, reason: problem.verdict.reason })),
   unverified,

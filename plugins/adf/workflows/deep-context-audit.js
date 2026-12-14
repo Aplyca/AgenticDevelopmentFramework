@@ -104,7 +104,11 @@ Include when present: AGENTS.md and every nested AGENTS.md, any CLAUDE.md or CLA
   { label: 'inventory', phase: 'Inventory', schema: INVENTORY_SCHEMA, model: 'sonnet', effort: 'low' },
 )
 
-const files = inventory ? inventory.files : []
+if (!inventory) {
+  log('The inventory step did not return — no file was checked.')
+  return { files: [], findings: [], contradictions: [], incomplete: ['inventory'] }
+}
+const files = inventory.files
 if (files.length === 0) {
   log('No instruction files found.')
   return { files: [], findings: [], contradictions: [] }
@@ -123,7 +127,7 @@ const checked = await pipeline(files, (file) =>
 - Hygiene: owner/last_updated/scope metadata present and not older than the file's last meaningful change (git log -1 --format=%cs -- ${file}); leftover template placeholders; generic advice; over ~200 lines for always-loaded files; instructions the agent follows by default anyway; copies of what one command or file already shows (script lists, trees, versions); material only some tasks need in an always-loaded file; a "don't" with no statement of what to do instead.
 Also extract every POLICY statement it makes (base branch, protected branches, merge method, release process, review rule, pull request draft/ready state, commit convention, branch naming, when a spec is required, the approval gate, outward actions), with line numbers.`,
     { label: `check:${file}`, phase: 'Check', schema: FILE_SCHEMA, model: 'sonnet' },
-  ),
+  ).then((result) => (result ? { ...result, file } : null)),
 )
 
 const results = checked.filter(Boolean)
@@ -157,7 +161,14 @@ const findings = [
 const order = { PROCESS: 0, 'FALSE CLAIM': 1, STALE: 2, UNVERIFIED: 3, HYGIENE: 4 }
 findings.sort((a, b) => order[a.category] - order[b.category] || a.file.localeCompare(b.file))
 const contradictions = crossCheck ? crossCheck.contradictions : []
+// A file check, the spec sweep, or the cross-check that didn't return is not a clean bill: say what wasn't checked.
+const incomplete = [
+  ...files.filter((file) => !results.some((result) => result.file === file)).map((file) => `check:${file}`),
+  ...(sweepSpecs && !specRecords ? ['check:spec-records'] : []),
+  ...(crossCheck ? [] : ['cross-check']),
+]
 
 log(`${contradictions.length} contradictions, ${findings.length} file findings across ${results.length} of ${files.length} files.`)
+if (incomplete.length > 0) log(`Steps that did not return — not checked: ${incomplete.join(', ')}.`)
 
-return { files: results.map((result) => result.file), contradictions, findings }
+return { files: results.map((result) => result.file), contradictions, findings, incomplete }
