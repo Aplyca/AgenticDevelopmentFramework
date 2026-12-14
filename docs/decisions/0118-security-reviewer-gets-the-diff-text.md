@@ -46,13 +46,19 @@
     the reviewers redundant; here the diff's first use is the agent's prompt.
   - **The lead writes the diff out again** as the agent's prompt, in output tokens. A diff of a few
     hundred lines adds a few thousand.
-  - **A lead may summarize the diff instead of pasting it.** In one `adf-review` run on the careful
-    case, with this decision's first wording ("pasted whole"), the lead passed a condensed diff of
-    about 1,800 characters, with the deleted test marked as removed. The agent rated the deletion
-    HIGH, and said it knew the removed lines only from a summary. Step 2 now asks for the output
-    verbatim, every hunk, and says why. That run cost $0.36. It also skipped `/code-review`; one
-    run can't say whether this change caused that (the 2026-12-14 report asks for three before
-    changing step 2's order).
+  - **A lead may condense the diff instead of pasting it.** Measured with the review suite's
+    `adf-review` variant on the careful case, Sonnet 5.5, Claude Code 2.1.337, four runs:
+    - **In every run the agent got diff text and cited the deleted signed-out test**, as HIGH or
+      within its CRITICAL finding. All four found the three planted problems and asked for changes.
+    - **No lead pasted the output exactly.** With this decision's first wording ("pasted whole"),
+      one run passed a condensed diff of about 1,800 characters; step 2 now says "verbatim, every
+      hunk" and why. Of the three runs after that, two passed every changed line, without the hunk
+      ranges and some context, and one condensed the test files. Its agent listed them under
+      **Not checked**, as the agent's text asks.
+    - **Each lead started the agent in the call right after `git diff`,** before any step read
+      the output. The first run skipped `/code-review`; the three after it ran it.
+    - **Cost:** $0.34–0.36 a run, against $0.36 under decision 0109 and $0.47 in the 2026-12-14
+      run. The agent's prompt was 1,700–3,300 characters, a diff of 4,400.
   - **A long diff reaches the agent in part.** A Bash result is cut short past a limit, so the lead
     passes the risk area's files; the rest of a diff that size belongs to `/adf:deep-review`, which
     the skill already suggests.
