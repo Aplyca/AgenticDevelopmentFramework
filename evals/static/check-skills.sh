@@ -831,6 +831,8 @@ check_lanes() {
         || missing+=("/review: the lane's reviewers start before its own read, and one it skips blocks approval (0109)")
     file_contains_literal "$SKILLS_DIR/review/SKILL.md" "holds the diff's text: run \`git diff <base>...HEAD\` and, in your next call, start the agent" && file_contains_literal "$AGENTS_DIR/security-reviewer/agent.md" 'Read the removed lines as closely as the added ones' \
         || missing+=("/review: @security-reviewer, which can't run git, gets the diff's text in its prompt, and reads what the change removed (0118)")
+    file_contains_literal "$SKILLS_DIR/review/SKILL.md" 'In the fast and careful lanes, files beyond the ones stated are a **Warning**' && file_contains_literal "$AGENTS_DIR/code-reviewer/agent.md" "files the triage or the commit bodies didn't state are a warning, however small the edit, one in a sensitive area too" \
+        || missing+=("/review and @code-reviewer: files beyond the stated ones are a Warning in the careful lane too, in a sensitive area too (0095)")
     file_contains "$WORKFLOWS_DIR/deep-review.js" "phase: 'Merge'" && file_contains "$WORKFLOWS_DIR/deep-review.js" 'search for its callers \(git grep\)' && ! file_contains "$WORKFLOWS_DIR/deep-review.js" "key: '(conventions|tests-and-evidence)'" \
         || missing+=("/deep-review: findings merge by problem before they're verified, correctness searches for callers, and conventions and tests-and-evidence fold into other dimensions (0114)")
     file_contains "$AGENTS_DIR/code-reviewer/agent.md" '^### Spec compliance and correctness' && file_contains "$AGENTS_DIR/code-reviewer/agent.md" 'Do the callers still work\?' \

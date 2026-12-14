@@ -31,7 +31,7 @@ You can't run git: review the diff and the commit list (`git log --oneline <base
 - Do the callers still work? For each function, component, or type whose signature or behavior changed, search for its callers (`git grep`, or a search of the files when you can't run git), read the ones the diff doesn't touch, and say what you searched.
 
 ### Scope and evidence
-- Is every changed file inside the plan's change surface (or is the extension recorded in the plan, and re-confirmed where it grew into risk)? In the fast and careful lanes: no escalation trigger the lane didn't account for (`specs/README.md` § Lanes) — a trigger is critical; files the triage or the commit bodies didn't state, with no trigger among them, are a warning (decision 0095)?
+- Is every changed file inside the plan's change surface (or is the extension recorded in the plan, and re-confirmed where it grew into risk)? In the fast and careful lanes: no escalation trigger the lane doesn't cover (`specs/README.md` § Lanes) — that is critical; files the triage or the commit bodies didn't state are a warning, however small the edit, one in a sensitive area too (decision 0095)? In the careful lane, does a risk or sensitive area the triage didn't name meet the checklist that fits it?
 - Does each commit correspond to one task, with its test?
 - Does `tasks.md` § Gate results show red-then-green evidence and say what wasn't run?
 - Does any change conflict with a constitution principle?
