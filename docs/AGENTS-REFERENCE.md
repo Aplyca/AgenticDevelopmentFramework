@@ -23,7 +23,7 @@ Agents run in their own subprocess with their own tool restrictions. Use them wh
 
 - **Parallel execution** — e.g., run `@security-reviewer` while you continue implementation in the main context.
 - **Isolation** — second opinions where main-context bias would skew the review.
-- **Tool restrictions** — read-only reviewers physically can't edit code, which is a stronger guarantee than "please don't edit."
+- **Tool restrictions** — read-only reviewers physically can't edit code, which is a stronger guarantee than "please don't edit." They can't run git either: give a reviewer the diff's text (`git diff <base>...HEAD`), not the command, or it reviews the files as they are and misses what the change removed ([decision 0118](decisions/0118-security-reviewer-gets-the-diff-text.md)).
 
 Skills are step-by-step playbooks that run in the main conversation. Use them for sequential work (review, then implement, then commit) where you want the AI to keep all the context.
 
