@@ -11,6 +11,32 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:review` hands `@adf:security-reviewer` the diff's text** ([decision 0118](docs/decisions/0118-security-reviewer-gets-the-diff-text.md)).
+  - **Why:** the review suite's run of 2026-12-14 (recommendation 1). The agent can't run git, and
+    step 2 started it "with the diff" before the lead had more than `git diff --stat`. Both leads
+    passed the command's name and a file list, so the agent audited the current files and couldn't
+    see what the change removed: the careful case deletes the test for signed-out visitors.
+  - **What:**
+    - **Step 2 runs `git diff <base>...HEAD` and, in the next call, starts the agent** with the
+      output pasted verbatim, every hunk, the changed files, and the request and its "done when";
+      nothing reviews the output before the agent starts. A diff too long to come back whole goes
+      as the risk area's files, with the rest named.
+    - **The agent stays read-only.** It reads the removed lines as closely as the added ones, and
+      when it gets no diff text it says so at the top and lists what the current files can't show
+      under **Not checked**.
+    - **The parallel reviewers where workflows are off** get the text of the diff and the commit
+      list in their prompts.
+    - A rationalization, a verification line, and a static check hold it; the careful review case's
+      rubric checks the agent cites the deleted test.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`, `plugins/adf/agents/security-reviewer.md`,
+    `docs/AGENTS-REFERENCE.md`, decisions 0109 (status) and 0118, `evals/static/check-skills.sh`,
+    and `evals/dynamic/fixtures/review/careful-editor-lookup.expected.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/skills/review/SKILL.md` and
+    `.claude/agents/security-reviewer/`, as `/adf:upgrade` writes them; packaged, they come with the
+    plugin.
+
 - **The `/deep-*` workflows say when a step didn't return, and `/adf:deep-review`'s reviewers say what they couldn't check.**
   - **Why:** a harness audit of the workflows and hooks. When a workflow's first agent didn't
     return, the workflow reported the same as an empty branch or repository: `/adf:deep-review` said
