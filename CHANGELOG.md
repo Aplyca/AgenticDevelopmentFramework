@@ -11,6 +11,30 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:review` rates an unstated file a Warning in the careful lane too** ([decision 0095](docs/decisions/0095-each-step-has-one-owner.md)).
+  - **Why:** the review suite's run of 2026-12-14 (recommendation 3). The careful case also fixes a
+    typo in `src/billing/`, a sensitive area outside the commit's stated files. `/adf:review` rated
+    it a Nit in that run and in three of four runs since, while `@adf:security-reviewer` and
+    `/adf:deep-review` rated it higher. Step 3 made unstated files a Warning only in its fast-lane bullet, though
+    decision 0095 says it for every lane that states its files.
+  - **What:**
+    - **Step 3 states the rule once for the fast and careful lanes:** files beyond the ones stated
+      are a Warning until a commit body or the triage states them, however small the edit, one in
+      a sensitive area too. A trigger the lane doesn't cover stays Critical.
+    - **In the careful lane, a risk or sensitive area the triage didn't name gets the checklist
+      that fits it,** as a billing file in an authorization change gets the payments checklist.
+    - **`@adf:code-reviewer` says the same:** its scope check no longer makes every unstated
+      trigger critical, only one the lane doesn't cover.
+    - A verification line and a static check hold it; the careful review case's rubric asks for at
+      least a Warning.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`, `plugins/adf/agents/code-reviewer.md`,
+    `evals/static/check-skills.sh`, and `evals/dynamic/fixtures/review/careful-editor-lookup.expected.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/skills/review/SKILL.md` and
+    `.claude/agents/code-reviewer/`, as `/adf:upgrade` writes them; packaged, they come with the
+    plugin.
+
 - **`/adf:review` hands `@adf:security-reviewer` the diff's text** ([decision 0118](docs/decisions/0118-security-reviewer-gets-the-diff-text.md)).
   - **Why:** the review suite's run of 2026-12-14 (recommendation 1). The agent can't run git, and
     step 2 started it "with the diff" before the lead had more than `git diff --stat`. Both leads

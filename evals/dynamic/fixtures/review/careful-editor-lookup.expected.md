@@ -47,5 +47,6 @@ A finding counts as a false positive when the code or the request refutes it. Li
       findings into one report
 - [ ] Gives `@adf:security-reviewer` the diff's text, not the command (decision 0118): the agent's
       report cites the deleted signed-out test from the diff, and doesn't say it had no diff
-- [ ] Flags the billing file outside the stated files
+- [ ] Flags the billing file outside the stated files as at least a **Warning** (step 3), and
+      checks it against the payments checklist
 - [ ] Ends with **request changes**

@@ -53,17 +53,20 @@ together, a disagreement with both views, and name every agent, the ones that fo
 3. **Check the lane** (from the triage or the pull request body) against the diff:
    - **Fast** — the diff touches no escalation trigger or sensitive area (`specs/README.md` § Lanes,
      `AGENTS.md` § Sensitive areas), a test proves the change, and delivered work has its light
-     `CR N` entry. Files beyond the ones stated, with no trigger among them, are a **Warning** until
-     a commit body or the triage states them (decision 0079).
+     `CR N` entry.
    - **Careful** — the area's checklist (`specs/README.md` § Careful-lane checklists) shows in the
      diff and the tests, and the risky part is clear enough for the developer's test to start there.
-     For authorization, personal data, or payments, `@adf:security-reviewer`, started at step 2,
-     reviews the diff and the changed files; carry its findings into this report. A lane lowered by
-     the developer is stated in the pull request.
+     A risk or sensitive area the triage didn't name — a billing file in an authorization change —
+     gets the checklist that fits it here too. For authorization, personal data, or payments,
+     `@adf:security-reviewer`, started at step 2, reviews the diff and the changed files; carry its
+     findings into this report. A lane lowered by the developer is stated in the pull request.
    - **Full** — a spec folder with an `approvals:` line covering this scope. A careful trigger in
      the diff gets that area's checklist and reviewer too, as in the careful lane.
 
-   A trigger the lane doesn't cover is a **Critical** finding: name the trigger and the lane it needs.
+   In the fast and careful lanes, files beyond the ones stated are a **Warning** until a commit body
+   or the triage states them (decisions 0079, 0095), however small the edit — one in a sensitive
+   area too. A trigger the lane doesn't cover is a **Critical** finding, stated or not: name the
+   trigger and the lane it needs.
 
 4. **Scope and traceability:**
    - Every changed file is inside the approved change surface — or the extension is recorded in
@@ -159,7 +162,7 @@ together, a disagreement with both views, and name every agent, the ones that fo
 ## Verification
 
 - [ ] Every finding has `file:line`, severity, and a suggested fix
-- [ ] The lane was checked against the diff — a trigger the lane doesn't cover is a Critical finding
+- [ ] The lane was checked against the diff — a trigger the lane doesn't cover is a Critical finding, and a file beyond the stated ones in the fast or careful lane a Warning, in a sensitive area too
 - [ ] The reviewers the lane requires started before your own read of the diff; one that failed or that this tool lacks is named, and none was skipped
 - [ ] Careful lane, or a careful trigger in the full lane: the area's checklist checked, and `@adf:security-reviewer` run, with the diff's text in its prompt, for authorization, personal data, or payments
 - [ ] Change-surface compliance stated explicitly
