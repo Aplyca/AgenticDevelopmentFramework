@@ -72,7 +72,7 @@ if (!located || !located.specFolder) {
 
 const folder = located.specFolder
 const context = `Spec folder: ${folder} (status: ${located.status}${located.isChangeRequest ? ', latest section is a change request — analyze the CR against what was delivered' : ''}). Read spec.md, plan.md and tasks.md in full, plus docs/CONSTITUTION.md and specs/README.md. ${SPEC_MODEL} ${READ_ONLY}
-Report only gaps you can evidence. Severity: critical = blocks approval (constitution conflict, AC with no task or test, missing layer in the change surface, invented requirement); gap = should be fixed before approval; question = only a human can answer.`
+Report every gap you find, including ones you're unsure of, with the evidence you have and how sure you are: a later step tries to refute each critical finding and gap, so your job here is coverage, not filtering. Severity: critical = blocks approval (constitution conflict, AC with no task or test, missing layer in the change surface, invented requirement); gap = should be fixed before approval; question = only a human can answer.`
 
 const LENSES = [
   { key: 'coverage', prompt: 'COVERAGE AND TRACEABILITY: every acceptance criterion (including CR-tagged ones) maps to a task that names a test; every task maps to an AC or states why not; every testable requirement in the filled Security, Accessibility, Privacy, Performance, Analytics and Localization sections maps to a test; every pre-implementable doc has a doc task; a filled usage guide has a Phase 1 task to post its draft and a Phase 5 task to reconcile it, and so does a change request that changes how the requester uses it.' },

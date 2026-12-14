@@ -109,7 +109,7 @@ the run stood, not these steps.
    migration that drops or rewrites data, a sent email, a published URL or API contract, or a
    changed external integration is not undone by a revert — say what isn't.
 
-5. **Push and open the draft.** Don't report yet — the developer hears from you once, in step 10:
+5. **Push and open the draft.** Don't report yet — the hand-off report comes once, in step 10:
    ```bash
    git push -u origin <type>/<slug>
    gh pr create --draft --base <base> --title "<title>" --body-file <file>
