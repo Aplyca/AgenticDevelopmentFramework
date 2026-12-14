@@ -18,9 +18,9 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     see what the change removed: the careful case deletes the test for signed-out visitors.
   - **What:**
     - **Step 2 runs `git diff <base>...HEAD` and, in the next call, starts the agent** with the
-      output pasted whole, the changed files, and the request and its "done when"; nothing reviews
-      the output before the agent starts. A diff too long to come back whole goes as the risk
-      area's files, with the rest named.
+      output pasted verbatim, every hunk, the changed files, and the request and its "done when";
+      nothing reviews the output before the agent starts. A diff too long to come back whole goes
+      as the risk area's files, with the rest named.
     - **The agent stays read-only.** It reads the removed lines as closely as the added ones, and
       when it gets no diff text it says so at the top and lists what the current files can't show
       under **Not checked**.

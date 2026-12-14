@@ -35,9 +35,10 @@ together, a disagreement with both views, and name every agent, the ones that fo
      in the full lane): start `@adf:security-reviewer` itself, not a general agent asked to look at
      security, in the background where the tool allows (step 3). It can't run git, so its prompt
      holds the diff's text: run `git diff <base>...HEAD` and, in your next call, start the agent
-     with that output pasted whole, the changed files, and the request and its "done when" from
-     step 1. A command or a file list alone leaves it auditing the current files, blind to what the
-     change removed. The output is the agent's: review nothing in it until the agent has started.
+     with that output pasted verbatim, every hunk, the changed files, and the request and its "done
+     when" from step 1. A summary of the diff keeps only what you noticed, and a command or a file
+     list alone leaves it auditing the current files, blind to what the change removed. The output
+     is the agent's: review nothing in it until the agent has started.
      A diff too long to come back whole goes as the risk area's files
      (`git diff <base>...HEAD -- <files>`), with the rest named.
    - **Every lane, in Claude Code:** run `/code-review` at the lane's level (step 7). Its report is

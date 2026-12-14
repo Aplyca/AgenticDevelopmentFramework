@@ -23,7 +23,7 @@
 
 - **Step 2 hands the agent the diff's text.** For authorization, personal data, or payments, the
   lead runs `git diff <base>...HEAD` and, in its next call, starts the agent with that output pasted
-  whole, the changed files, and the request and its "done when". The output is the agent's: the
+  verbatim, every hunk, the changed files, and the request and its "done when". The output is the agent's: the
   lead reviews nothing in it until the agent has started. A diff too long to come back whole goes as
   the risk area's files, with the rest named.
 - **The agent stays read-only.** It reads the removed lines as closely as the added ones, and when it
@@ -45,8 +45,14 @@
     any step reads it. Decision 0109's skip came from a lead that had reviewed the diff and judged
     the reviewers redundant; here the diff's first use is the agent's prompt.
   - **The lead writes the diff out again** as the agent's prompt, in output tokens. A diff of a few
-    hundred lines adds a few thousand. Not yet measured: the review suite's `adf-review` variant
-    will show it.
+    hundred lines adds a few thousand.
+  - **A lead may summarize the diff instead of pasting it.** In one `adf-review` run on the careful
+    case, with this decision's first wording ("pasted whole"), the lead passed a condensed diff of
+    about 1,800 characters, with the deleted test marked as removed. The agent rated the deletion
+    HIGH, and said it knew the removed lines only from a summary. Step 2 now asks for the output
+    verbatim, every hunk, and says why. That run cost $0.36. It also skipped `/code-review`; one
+    run can't say whether this change caused that (the 2026-12-14 report asks for three before
+    changing step 2's order).
   - **A long diff reaches the agent in part.** A Bash result is cut short past a limit, so the lead
     passes the risk area's files; the rest of a diff that size belongs to `/adf:deep-review`, which
     the skill already suggests.
