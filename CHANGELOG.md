@@ -11,6 +11,31 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **Reviewers report what they find, and a filter decides; `/adf:open-pr` keeps the developer informed while it waits.**
+  - **Why:** a prompt audit of the `adf` plugin against Opus 5.5 and Sonnet 5.5. Both follow a
+    conservative reporting instruction ("report only real issues") literally: they find a bug and
+    leave it out when they judge it below the bar, so a review loses bugs it found. And a line saying
+    the developer hears from the agent once can keep them silent through a long wait for CI and the
+    preview.
+  - **What:**
+    - **`/adf:deep-review`'s reviewers and `/adf:deep-spec-analysis`'s lenses report every issue,**
+      with how sure they are: the workflow's verify step already tries to refute each one, so the
+      filtering happens there.
+    - **`/adf:review` states its bar:** an issue that could cause wrong behavior, a failing test, a
+      security hole, or a misleading result, with a fix and how sure the reviewer is; style and
+      naming are nits.
+    - **`/adf:open-pr` still hands the pull request over in one report,** at step 10, without asking
+      for silence until then.
+    - **`COST-MODEL.md` no longer lists Opus 4.8 for `/fast`:** its fast mode was removed on
+      2026-11-30.
+  - **Where:** `plugins/adf/workflows/deep-review.js` and `deep-spec-analysis.js`, the `review` and
+    `open-pr` skills, and `plugins/adf/docs/COST-MODEL.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/workflows/deep-review.js`,
+    `.claude/workflows/deep-spec-analysis.js`, `.claude/skills/{review,open-pr}/SKILL.md`, and
+    `docs/COST-MODEL.md`, as `/adf:upgrade` writes them; packaged, they come with the plugin.
+
 - **A packaged session says when its plugins come from another release than its pin** ([#212](https://github.com/aplyca/AgenticDevelopmentFramework/issues/212), [decision 0116](docs/decisions/0116-a-session-says-when-its-plugins-arent-the-pin.md)).
   - **Why:** Claude Code keeps one copy of a marketplace's plugins per machine, and a session that
     starts in a checkout with another pin moves it. On one machine, a worktree of an old feature

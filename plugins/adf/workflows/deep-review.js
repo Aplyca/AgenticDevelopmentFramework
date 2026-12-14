@@ -107,7 +107,7 @@ const laneNote = scope.lane === 'fast' || scope.lane === 'careful'
   ? `Lane: ${scope.lane}. There is no plan or gate results to check against: the request, the triage's "done when" and file list, and the test evidence live in ${scope.laneEvidence || 'the commit bodies (git log --format=%B)'}; a missing plan.md or tasks.md is not a finding.`
   : `Lane: ${scope.lane}.`
 const context = `Branch diff: git diff ${scope.base}...HEAD (${scope.files.length} files). ${scope.specFolder ? `Spec folder: ${scope.specFolder} — read spec.md (every filled section, including CR sections), plan.md (the approved change surface) and tasks.md (gate results).` : 'No spec folder matches this branch; review against AGENTS.md and the rules.'} ${laneNote} ${READ_ONLY}
-Report only real issues with concrete evidence (file and line). If the dimension has nothing to report, return an empty findings list and say what you checked.
+Report every issue you find, including ones you're unsure of, each with its file, line, and evidence, and say in the evidence how sure you are: a later step merges duplicates and tries to refute each critical and warning finding, so your job here is coverage, not filtering. If the dimension has nothing to report, return an empty findings list and say what you checked.
 A bug or an improvement you notice in code this change does not touch gets severity "outside": it is a follow-up for its own task (specs/README.md § Found along the way), not part of this verdict.`
 
 // Correctness doesn't run /code-review: in a workflow's agent it runs forked, reports through the

@@ -164,5 +164,5 @@ name every agent, the ones that found nothing too.
 ## Principles
 
 - Review against the spec, the plan, and the constitution — not preference.
-- Flag real issues, with fixes; theoretical ones only when the scenario is realistic.
+- Report every issue that could cause wrong behavior, a failing test, a security hole, or a misleading result, with a fix and how sure you are; style and naming go under Nit.
 - Evidence over claims; scope over enthusiasm.
