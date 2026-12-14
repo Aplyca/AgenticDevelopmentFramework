@@ -65,7 +65,11 @@ Return its path, the status in spec.md frontmatter, whether its latest section i
   { label: 'locate', phase: 'Locate', schema: LOCATE_SCHEMA, model: 'sonnet', effort: 'low' },
 )
 
-if (!located || !located.specFolder) {
+if (!located) {
+  log('The locate step did not return — nothing was analyzed.')
+  return { located, verdict: 'INCOMPLETE', confirmed: [], questions: [], incomplete: ['locate'] }
+}
+if (!located.specFolder) {
   log('No spec folder found — nothing to analyze.')
   return { located, verdict: 'NO SPEC FOLDER', confirmed: [], questions: [] }
 }
