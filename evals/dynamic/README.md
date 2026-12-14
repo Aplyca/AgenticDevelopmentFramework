@@ -174,8 +174,9 @@ its prompt — `/adf:review`, `/code-review low|medium|high`, `/security-review`
 run's cost and tokens. Sessions are read-only, on Sonnet. One pass of every variant is 24 sessions,
 about $10 API-equivalent, 60% of it `/adf:deep-review` (about $2 a case); run it after a
 change to `/adf:review`, the reviewer agents, or `/adf:deep-review`, and run a reviewer more than
-once before you trust a miss. Report:
-[`reports/2026-12-10-review-builtins.md`](reports/2026-12-10-review-builtins.md).
+once before you trust a miss. Reports:
+[`reports/2026-12-10-review-builtins.md`](reports/2026-12-10-review-builtins.md) and
+[`reports/2026-12-14-review-after-audits.md`](reports/2026-12-14-review-after-audits.md).
 
 The **adopt** suite builds its own project (`fixtures/adopt/project.sh`: a new repository with no
 commits) and appends each run's end state (`inspect.sh`) to the transcript. `{{FRAMEWORK}}` in a
