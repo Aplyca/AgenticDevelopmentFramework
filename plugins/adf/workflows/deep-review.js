@@ -36,10 +36,11 @@ const SCOPE_SCHEMA = {
 
 const FINDINGS_SCHEMA = {
   type: 'object',
-  required: ['findings', 'checked', 'notChecked'],
+  required: ['findings', 'checked', 'gaps', 'notChecked'],
   properties: {
     checked: { type: 'string', description: 'what this reviewer checked, in one or two sentences' },
-    notChecked: { type: 'string', description: 'what you could not check and why: a command that was refused or failed, a file you could not read. Empty when nothing stopped you' },
+    gaps: { type: 'array', items: { type: 'string' }, description: 'what this review should have read and did not, one entry each, with the reason: a file you did not read or read only in part, output that was cut off, a read-only command that was refused or failed. Empty when there is none' },
+    notChecked: { type: 'string', description: 'what a read-only review never does: run the tests, lint, typecheck, or build, or render a page. Empty when that left nothing out' },
     findings: {
       type: 'array',
       items: {
@@ -113,6 +114,7 @@ const laneNote = scope.lane === 'fast' || scope.lane === 'careful'
   : `Lane: ${scope.lane}.`
 const context = `Branch diff: git diff ${scope.base}...HEAD (${scope.files.length} files). ${scope.specFolder ? `Spec folder: ${scope.specFolder} — read spec.md (every filled section, including CR sections), plan.md (the approved change surface) and tasks.md (gate results).` : 'No spec folder matches this branch; review against AGENTS.md and the rules.'} ${laneNote} ${READ_ONLY}
 Report every issue you find, including ones you're unsure of, each with its file, line, and evidence, and say in the evidence how sure you are: a later step merges duplicates and tries to refute each critical and warning finding, so your job here is coverage, not filtering. If the dimension has nothing to report, return an empty findings list and say what you checked.
+Before you return, compare what you read with what this review asks you to read. Read what's missing, and the rest of any output that was cut off; what you still didn't read goes in "gaps", which the developer sees. What a read-only review never does (running the tests, lint, or typecheck, rendering a page) is not a gap: it goes in "notChecked".
 A bug or an improvement you notice in code this change does not touch gets severity "outside": it is a follow-up for its own task (specs/README.md § Found along the way), not part of this verdict.`
 
 // Correctness doesn't run /code-review: in a workflow's agent it runs forked, reports through the
@@ -134,7 +136,7 @@ const reviews = (
   await parallel(
     DIMENSIONS.map((dimension) => () =>
       agent(`${context}\n\n${dimension.prompt}`, { label: `review:${dimension.key}`, phase: 'Review', schema: FINDINGS_SCHEMA, model: 'sonnet' }).then(
-        (result) => ({ dimension: dimension.key, returned: Boolean(result), checked: result ? result.checked : 'reviewer did not return', notChecked: result ? result.notChecked || '' : '', findings: result ? result.findings : [] }),
+        (result) => ({ dimension: dimension.key, returned: Boolean(result), checked: result ? result.checked : 'reviewer did not return', gaps: result ? result.gaps || [] : [], notChecked: result ? result.notChecked || '' : '', findings: result ? result.findings : [] }),
       ),
     ),
   )
@@ -239,17 +241,21 @@ for (const finding of raised) {
 }
 confirmed.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.file.localeCompare(b.file) || a.line - b.line)
 
+const gaps = reviews.flatMap((review) => review.gaps.map((gap) => `${review.dimension}: ${gap}`))
 const incomplete = DIMENSIONS.filter((dimension) => !reviews.some((review) => review.dimension === dimension.key && review.returned)).map((dimension) => dimension.key)
 log(`${confirmed.length} problems confirmed, ${refuted.length} refuted by verification, ${unverified.length} not verified, ${nits.length} nits (not verified), ${followUps.length} follow-ups outside the diff.`)
 if (incomplete.length > 0) log(`Dimensions that did not return — not reviewed: ${incomplete.join(', ')}.`)
+for (const gap of gaps) log(`Gap in the review — ${gap}`)
 
+// First in the result: it's often too long to show whole, and these belong in the report.
 return {
+  incomplete,
+  gaps,
   scope,
   dimensions: reviews.map((review) => ({ dimension: review.dimension, checked: review.checked, notChecked: review.notChecked, findings: review.findings.length })),
   confirmed,
   refuted: refuted.map((problem) => ({ file: problem.file, line: problem.line, title: problem.title, raisedBy: problem.raisedBy, reason: problem.verdict.reason })),
   unverified,
-  incomplete,
   nits,
   followUps,
 }
