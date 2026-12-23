@@ -11,6 +11,43 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The skeleton's files agree on who posts, who merges, and when every test runs, and its rules load for more languages.**
+  - **Why:** an audit of the skeleton against the plugins and decisions 0069, 0110, and 0111. Four
+    rules had been changed in one file and left as they were in another, and five smaller gaps had
+    no change behind them.
+  - **What:**
+    - **The review update waits for the developer's word under *Updates post: on their own* too,**
+      as decision 0110 says; the setting listed it with the updates that post by themselves. The
+      flow table's Deliver row now moves the status and drafts the update.
+    - **The developer merges** in `README.md` and `CONTRIBUTING.md` too (0111); both said the reviewers.
+    - **The regression tier runs in the full gate, in every lane** (0069); the testing rule and the
+      `unit` module still said only for a full-lane change.
+    - **`security.md` and `code-quality.md` load for** PHP, Ruby, Java, Kotlin, C#, Swift, Vue, and
+      Svelte files, and `/adf:init-project` adds any other language the project writes.
+    - **`deployment.md` loads for** `.gitlab-ci.yml` and `.gitlab/`.
+    - **`.env.production` and `.env.staging` are denied** like `.env`, and the Claude Code rule
+      says denied env files, not every secret one.
+    - **Submit stays enabled on an invalid form,** which shows its errors and moves focus to the
+      first invalid field; a disabled button never shows them.
+    - **A question for the requester** goes on the task on the developer's yes; one line said only
+      a human asks it.
+  - **Where:** `skeleton/README.md`, `skeleton/CONTRIBUTING.md`, `skeleton/specs/README.md`,
+    `skeleton/docs/TRACKER-INTEGRATION.md`, `skeleton/.claudeignore`,
+    `skeleton/.claude/settings.json`, `skeleton/.claude/rules/` (`claude-code.md`,
+    `code-quality.md`, `deployment.md`, `security.md`, `testing.md`, `ui-ux.md`),
+    `plugins/adf/skills/init-project/SKILL.md`, `plugins/adf-dev/skills/unit/SPECIFICATION.md`,
+    `modules/unit/MODULE.md`, `docs/ONBOARDING.md`, and decision 0058's status line.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/skills/init-project/SKILL.md` and, with the `unit`
+    module, `.claude/skills/unit/SPECIFICATION.md`, as `/adf:upgrade` writes them; packaged, they
+    come with the plugins.
+  - **Merge:** every `skeleton/` file under *Where*. In `docs/TRACKER-INTEGRATION.md`, keep your
+    *Updates post* value; `on their own` now leaves the review update to the developer's word. In
+    `.claude/settings.json`, add the two `deny` rules, unless the project commits
+    `.env.production` or `.env.staging` with no secrets and agents need to read it. In the rules,
+    keep your own `paths:` and add the languages you write.
+
 - **The `/deep-*` workflows keep a finding whose verifier fails, and the sensitive-area hook says to move up a lane and carry on.**
   - **Why:** a harness audit against Sonnet 5.6 and Opus 5.6. An agent that returns nothing was
     handled; one that fails outright (it stalls, or the turn's token budget runs out) was not. A

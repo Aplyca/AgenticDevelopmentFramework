@@ -1,4 +1,5 @@
 ---
+# Every language the project writes: add an extension that is missing.
 paths:
   - "**/*.ts"
   - "**/*.tsx"
@@ -7,6 +8,14 @@ paths:
   - "**/*.py"
   - "**/*.go"
   - "**/*.rs"
+  - "**/*.php"
+  - "**/*.rb"
+  - "**/*.java"
+  - "**/*.kt"
+  - "**/*.cs"
+  - "**/*.swift"
+  - "**/*.vue"
+  - "**/*.svelte"
 ---
 
 # Code Quality Rules

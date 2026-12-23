@@ -102,8 +102,9 @@ folders; one spec folder is one feature.
 - **Link back:** the review update carries the pull request link, for reference (§ Stakeholder
   updates); on issues, the pull request's `Refs #N` makes the host link the two. With a `Links`
   section under **Description sections**, it goes there as well.
-- **Never invent requirements** to fill gaps in a task. Gaps are questions — asked on the task by a
-  human, or recorded in the spec's Clarifications.
+- **Never invent requirements** to fill gaps in a task. Gaps are questions — for the
+  developer, or for the requester on the task, posted only on the developer's yes; the answers go
+  in the spec's Clarifications.
 
 ## Connecting the tracker (MCP)
 
@@ -181,8 +182,9 @@ uses the status words in `CONTRIBUTING.md` and these project settings:
 
 <!-- CUSTOMIZE: fill these in; delete lines that don't apply. -->
 
-- **Updates post:** [`on their own` — the started, review, and delivered updates post once their
-  moment is reached; or `on the developer's yes` — every update is a draft in chat first]
+- **Updates post:** [`on their own` — the started and delivered updates post once their moment is
+  reached, and the review update still waits for the developer's word; or
+  `on the developer's yes` — every update is a draft in chat first]
 - **Live when:** [when a merged change is live, which is the delivered moment — `on the merge` (the
   base branch deploys to production), `on a release` (a tag, or a deploy someone runs), or `when the
   developer says`]
