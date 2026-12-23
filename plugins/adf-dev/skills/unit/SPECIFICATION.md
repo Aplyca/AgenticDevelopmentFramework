@@ -61,7 +61,7 @@ own runner and follows T and U below; the module doesn't apply, and a departure 
   |---|---|---|
   | `@smoke` | One fast test per critical behavior; seconds in all | After a phase that changed shared code, configuration, or the stack |
   | `@critical` | The acceptance criteria of delivered features, and every smoke test | Before the local check; every pull request, in CI |
-  | Regression | Every test, tagged or not | Before delivering a full-lane change, nightly, before a release |
+  | Regression | Every test, tagged or not | In the full gate, once before delivery in every lane; nightly; before a release |
 
 - **T2.** A test carries **only its lowest tier**, as `@smoke` or `@critical` in its title or its
   `describe`'s (`test('rejects an empty email @smoke', …)`). Tagging a `describe` tags its tests.

@@ -20,8 +20,8 @@ How work gets from your machine to production — for people and AI agents alike
 4. **Docs first** — pre-implementable user-facing docs (`docs:`), when the plan lists any.
 5. **One task at a time** — write the test, watch it fail, write the code, watch it pass, commit.
 6. **Review**, then a **draft** pull request, marked ready once the author's own tests and review
-   pass — locally, on its preview, and CI; then the reviewers review it on its preview, approve it,
-   and merge.
+   pass — locally, on its preview, and CI; then the reviewers review it on its preview and approve
+   it, and the developer merges it.
 
 That is the **full lane**, for work with something to decide. A precise request with no risk
 trigger takes the **fast lane** — the test first, seen failing, then the edit, commit — and one in a risk area takes

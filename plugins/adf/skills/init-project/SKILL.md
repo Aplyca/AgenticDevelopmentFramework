@@ -47,7 +47,8 @@ alone: it changes only through its amendment process (`/adf:record-decision`). S
 
 5. **Customize the rules** — every `.claude/rules/` file with `<!-- CUSTOMIZE -->` (architecture,
    ui-ux, deployment, performance, observability): real layers, paths, environments, targets. Update
-   each `paths:` frontmatter to the real structure. Delete rules that can't apply (no UI → no
+   each `paths:` frontmatter to the real structure, and give `security.md` and `code-quality.md` the
+   extension of every language the project writes: a file no pattern matches loads neither rule. Delete rules that can't apply (no UI → no
    `ui-ux.md`).
 
 6. **Configure the hooks** — `.claude/hooks/config.sh`: protected branches, sensitive areas

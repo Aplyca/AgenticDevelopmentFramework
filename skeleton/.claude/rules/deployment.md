@@ -10,6 +10,8 @@ paths:
   - "ops/**"
   - ".env.example"
   - ".github/**"
+  - ".gitlab-ci.yml"
+  - ".gitlab/**"
   - "infra/**"
 ---
 
