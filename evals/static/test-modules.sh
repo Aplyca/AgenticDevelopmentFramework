@@ -311,6 +311,11 @@ check "docker install: no MCP server and nothing enabled" "[ ! -e '$DF/.mcp.json
 "$MODULES/docker/install.sh" "$DF" >/dev/null 2>&1
 check "docker install: a second run adds nothing" "[ \"\$(jsonq '$DF/.claude/settings.json' 'len(d[\"permissions\"][\"allow\"]), len(d[\"permissions\"][\"ask\"])')\" = \"($ALLOWS, $ASKS)\" ]"
 
+check "docker install: copies its rule (0119)" "cmp -s '$DF/.claude/rules/docker.md' '$MODULES/docker/files/.claude/rules/docker.md'"
+echo "the team's line" >> "$DF/.claude/rules/docker.md"
+"$MODULES/docker/install.sh" "$DF" >/dev/null 2>&1
+check "docker install: leaves an edited rule alone" "grep -q \"the team's line\" '$DF/.claude/rules/docker.md'"
+
 DE="$WORK/docker-existing"; mkdir -p "$DE/.claude"
 printf '{"$schema":"x","model":"sonnet","permissions":{"allow":["Bash(git status)"],"ask":["Bash(git push)"],"deny":["Read(.env)"]}}\n' > "$DE/.claude/settings.json"
 "$MODULES/docker/install.sh" "$DE" >/dev/null 2>&1

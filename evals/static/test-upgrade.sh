@@ -185,6 +185,8 @@ check "run: AGENTS.md keeps the team's notes" "grep -q 'The newsletter service o
 check "run: restamped, packaged, with the modules" \
     "head -1 '$P/AGENTS.md' | grep -Eq \"Skeleton source: (v[0-9.]+ · )?$(git -C "$REPO_ROOT" rev-parse --short=7 HEAD) .* modules: parallel-agents, docker · install: packaged — update on every\""
 check "run: the customized rule keeps its line" "grep -q 'newsletter pipeline' '$P/.claude/rules/deployment.md'"
+check "run: a docker project gets the module's rule, out of claude-code.md (0119)" \
+    "grep -q 'configured mode' '$P/.claude/rules/docker.md' && ! grep -q 'DEV_MODE' '$P/.claude/rules/claude-code.md'"
 check "run: settings.json parses and has no hooks block" \
     "python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.exit(\"hooks\" in s)' '$P/.claude/settings.json'"
 check "run: Bash(make test) dropped, covered by Bash(make *)" "report '$P' '{\"rule\": \"Bash(make test)\", \"covered_by\": \"Bash(make *)\"} in r[\"applied\"][\"allow_rules_dropped\"]'"

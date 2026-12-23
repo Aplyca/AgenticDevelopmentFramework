@@ -35,7 +35,7 @@ Read the task in full — description, comments, attachments — before creating
 - **Lane** — for a change: fast, careful, or full, with the reason and its source: the triggers, the sensitive areas, or the developer.
 - **Environment** — only when the next step runs the app, the tests, or the database.
 
-A small task gets one line: `Fast lane — <the request in your words>; done when <check>; files: <list>.` In the Claude desktop app, always name the session after the task's title alone (`set_session_title`), right after the triage — every task, any lane; a title made from a bare link tells the developer nothing. Then do what the triage calls for without waiting for permission; the developer can redirect you. `/triage` walks through it.
+A small task gets one line: `Fast lane — <the request in your words>; done when <check>; files: <list>.` In the Claude desktop app, always name the session after the task's title alone (`set_session_title`), right after the triage — every task, any lane. Then do what the triage calls for without waiting for permission; the developer can redirect you. `/triage` walks through it.
 
 ### 2. Pick the lane — ceremony follows risk, not size
 
@@ -112,14 +112,14 @@ Every call re-reads the whole conversation, so cost and time grow with how long 
 - **One task per session, one session per task** — `/clear` before the next task, and never start another session for a phase of this one unless the developer asks. Between phases, continue while the next phase needs this conversation; otherwise clear or compact it — after the approval gate, go on (§ 3).
 - **Keep output small** — quiet test reporters, `| tail -n 40`, read the lines you need; whatever a command prints stays in context.
 - **Targeted tests while iterating; the full gate once**, before delivery.
-- **Ask questions in rounds.** A round holds every question that doesn't depend on another open answer, numbered, each with your recommended answer and why — so the developer can reply "as recommended" or correct one. Look facts up yourself (code, docs, the tracker) instead of asking. Ask about *what* is wanted; state minor implementation choices as assumptions in the pull request instead of waiting.
+- **Ask questions in rounds.** A round holds every question that doesn't depend on another open answer, numbered, each with your recommended answer and why. Look facts up yourself (code, docs, the tracker) instead of asking. Ask about *what* is wanted; state minor implementation choices as assumptions in the pull request instead of waiting.
 
 ## AI interaction rules
 
 - **Evaluate honestly** — assess the developer's approach critically; flag concerns and suggest a better path.
 - **Flag risks proactively** — security risks, breaking changes, tech debt, blast radius — even when not asked.
-- **Report what you find along the way** — a bug or an improvement, related to the task or not: say it in that turn's report with `file:line`, and route it (`specs/README.md` § Found along the way): this branch's own bug is fixed in the task, an improvement to it is the developer's call, anything else is a follow-up in the pull request (an issue, not a session, with the `github` or `gitlab` module), and a problem in the framework itself is offered to `/framework-feedback`. Never drop it, never fix it in passing.
-- **End every turn with what's next.** After your report — what you did and found, options, your recommendation — say who acts next: you, carrying on (never asking for a step already authorized); the developer, with the decision, approval, or test the work waits on, named once rather than every turn; or something outside — CI, a deploy — and how you'll know. Ask a person only for a decision, an approval, or a confirmation these rules call for. When the task's work is done, offer the step that closes it.
+- **Report what you find along the way** — a bug or an improvement, related to the task or not: say it in that turn's report with `file:line`, and route it (`specs/README.md` § Found along the way): this branch's own bug is fixed in the task, an improvement to it is the developer's call, a problem in the framework itself is offered to `/framework-feedback`, and anything else is a follow-up in the pull request. Never drop it, never fix it in passing.
+- **End every turn with what's next.** After your report — what you did and found, options, your recommendation — say who acts next: you, carrying on (never asking for a step already authorized); the developer, with the decision, approval, or test the work waits on, named once; or something outside — CI, a deploy — and how you'll know. Ask a person only for a decision, an approval, or a confirmation these rules call for. When the task's work is done, offer the step that closes it.
 
 ## Coding conventions
 
@@ -135,7 +135,7 @@ Every call re-reads the whole conversation, so cost and time grow with how long 
 
 Adapt to the language's idioms (snake_case in Python, exported PascalCase in Go).
 
-**Comments — write almost none.** Names, types, and structure carry the meaning. A comment is a last resort for what the code cannot say — an external quirk, a constraint someone will "clean up" and break, a deliberate deviation, a security invariant — in one or two lines; never restating the code, the signature, or the history. Full rule: `.claude/rules/code-quality.md`.
+**Comments — write almost none.** Names, types, and structure carry the meaning. A comment is a last resort for a *why* the code cannot say, in one or two lines; never restating the code, the signature, or the history. Full rule: `.claude/rules/code-quality.md`.
 
 ## Project documentation
 
