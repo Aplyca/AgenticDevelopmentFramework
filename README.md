@@ -181,14 +181,13 @@ Updates are deliberate: `/adf:upgrade` moves a project from one release to the n
 pull request and keeps its customizations. Read the **Upgrade impact** of each release in
 [CHANGELOG.md](CHANGELOG.md) first. From v1.0.0, releases follow semantic versioning ([decision
 0017](docs/decisions/0017-semantic-versioning.md)), so a major release asks something of your team.
-The latest, **v2.13.1** (2026-12-02), is a patch release: `/adf:upgrade` asks about permission
-changes once, in its first round. **v2.13.0** (2026-12-02), a minor release: after the approval gate
-the agent runs to a pull request ready for review, stopping only for a decision, and a compaction
-keeps it on course; adoption and every upgrade sort the project's own instructions against the
-framework's process; and a tracker task's followers hear at triage and, in the full lane, at the
-gate, each update adding only what's new. This README describes `main`: what has landed
-since the latest release is under **Unreleased** in the changelog, and reaches projects with the next
-one.
+The latest, **v2.14.0** (2026-12-23), is a minor release: `/adf:review` checks correctness with Claude
+Code's `/code-review` in every lane; `/adf:debug` is now `/adf:diagnose`; `/adf:orchestrate`,
+`/adf:cost-report`, and the Cursor rules are gone; the ticket's review update waits for the
+developer's review; and the unit module can test components in a real browser. **v2.13.1**
+(2026-12-02), a patch release: `/adf:upgrade` asks about permission changes once, in its first round.
+This README describes `main`: what has landed since the latest release is under **Unreleased** in the
+changelog, and reaches projects with the next one.
 
 Two releases set the order of an upgrade that crosses them. **v2.0.0** (2026-10-09), a major release,
 renamed the plugin `adf`, with `adf-dev` and `adf-connect` beside it; a project keeps no `CLAUDE.md`
