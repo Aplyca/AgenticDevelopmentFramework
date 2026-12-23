@@ -24,12 +24,7 @@ Hooks and permissions hold whatever the instructions say; their values live in `
 An allow rule matches a command as written; Claude Code asks about anything it can't check.
 - **Use the project's tasks as `AGENTS.md` § Quick reference writes them,** for one test or file
   too: `make` ignores a variable a task doesn't take, so the whole suite runs. Where it names none,
-  read the task. With the docker module, `make` runs without a prompt, and
-  `make run cmd='<command>'` for what no task covers — a variable goes after the task, never as a
-  leading `VAR=value`.
-- **Run them in the configured mode.** With the docker module, only the developer changes the mode:
-  never set `DEV_MODE` or `SERVICES` on a command, or change them in `.env` or the `Makefile`, even
-  when asked — say which setting to change. A task that can't run in this mode is a question for them.
+  read the task.
 - **Write paths out** — no `S=/path; … $S/…` — and **stay in this checkout:** `git` from the
   session's folder, not `git -C <path>`; `cd` only inside the project.
 - **Read and edit with the tools,** not `for` loops or `python3 - <<EOF` / `node -e` scripts.

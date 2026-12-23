@@ -11,6 +11,29 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The docker module carries its own rule, and the always-loaded files have room again** ([decision 0119](docs/decisions/0119-a-modules-always-loaded-rule-ships-with-the-module.md)).
+  - **Why:** `AGENTS.md` was 10 characters under its budget, and `claude-code.md` with
+    `git-workflow.md` 4 under theirs. Every project loaded rules only the docker module's need.
+  - **What:**
+    - **`.claude/rules/docker.md`, new with the `docker` module,** says how an agent runs `make` and
+      `docker` commands, and that only the developer changes the mode. It loads in every session.
+      `claude-code.md` no longer says it.
+    - **`modules/docker/install.sh` copies the rule** when the project has none.
+    - **`AGENTS.md` is 325 characters shorter:** reasons and lists that `code-quality.md` and
+      `specs/README.md` already give. No rule left.
+    - Static checks hold where the rule lives; the module and upgrade tests cover its install.
+  - **Where:** `skeleton/AGENTS.md`, `skeleton/.claude/rules/claude-code.md`, `modules/docker/`,
+    `modules/README.md`, `scripts/upgrade-buckets.json`, `plugins/adf/skills/upgrade/manual.md`,
+    `README.md`, `docs/UPGRADING.md`, and `evals/static/`.
+
+  **Upgrade impact:**
+  - **Additive:** `.claude/rules/docker.md`, only with the `docker` module. `/adf:upgrade` adds it;
+    by hand, rerun `modules/docker/install.sh`. Take it together with `claude-code.md`, which loses
+    the same lines.
+  - **Merge:** `AGENTS.md` and `.claude/rules/claude-code.md`.
+  - **Overwrite:** committed install: `.claude/skills/upgrade/manual.md`, as `/adf:upgrade` writes it;
+    packaged, it comes with the plugin.
+
 - **The skeleton's files agree on who posts, who merges, and when every test runs, and its rules load for more languages.**
   - **Why:** an audit of the skeleton against the plugins and decisions 0069, 0110, and 0111. Four
     rules had been changed in one file and left as they were in another, and five smaller gaps had

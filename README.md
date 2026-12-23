@@ -167,7 +167,7 @@ python3 AgenticDevelopmentFramework/scripts/build-committed.py your-project     
 cp -Rn AgenticDevelopmentFramework/modules/github/files/. your-project/             # each optional module you want (gitlab on GitLab)
 python3 AgenticDevelopmentFramework/scripts/build-committed.py your-project --modules parallel-agents  # a module's skills
 AgenticDevelopmentFramework/modules/clickup/install.sh your-project                  # clickup merges instead of copying
-AgenticDevelopmentFramework/modules/docker/install.sh your-project                   # docker merges its permissions; /dev-env writes the stack
+AgenticDevelopmentFramework/modules/docker/install.sh your-project                   # docker adds its rule and permissions; /dev-env writes the stack
 AgenticDevelopmentFramework/modules/e2e/install.sh your-project                      # e2e merges its permissions; /e2e writes the suite
 AgenticDevelopmentFramework/modules/unit/install.sh your-project                     # unit merges its permissions; /unit writes the setup
 ```

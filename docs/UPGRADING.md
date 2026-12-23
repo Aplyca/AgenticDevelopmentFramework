@@ -68,6 +68,7 @@ committed one takes the new release's copies from `scripts/build-committed.py` (
 | `.claude/rules/testing.md` | Universal — testing discipline |
 | `.claude/rules/security.md` | Universal — OWASP-style baseline |
 | `.claude/rules/git-workflow.md` | Universal — commit prefixes, branch discipline |
+| `.claude/rules/docker.md` | With the `docker` module — how an agent runs its commands |
 | `docs/SPEC-MODEL.md` | Framework reference doc — a packaged project has none: the plugin carries it |
 | `docs/COST-MODEL.md` | Framework reference doc — a packaged project has none: the plugin carries it |
 | `docs/MEMORY-STRATEGY.md` | Framework reference doc — a packaged project has none: the plugin carries it |

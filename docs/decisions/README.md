@@ -128,6 +128,7 @@ projects.
 | [0115](0115-debug-becomes-diagnose.md) | `/adf:debug` becomes `/adf:diagnose` in both forms, so a committed install no longer shadows Claude Code's bundled `/debug`; `review` keeps its name, since it shadows only a hidden alias of `/code-review`; a static check fails when a committed skill or workflow takes a Claude Code name | accepted |
 | [0116](0116-a-session-says-when-its-plugins-arent-the-pin.md) | A packaged session says when its plugins come from another release than its checkout's pin: the session-context hook names both, suggests bringing an older branch up to date or the commands that bring the machine to a newer pin, and names the repository's checkouts that pin another release | accepted |
 | [0118](0118-security-reviewer-gets-the-diff-text.md) | `/adf:review` hands `@adf:security-reviewer` the diff's text: step 2 runs `git diff` and starts the agent with its output in the next call, before any step reads it; the agent stays read-only and says when it got no diff; the parallel reviewers where workflows are off get the diff and the commit list too | accepted |
+| [0119](0119-a-modules-always-loaded-rule-ships-with-the-module.md) | A rule only a module's projects need ships with the module: the docker module carries `.claude/rules/docker.md` (`make run`, the configured mode), out of `claude-code.md`; `AGENTS.md` loses text its pointers already give | accepted |
 
 Changes that follow from these records are listed, with their upgrade impact, in
 [`CHANGELOG.md`](../../CHANGELOG.md).

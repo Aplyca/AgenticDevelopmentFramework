@@ -40,15 +40,16 @@ skill's templates are an example that meets it. In short ([decision 0032](https:
 | File | Purpose |
 |---|---|
 | `.claude/settings.json` (merged) | `permissions.allow` for `docker *` and `make *`: the stack's commands and the project's tasks run without a prompt, and no ask rule names an exception — they act on this project's local stack, whose data comes back from the seed ([decision 0078](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0078-docker-and-make-run-without-a-prompt.md)). `permissions.deny` for what would change the local mode, which only the developer does (M10): a `make` command or a leading assignment that sets `DEV_MODE` or `SERVICES`, an `export` of either, and an edit to `.env`. `make run` has no rule either, so it runs without a prompt in both modes: see **Native mode runs `make run` on the host** below (C10, [decision 0089](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0089-no-hook-decides-make-run.md)) |
+| `.claude/rules/docker.md` | How an agent runs the stack's commands: the project's tasks and `make run`, always in the configured mode (M10). No `paths:`, so it loads in every session; a project without the module doesn't pay for it ([decision 0119](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0119-a-modules-always-loaded-rule-ships-with-the-module.md)) |
 | `.claude/skills/dev-env/` | **Committed install only:** the skill, its mode files, its `SPECIFICATION.md`, and its `templates/`. A packaged project gets `/adf-dev:dev-env` from the development plugin, `adf-dev`, which `module.json` names ([decision 0023](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0023-plugins-by-concern.md)) |
 
-The module copies no files into the project. `/dev-env set up` writes the stack to the
+That rule is the only file the module copies. `/dev-env set up` writes the stack to the
 specification, starting from the skill's templates — `compose.yaml`, the `Makefile`, `.env.example`, and two target folders:
 `ops/docker/` (its `Makefile`; `guard.sh`, which keeps a worktree off the main checkout's stack;
 `launch-json.sh`, which lists the running web services in Claude Desktop's Browser; and `web/Dockerfile` with
 its `.dockerignore`) and `ops/native/` (its `Makefile`, and `native.sh`, which starts and stops the app
-on the host) — and fills in what it verifies about the project. No rule of
-its own: the skeleton's `.claude/rules/deployment.md` § Docker is the project's copy of the
+on the host) — and fills in what it verifies about the project. The
+skeleton's `.claude/rules/deployment.md` § Docker is the project's copy of the
 conventions, and its § Conformance records each requirement the project departs from on purpose.
 
 ## Install
@@ -61,7 +62,8 @@ conventions, and its § Conformance records each requirement the project departs
   beside `adf` — `"adf-dev@aplyca": true` in `enabledPlugins`, and
   `Read(~/.claude/plugins/cache/aplyca/adf-dev/**)` in `permissions.allow`.
 
-`install.sh` merges into `.claude/settings.json`: it keeps your rules and their order, adds only
+`install.sh` copies `.claude/rules/docker.md` when the project has none, and merges into
+`.claude/settings.json`: it keeps your rules and their order, adds only
 what's missing, and is safe to run again — `/upgrade` reruns it to pick up new rules.
 
 Then add `docker` to the `modules:` list in the stamp on `AGENTS.md`'s first line: `/dev-env` stops
