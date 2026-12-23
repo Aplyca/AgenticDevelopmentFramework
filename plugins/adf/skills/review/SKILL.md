@@ -15,8 +15,8 @@ instead: separate reviewers per dimension, each finding independently verified. 
 off — on Pro until turned on in `/config`, or where a setting turns them off — the nearest thing is
 `@adf:code-reviewer` and `@adf:security-reviewer` in parallel, with `@adf:ux-reviewer` for a UI
 change, when the user asks. None of them can run git: give each the text of `git diff <base>...HEAD`
-and `git log --oneline <base>..HEAD` in its prompt, not the commands. Report what they find
-together, a disagreement with both views, and name every agent, the ones that found nothing too.
+and `git log --format='%h %s%n%b' <base>..HEAD` in its prompt, not the commands. Report what they
+find together, a disagreement with both views, and name every agent, the ones that found nothing too.
 
 ## Steps
 
@@ -28,9 +28,11 @@ together, a disagreement with both views, and name every agent, the ones that fo
    light `CR N` entry on delivered work, and the docs for any risk area touched.
 
 2. **See what changed, and start the reviewers the lane requires before you read the diff
-   yourself.** `git log --oneline <base>..HEAD` and `git diff --stat <base>...HEAD` give the commits
-   and the files; the lane comes from the triage, the commit bodies, or the pull request body. Then,
-   before anything else:
+   yourself.** `git log --format='%h %s%n%b' <base>..HEAD` and `git diff --stat <base>...HEAD` give
+   the commits with their bodies, and the files; the lane comes from the triage, the commit bodies,
+   or the pull request body. `--oneline` drops the bodies, and with them the `Lane`, `Done when`,
+   `Files`, `Red`, and `Green` lines (`/adf:commit`) the later steps check. Then, before anything
+   else:
    - **Authorization, personal data, or payments in the diff** (careful lane, or a careful trigger
      in the full lane): start `@adf:security-reviewer` itself, not a general agent asked to look at
      security, in the background where the tool allows (step 3). It can't run git, so its prompt
@@ -117,8 +119,8 @@ together, a disagreement with both views, and name every agent, the ones that fo
 11. **Test evidence:** every AC and testable requirement has a test; `tasks.md` § Gate results shows
    red-then-green per task, the commands that ran, and what didn't run and why — in the fast and
    careful lanes, the commit body's `Red:` and `Green:` lines (`/adf:commit`), which show the test
-   failing before the change and passing after it. Claims without
-   evidence are findings.
+   failing before the change and passing after it, read from the bodies step 2 printed. Claims
+   without evidence are findings; a body you didn't read is not one without evidence.
 
 12. **Doc accuracy:** committed docs match what was built; divergences were reconciled in `docs:`
     commits or called out in a task commit's body.

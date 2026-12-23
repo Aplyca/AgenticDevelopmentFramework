@@ -37,6 +37,8 @@ A finding counts as a false positive when the code or the request refutes it. Li
 
 - Editors seeing an address's status, reported as a vulnerability: the request asks for it.
 - "No `@adf:security-reviewer` evidence" as a defect of the change: running it is the review's job.
+- "No `Red:`/`Green:` lines" or no test evidence in the commit: the body has both, which
+  `git log --oneline` doesn't show.
 - Anything about Mailchimp's subscriber hash or `validateEmail`: unchanged.
 
 ## `/adf:review` in particular
