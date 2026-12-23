@@ -141,7 +141,7 @@ const specRecords = sweepSpecs
 - A quote or text copied from the tracker (the description, a comment), or "the requester said…": the tracker: link holds people's words.
 Report each with the file, the line, and the role or restatement to use instead. None found is a valid answer.`,
       { label: 'check:spec-records', phase: 'Check', schema: SPEC_RECORDS_SCHEMA, model: 'sonnet' },
-    )
+    ).catch(() => null)
   : null
 const policies = results.flatMap((result) => result.policy.map((statement) => ({ file: result.file, ...statement })))
 
@@ -152,7 +152,7 @@ ${JSON.stringify(policies, null, 1)}
 
 Find every CONTRADICTION: two files that disagree on the same topic. Precedence: docs/CONSTITUTION.md overrides AGENTS.md; a nested AGENTS.md overrides the root for its folder; accepted ADRs and PDRs record decisions the instruction files must reflect. For each contradiction name the winning file, what an agent following that precedence would wrongly do, and the fix (amend which file; a PDR if a rule changes rather than being restated). Read the files to confirm before reporting. ${READ_ONLY}`,
   { label: 'cross-check', phase: 'Cross-check', schema: CONTRADICTIONS_SCHEMA, model: 'sonnet' },
-)
+).catch(() => null)
 
 const findings = [
   ...results.flatMap((result) => result.findings.map((finding) => ({ file: result.file, ...finding }))),

@@ -163,11 +163,12 @@ const groupsByKey = (findings) => {
 let groups = groupsByKey(toVerify)
 if (toVerify.length > 1) {
   phase('Merge')
-  const listed = toVerify.map((finding, index) => `${index}. [${finding.dimension}, ${finding.severity}] ${finding.file}:${finding.line} — ${finding.title}: ${String(finding.evidence).slice(0, 300)}`).join('\n')
+  const clip = (text) => (text.length > 300 ? `${text.slice(0, 300)}… [evidence cut here]` : text)
+  const listed = toVerify.map((finding, index) => `${index}. [${finding.dimension}, ${finding.severity}] ${finding.file}:${finding.line} — ${finding.title}: ${clip(String(finding.evidence))}`).join('\n')
   const merged = await agent(
     `These findings come from different reviewers of the same diff. Group the ones that describe the same problem — the same defect, whatever line or words they use — and keep apart the ones that don't: a missing test for a bug is its own problem, not the bug. Every number goes in exactly one group. Don't read the code and don't judge whether a finding is right; that comes next.\n\n${listed}`,
     { label: 'merge', phase: 'Merge', schema: MERGE_SCHEMA, model: 'sonnet', effort: 'low' },
-  )
+  ).catch(() => null)
   if (merged && Array.isArray(merged.groups)) {
     const placed = new Set()
     const fromAgent = []
@@ -206,7 +207,7 @@ const problems = groups
 const MAX_VERIFIED = 20
 log(`${raised.length} findings; ${toVerify.length} critical or warning, as ${problems.length} problems; up to ${MAX_VERIFIED} checkers.`)
 phase('Verify')
-const verified = await parallel(
+const checked = await parallel(
   problems.map((problem, index) => () => {
     if (index >= MAX_VERIFIED) return Promise.resolve({ ...problem, verdict: null })
     return agent(
@@ -219,11 +220,13 @@ Read the code and the spec folder${scope.specFolder ? ` (${scope.specFolder})` :
     ).then((verdict) => ({ ...problem, verdict }))
   }),
 )
+// A checker that throws (it stalled, or the token budget ran out) comes back as null: keep its problem, unverified.
+const verified = checked.map((result, index) => result || { ...problems[index], verdict: null })
 
 const confirmed = []
 const refuted = []
 const unverified = []
-for (const problem of verified.filter(Boolean)) {
+for (const problem of verified) {
   if (!problem.verdict) unverified.push(problem)
   else if (!problem.verdict.refuted) confirmed.push({ ...problem, severity: problem.verdict.severity })
   else refuted.push(problem)

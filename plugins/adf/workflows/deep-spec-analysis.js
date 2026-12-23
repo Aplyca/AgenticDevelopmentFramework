@@ -104,7 +104,8 @@ Refute it if the spec folder or the code already covers it, or the evidence is w
           { label: `verify:${analysis.lens}`, phase: 'Verify', schema: VERDICT_SCHEMA, model: 'sonnet' },
         ).then((verdict) => ({ ...finding, lens: analysis.lens, verdict }))
       }),
-    ).then((findings) => ({ ...analysis, findings: findings.filter(Boolean) })),
+      // A verifier that throws (it stalled, or the token budget ran out) comes back as null: keep its finding, unverified.
+    ).then((results) => ({ ...analysis, findings: results.map((result, index) => result || { ...analysis.findings[index], lens: analysis.lens, verdict: null }) })),
 )
 
 const analyses = analyzed.filter(Boolean)

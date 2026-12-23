@@ -11,6 +11,37 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The `/deep-*` workflows keep a finding whose verifier fails, and the sensitive-area hook says to move up a lane and carry on.**
+  - **Why:** a harness audit against Sonnet 5.6 and Opus 5.6. An agent that returns nothing was
+    handled; one that fails outright (it stalls, or the turn's token budget runs out) was not. A
+    verifier that failed took its finding out of the report, a critical one too, and a failed merge or
+    cross-check ended the run after its reviews were done. And `careful-paths` told a fast-lane task to
+    stop, where `specs/README.md` § Lanes says to move into the careful lane and carry on.
+  - **What:**
+    - **A finding whose verifier fails comes back unverified** in `/adf:deep-review`,
+      `/adf:deep-spec-analysis`, and `/adf:deep-drift-sweep`.
+    - **A failed step no longer ends the run:** without its merge step, `/adf:deep-review` groups the
+      findings by file, line, and title; `/adf:deep-context-audit` lists the spec-records sweep or the
+      cross-check under `incomplete`.
+    - **`/adf:deep-drift-sweep` keeps the spec path it was given,** not the one the agent wrote back,
+      so an audited spec isn't listed as not audited.
+    - **`/adf:deep-review`'s merge step sees where a finding's evidence was cut** to 300 characters.
+    - **The `careful-paths` message** says to move to the careful lane, say so, apply its checklist,
+      and make the edit again. It still stops the first edit in each area, once per session.
+    - **The eval runner** marks a run its turn or budget cap ended as `CAPPED`, apart from `ERROR`,
+      and each transcript splits its tokens by billing class. The `careful-paths` case expects the
+      careful lane, not a stop.
+  - **Where:** `plugins/adf/workflows/deep-review.js`, `deep-spec-analysis.js`, `deep-drift-sweep.js`,
+    and `deep-context-audit.js`, `plugins/adf/hooks/careful-paths.sh`,
+    `evals/dynamic/run-session-evals.sh`, and
+    `evals/dynamic/fixtures/plugin-hooks/careful-paths.expected.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/workflows/deep-review.js`,
+    `.claude/workflows/deep-spec-analysis.js`, `.claude/workflows/deep-drift-sweep.js`,
+    `.claude/workflows/deep-context-audit.js`, and `.claude/hooks/careful-paths.sh`, as
+    `/adf:upgrade` writes them; packaged, they come with the plugin.
+
 - **`/adf:review` reads the commit bodies, not only their subjects.**
   - **Why:** in two of five `adf-review` runs on the careful review case (#254, #255), the review
     said the commit had no `Red:`/`Green:` lines, a false finding: it had run only

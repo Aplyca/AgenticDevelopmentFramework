@@ -81,8 +81,10 @@ Read the whole spec (every section and change request), plan.md and tasks.md whe
 ${SPEC_DRIFT_STEPS}
 Return the findings in the response schema, one per divergence, instead of writing the report the steps describe.`,
       { label: `drift:${spec}`, phase: 'Audit', schema: DRIFT_SCHEMA, model: 'sonnet' },
-    ),
+      // Keep the path the sweep gave, not the one the agent wrote back: notAudited below matches on it.
+    ).then((result) => (result ? { ...result, spec } : null)),
   (drift) =>
+    drift &&
     parallel(
       drift.findings.map((finding) => () => {
         if (finding.category !== 'CONTRADICTION' && finding.category !== 'MISSING') return Promise.resolve({ ...finding, verify: false, verdict: null })
@@ -93,12 +95,13 @@ Refute it if the code, tests, or a later change request in the spec actually agr
           { label: `verify:${drift.spec}`, phase: 'Verify', schema: VERDICT_SCHEMA, model: 'sonnet' },
         ).then((verdict) => ({ ...finding, verify: true, verdict }))
       }),
-    ).then((findings) => ({
+      // A verifier that throws (it stalled, or the token budget ran out) comes back as null: keep its finding, unverified.
+    ).then((results) => results.map((result, index) => result || { ...drift.findings[index], verify: true, verdict: null })).then((findings) => ({
       ...drift,
       // Unverified categories are kept as reported; a verified one stands only when its verifier confirmed it.
-      findings: findings.filter(Boolean).filter((finding) => !finding.verify || (finding.verdict && !finding.verdict.refuted)),
-      unverified: findings.filter(Boolean).filter((finding) => finding.verify && !finding.verdict),
-      refuted: findings.filter(Boolean).filter((finding) => finding.verify && finding.verdict && finding.verdict.refuted).length,
+      findings: findings.filter((finding) => !finding.verify || (finding.verdict && !finding.verdict.refuted)),
+      unverified: findings.filter((finding) => finding.verify && !finding.verdict),
+      refuted: findings.filter((finding) => finding.verify && finding.verdict && finding.verdict.refuted).length,
     })),
 )
 
