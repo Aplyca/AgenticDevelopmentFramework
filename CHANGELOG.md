@@ -33,6 +33,25 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     `.claude/agents/code-reviewer/`, as `/adf:upgrade` writes them; packaged, they come with the
     plugin.
 
+- **`/adf:deep-review` shows the gaps its reviewers report.**
+  - **Why:** the review suite's run of 2026-12-14 (recommendation 2). In the full case the security
+    reviewer didn't read the spec, plan, and tasks files, and the correctness reviewer read
+    `plan.md` and `tasks.md` only in part. Both said so in `notChecked`, mixed with the tests and
+    lint a read-only review never runs, deep in a result too long to show. Neither reached the
+    developer.
+  - **What:**
+    - **Each reviewer returns `gaps` apart from `notChecked`:** what it should have read and didn't,
+      with the reason. `notChecked` keeps only what a read-only review never does. The prompt asks
+      the reviewer to read what's missing first, and to list what's left.
+    - **The workflow logs each gap beside the counts, with its dimension,** and the result opens with
+      `incomplete` and `gaps`, before `scope` and `dimensions`.
+    - A static check holds it.
+  - **Where:** `plugins/adf/workflows/deep-review.js` and `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/workflows/deep-review.js`, as `/adf:upgrade` writes
+    it; packaged, it comes with the plugin.
+
 - **`/adf:review` rates an unstated file a Warning in the careful lane too** ([decision 0095](docs/decisions/0095-each-step-has-one-owner.md)).
   - **Why:** the review suite's run of 2026-12-14 (recommendation 3). The careful case also fixes a
     typo in `src/billing/`, a sensitive area outside the commit's stated files. `/adf:review` rated

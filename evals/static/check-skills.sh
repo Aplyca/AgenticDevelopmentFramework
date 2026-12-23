@@ -837,6 +837,8 @@ check_lanes() {
         || missing+=("/review and @code-reviewer: the commits come with their bodies, which carry the fast and careful lanes' Lane, Files, Red, and Green lines (0095)")
     file_contains "$WORKFLOWS_DIR/deep-review.js" "phase: 'Merge'" && file_contains "$WORKFLOWS_DIR/deep-review.js" 'search for its callers \(git grep\)' && ! file_contains "$WORKFLOWS_DIR/deep-review.js" "key: '(conventions|tests-and-evidence)'" \
         || missing+=("/deep-review: findings merge by problem before they're verified, correctness searches for callers, and conventions and tests-and-evidence fold into other dimensions (0114)")
+    file_contains_literal "$WORKFLOWS_DIR/deep-review.js" 'log(`Gap in the review — ${gap}`)' && grep -A 2 '^return {$' "$WORKFLOWS_DIR/deep-review.js" | grep -q '^  gaps,$' \
+        || missing+=("/deep-review: each reviewer's gaps are logged and come first in the result")
     file_contains "$AGENTS_DIR/code-reviewer/agent.md" '^### Spec compliance and correctness' && file_contains "$AGENTS_DIR/code-reviewer/agent.md" 'Do the callers still work\?' \
         || missing+=("@code-reviewer: its correctness section names the spec check and searches each changed function's callers (0114)")
     file_contains "$HOOKS_DIR/config.sh" '^CAREFUL_GLOBS=' || missing+=("config.sh: CAREFUL_GLOBS")
