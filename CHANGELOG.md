@@ -11,6 +11,28 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:review` reads the commit bodies, not only their subjects.**
+  - **Why:** in two of five `adf-review` runs on the careful review case (#254, #255), the review
+    said the commit had no `Red:`/`Green:` lines, a false finding: it had run only
+    `git log --oneline`, which drops the bodies. Step 1 says the bodies carry a fast- or
+    careful-lane change's triage (decision 0095), but step 2's command didn't print them.
+  - **What:**
+    - **Step 2 runs `git log --format='%h %s%n%b' <base>..HEAD`,** and says what `--oneline`
+      loses: the `Lane`, `Done when`, `Files`, `Red`, and `Green` lines the later steps check.
+    - **Step 11 reads the test evidence from those bodies,** and a body it didn't read is not a
+      commit without evidence.
+    - **The parallel reviewers where workflows are off get the bodies too,** and
+      `@adf:code-reviewer` asks for them; given only subjects, it lists the evidence under what it
+      couldn't check, not as missing.
+    - A static check holds it; the careful review case lists the claim as a false positive.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`, `plugins/adf/agents/code-reviewer.md`,
+    `evals/static/check-skills.sh`, and `evals/dynamic/fixtures/review/careful-editor-lookup.expected.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/skills/review/SKILL.md` and
+    `.claude/agents/code-reviewer/`, as `/adf:upgrade` writes them; packaged, they come with the
+    plugin.
+
 - **`/adf:deep-review` shows the gaps its reviewers report.**
   - **Why:** the review suite's run of 2026-12-14 (recommendation 2). In the full case the security
     reviewer didn't read the spec, plan, and tasks files, and the correctness reviewer read
