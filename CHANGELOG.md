@@ -11,6 +11,68 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+## v2.14.0 — 2026-12-23 — Reviews check correctness, and the framework drops what Claude Code already does
+
+A minor release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): nothing stops working
+until a team acts, and `/adf:upgrade` carries out the removals. Three names and one layer are gone:
+- **`/adf:debug` is now `/adf:diagnose`** (`/diagnose` on a committed install).
+- **`/adf:orchestrate` is gone:** `/adf:review` and `/adf:diagnose` name the agents to run in parallel.
+- **`/adf:cost-report` is gone:** use Claude Code's `/usage`, and `COST-MODEL.md` § Measuring.
+- **The Cursor rules are gone.** `AGENTS.md` still works in Cursor.
+
+Some behaviors change on upgrade:
+- `/adf:review` runs Claude Code's `/code-review` in every lane.
+- The review update on the ticket is a draft until the developer has reviewed the change.
+- Once a pull request is ready, each later push gets a comment saying what changed.
+- The conversation compacts in Claude Code's own window, not at 300k tokens.
+
+- **`/adf:review` checks correctness** (0108, 0109, 0113, 0118). It starts its lane's reviewers before
+  it reads the diff: `/code-review` at `medium` in the fast and careful lanes and `high` in the full
+  one, and `@adf:security-reviewer` with the diff's text. It searches for the callers of what changed,
+  reads the commit bodies for the triage and the test evidence, and rates an unstated file a Warning.
+- **`/adf:deep-review` costs less and hides less** (0114). It merges findings by problem before it
+  verifies them: $0.97 a case on average in the review eval, down from $2.13. Every `/deep-*` workflow
+  says when a step didn't return and keeps a finding whose verifier fails, and `/adf:deep-review`
+  shows what its reviewers couldn't read.
+- **Pull requests after ready** (0107, 0110, 0112). Manual steps outside the repository are planned in
+  `plan.md` and ticked in the pull request; `/steward` or Auto-fix can keep it green; and a visible
+  change's review update carries screenshots.
+- **Who does what** (0111): five roles and a RACI matrix in `specs/README.md`. The developer merges.
+- **A packaged session says when its plugins come from another release than its pin** (0116).
+- **The unit module's opt-in browser project** (0103) runs component tests in a real browser, and the
+  docker module's production image leaves out the development dependencies.
+- **The docker module carries its own rule** (0119), so `AGENTS.md` and `claude-code.md` are shorter.
+- **`/adf-connect:connect` knows Slack and Algolia.**
+
+**Upgrading from v2.13.1:**
+
+1. **Run `/adf:upgrade`.** One draft pull request moves the pin to `v2.14.0`, deletes the Cursor rules
+   the project never edited, and updates the files the entries below list:
+   - `AGENTS.md`, `CONTRIBUTING.md`, and `.claudeignore`;
+   - `.claude/rules/` — `claude-code.md`, `code-quality.md`, `deployment.md`, `git-workflow.md`,
+     `security.md`, `testing.md`, and `ui-ux.md`;
+   - `.claude/settings.json` — two `deny` rules, for `.env.production` and `.env.staging`, and no
+     `autoCompactWindow`;
+   - `docs/TRACKER-INTEGRATION.md`, keeping the project's filled-in values, `specs/README.md`, and the
+     `plan.md` and `tasks.md` templates;
+   - with `docker`, the new `.claude/rules/docker.md`; with `github` or `gitlab`, the pull or merge
+     request template.
+
+   In a committed install, it also writes the skills, agents, workflows, and hook scripts, and deletes
+   the unedited copies of `debug` and `orchestrate`. An edited copy or Cursor rule is listed under
+   *needs you*: keep it as the team's own, or delete it.
+2. **Search the project's own files for `/adf:debug` or `/debug`,** and change them to `/adf:diagnose`
+   or `/diagnose`. Do the same for any mention of `/adf:orchestrate` or `/adf:cost-report`.
+3. **After the merge, run the upgrade report's commands on each machine,** from the project's
+   folder. They add the marketplace at `v2.14.0`, update each plugin, restore
+   `.claude/settings.json`, and list the plugins' versions. Update Claude Code too
+   (`claude update`): from v2.1.334 it compacts a 1M model near 400K tokens.
+4. **With the `docker` module, run `/adf-dev:dev-env set up`** when it suits the team. It audits the
+   stack and names what the app's Dockerfile needs for the smaller images; until then, nothing breaks.
+
+From v2.13.0 or earlier, one upgrade takes every release since, and each release's own upgrade steps
+still apply.
+
 - **The docker module carries its own rule, and the always-loaded files have room again** ([decision 0119](docs/decisions/0119-a-modules-always-loaded-rule-ships-with-the-module.md)).
   - **Why:** `AGENTS.md` was 10 characters under its budget, and `claude-code.md` with
     `git-workflow.md` 4 under theirs. Every project loaded rules only the docker module's need.
