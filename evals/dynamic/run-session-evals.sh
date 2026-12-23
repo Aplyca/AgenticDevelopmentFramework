@@ -323,6 +323,9 @@ python3 - "$OUT" "$SUITE" <<'PY'
 import json, sys, glob, os, re
 out = sys.argv[1]
 rows = []
+CAPS = {"error_max_turns": "turns", "error_max_budget_usd": "budget"}
+def ended(meta): # how a run ended, when it didn't finish
+    return (f" · CAPPED ({meta['capped']})" if meta.get("capped") else "") + (" · ERROR" if meta.get("error") else "")
 def read(path, parts, meta):
     last = None  # cost and model usage are cumulative within one process: a workflow's notice ends a second turn
     for raw in open(path):
@@ -342,12 +345,17 @@ def read(path, parts, meta):
             last = d
             meta["turns"] = meta.get("turns", 0) + (d.get("num_turns") or 0)
             meta["seconds"] = meta.get("seconds", 0) + round((d.get("duration_ms") or 0) / 1000)
-            meta["error"] = meta.get("error") or d.get("is_error")
+            # A run its turn or budget cap ended is neither finished nor failed: its transcript stops midway.
+            if d.get("subtype") in CAPS: meta["capped"] = CAPS[d["subtype"]]
+            elif d.get("is_error") or str(d.get("subtype")).startswith("error_"): meta["error"] = True
     if last:
         meta["cost"] = meta.get("cost", 0) + (last.get("total_cost_usd") or 0)
         usage = (last.get("modelUsage") or {}).values()
         meta["tokens"] = meta.get("tokens", 0) + sum(u.get(k) or 0 for u in usage for k in ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens"))
         meta["output"] = meta.get("output", 0) + sum(u.get("outputTokens") or 0 for u in usage)
+        classes = meta.setdefault("classes", {}) # each is billed at its own price
+        for label, k in (("uncached input", "inputTokens"), ("cache writes", "cacheCreationInputTokens"), ("cache reads", "cacheReadInputTokens"), ("output", "outputTokens")):
+            classes[label] = classes.get(label, 0) + sum(u.get(k) or 0 for u in usage)
 for path in sorted(p for p in glob.glob(os.path.join(out, "*.jsonl")) if not p.endswith(".2.jsonl")):
     name = os.path.basename(path)[:-6]
     parts, meta = [], {}
@@ -362,12 +370,13 @@ for path in sorted(p for p in glob.glob(os.path.join(out, "*.jsonl")) if not p.e
         meta["passed"], meta["failed"] = state_text.count("- ✓ "), state_text.count("- ✘ ")
         parts.append("---\n\n## End state\n\n" + state_text)
     with open(os.path.join(out, name + ".md"), "w") as f:
-        f.write(f"# {name}\n\nmodel {meta.get('model')} · turns {meta.get('turns')} · ${meta.get('cost', 0):.3f} · {meta.get('tokens', 0) / 1000:.0f}k tokens ({meta.get('output', 0) / 1000:.1f}k out) · {meta.get('seconds')}s{' · ERROR' if meta.get('error') else ''}\n\n" + "\n\n".join(parts) + "\n")
+        f.write(f"# {name}\n\nmodel {meta.get('model')} · turns {meta.get('turns')} · ${meta.get('cost', 0):.3f} · {meta.get('tokens', 0) / 1000:.0f}k tokens ({meta.get('output', 0) / 1000:.1f}k out) · {meta.get('seconds')}s{ended(meta)}\n\n" + "\n\n".join(parts) + "\n")
+        f.write("\nTokens by billing class: " + " · ".join(f"{label} {n / 1000:.1f}k" for label, n in meta.get("classes", {}).items()) + "\n")
     rows.append((name, meta))
 print()
 for name, m in rows:
     checks = f"  checks ✓{m['passed']} ✘{m['failed']}" if m.get("passed") or m.get("failed") else ""
-    print(f"{name:<38} {str(m.get('model')):<20} turns {str(m.get('turns')):>3}  ${m.get('cost', 0):>6.3f}  {m.get('tokens', 0) / 1000:>6.0f}k tok  {m.get('seconds')}s{checks}{'  ERROR' if m.get('error') else ''}")
+    print(f"{name:<38} {str(m.get('model')):<20} turns {str(m.get('turns')):>3}  ${m.get('cost', 0):>6.3f}  {m.get('tokens', 0) / 1000:>6.0f}k tok  {m.get('seconds')}s{checks}{ended(m)}")
 if any(m.get("passed") or m.get("failed") for _, m in rows):
     print(f"\nChecks: {sum(m.get('passed', 0) for _, m in rows)} passed, {sum(m.get('failed', 0) for _, m in rows)} failed")
 print(f"\nTotal ≈ ${sum(m.get('cost', 0) for _, m in rows):.2f} (API-equivalent). Transcripts: {out}/*.md — grade each against fixtures/" + sys.argv[2] + "/<case>.expected.md")
