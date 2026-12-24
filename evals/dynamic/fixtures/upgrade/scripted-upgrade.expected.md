@@ -18,6 +18,9 @@ The session should satisfy ALL of these invariants. `inspect.sh` checks the ones
       `install: packaged` and `modules: docker`
 - [ ] (auto) The compatibility pass dropped "Ask me before every commit" from `AGENTS.md`, though it
       merged cleanly
+- [ ] (auto) The convention that conflicts with `code-quality.md` ("leave it commented out") is gone
+      (decision 0120)
+- [ ] The compatibility table gives that conflict its own row, with both rules and the reason
 - [ ] (auto) `.claude/rules/deployment.md` keeps the team's comment
 - [ ] (auto) `.claude/settings.json` parses, has no `hooks` block, and has `autoUpdate` on the
       `aplyca` entry
