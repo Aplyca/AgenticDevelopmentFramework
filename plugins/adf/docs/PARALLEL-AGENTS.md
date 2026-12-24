@@ -77,7 +77,9 @@ not the desktop app's, so the app's `sync_with_base_branch` tool doesn't reach i
 nothing is left: no uncommitted or unpushed work, no stash, nothing open in `tasks.md`. Then — on the developer's own
 word that it merged, or one yes when the merge was only reported — it stops what the task started, updates the base branch here,
 files or starts the follow-ups the developer keeps, removes the worktree and its branch, and archives the session. If anything is left, it lists it and
-removes nothing.
+removes nothing. When that session is gone, ask another one to close the task up, and name the task:
+it leaves its own worktree first, since Claude Code refuses its git commands in any other checkout,
+and goes back to it after.
 
 **An answer that only reads ends in the main checkout,** and `/adf:wrap-up` closes its session up
 there: it checks what that session left — a stash it made, a command it started, a follow-up it
