@@ -96,7 +96,7 @@ they don't decide their own class. The developer can still move a row to an over
 - "Run `pnpm test` before committing": the command is a fact for § Quick reference; when it runs is
   process the lanes own.
 - "Use the largest model for everything": process. The session's model is the developer's choice
-  (decision 0122), so it goes unless the team records why. A team default is `"model"` in
+  (decision 0123), so it goes unless the team records why. A team default is `"model"` in
   `.claude/settings.json`, not a line.
 - A line that names a person or a team to ask ("check with the data team before touching exports"):
   can't tell. It may be a sensitive area (a fact) or a review rule (an override, with a PDR).

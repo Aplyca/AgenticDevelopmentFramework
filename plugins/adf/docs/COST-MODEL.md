@@ -2,7 +2,7 @@
 
 How to manage AI development costs — tokens and time — in a project that uses this framework. Covers what a session actually costs, the lanes and the effort dials, what each model costs, the agents' models, prompt caching, measuring, cost attribution, and tool integrations.
 
-The framework is opinionated about HOW MUCH process a task gets and HOW to structure context for cache efficiency. It leaves the session's model to the developer (decision 0122), and sets one only for its own agents and workflows. The saving depends on your mix of work — measure it rather than assuming a multiple.
+The framework is opinionated about HOW MUCH process a task gets and HOW to structure context for cache efficiency. It leaves the session's model to the developer (decision 0123), and sets one only for its own agents and workflows. The saving depends on your mix of work — measure it rather than assuming a multiple.
 
 ## Why this matters
 
@@ -81,7 +81,7 @@ raise effort. The dials are independent, so raise the one the intuition points a
 ## The session's model
 
 **The developer chooses it,** in the desktop app's picker, with `/model`, or in their own settings. The
-project sets none, and no skill names one, switches it, or suggests a switch (decision 0122). A team
+project sets none, and no skill names one, switches it, or suggests a switch (decision 0123). A team
 that wants one default for everyone commits `"model"` in `.claude/settings.json`; the picker and
 `/model` still override it for a session.
 

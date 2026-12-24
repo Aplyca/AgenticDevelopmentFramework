@@ -309,7 +309,7 @@ except ValueError as error:
     print(f"invalid JSON: {error}")
     sys.exit(0)
 if "model" in settings:
-    problems.append("it sets a model, which is the developer's choice (0122)")
+    problems.append("it sets a model, which is the developer's choice (0123)")
 for event, entries in settings.get("hooks", {}).items():
     for entry in entries:
         if "command" in entry or not isinstance(entry.get("hooks"), list):
@@ -876,9 +876,9 @@ check_practices() {
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" '^5\. \*\*Ask once' || missing+=("/wrap-up: one yes for the whole close-up (0036)")
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" "unless the developer's own word ended the task" || missing+=("/wrap-up: the developer's own word closes up a merged task with nothing left or to choose (0055)")
     file_contains "$SKILLS_DIR/open-pr/sync.md" '^# Sync — bring the base branch in' || missing+=("/open-pr: the sync procedure lives in the skill (0055)")
-    file_contains "$SKILLS_DIR/triage/SKILL.md" "fit the session's effort to the lane" || missing+=("/triage: fits the session's effort to the lane (0055, 0122)")
+    file_contains "$SKILLS_DIR/triage/SKILL.md" "fit the session's effort to the lane" || missing+=("/triage: fits the session's effort to the lane (0055, 0123)")
     for file in "$REPO_ROOT"/plugins/adf/skills/*/*.md "$REPO_ROOT"/plugins/adf/hooks/*.sh "$SKELETON/AGENTS.md" "$SKELETON/README.md" "$SKELETON"/.claude/rules/*.md; do
-        ! grep -vE '^model: ' "$file" | grep -qiE 'set_session_model|/model (sonnet|opus|haiku|fable)|`(sonnet|opus|fable)`|model: *(<?sonnet|<?opus|<?fable)' || missing+=("${file#"$REPO_ROOT"/}: names or switches the session's model, the developer's choice (0122)")
+        ! grep -vE '^model: ' "$file" | grep -qiE 'set_session_model|/model (sonnet|opus|haiku|fable)|`(sonnet|opus|fable)`|model: *(<?sonnet|<?opus|<?fable)' || missing+=("${file#"$REPO_ROOT"/}: names or switches the session's model, the developer's choice (0123)")
     done
     for name in context-audit spec-drift; do
         frontmatter "$SKILLS_DIR/$name/SKILL.md" | grep -q '^context: fork$' || missing+=("/$name: runs in a forked subagent (0055)")
@@ -914,7 +914,7 @@ check_practices() {
     file_contains "$SKELETON/AGENTS.md" 'the approval authorizes steps 4–7' || missing+=("AGENTS.md: the approval gate authorizes the rest of the full lane (0097)")
     file_contains "$SKILLS_DIR/open-pr/SKILL.md" 'go on to ready with no stop but for a decision' || missing+=("/open-pr: the end of the run the approval authorized (0097)")
     python3 -c 'import json,sys; sys.exit("autoCompactWindow" in json.load(open(sys.argv[1])))' "$SETTINGS" || missing+=("settings.json: sets no autoCompactWindow, so the developer's /autocompact holds (0104)")
-    file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'When the compaction can.t pay back' || missing+=("/write-plan: leaves the compaction out when it can't pay back (0062, 0097, 0122)")
+    file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'When the compaction can.t pay back' || missing+=("/write-plan: leaves the compaction out when it can't pay back (0062, 0097, 0123)")
     file_contains "$REPO_ROOT/plugins/adf/docs/COST-MODEL.md" '^\*\*A phase never moves to another session\*\*' || missing+=("COST-MODEL.md: a phase never moves to another session (0062)")
     file_contains "$SKILLS_DIR/triage/SKILL.md" 'refuses a session.s change to itself' || missing+=("/triage: names the effort menu where the desktop app refuses the change (0062)")
     for file in "$REPO_ROOT"/plugins/adf/skills/*/SKILL.md "$REPO_ROOT"/plugins/adf/docs/*.md "$SKELETON/AGENTS.md" "$SKELETON/.claude/rules/claude-code.md" "$REPO_ROOT/README.md"; do

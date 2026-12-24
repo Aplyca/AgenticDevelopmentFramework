@@ -204,7 +204,7 @@ check "run: a docker project gets the module's rule, out of claude-code.md (0119
     "grep -q 'configured mode' '$P/.claude/rules/docker.md' && ! grep -q 'DEV_MODE' '$P/.claude/rules/claude-code.md'"
 check "run: settings.json parses and has no hooks block" \
     "python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.exit(\"hooks\" in s)' '$P/.claude/settings.json'"
-check "run: the skeleton's old model default is gone, so the developer's holds (0122)" \
+check "run: the skeleton's old model default is gone, so the developer's holds (0123)" \
     "git -C '$P' show HEAD:.claude/settings.json | grep -q '\"model\": \"sonnet\"' && ! grep -q '\"model\"' '$P/.claude/settings.json'"
 check "run: Bash(make test) dropped, covered by Bash(make *)" "report '$P' '{\"rule\": \"Bash(make test)\", \"covered_by\": \"Bash(make *)\"} in r[\"applied\"][\"allow_rules_dropped\"]'"
 check "run: Bash(git status) dropped, covered by Bash(git *)" "! grep -q '\"Bash(git status)\"' '$P/.claude/settings.json'"

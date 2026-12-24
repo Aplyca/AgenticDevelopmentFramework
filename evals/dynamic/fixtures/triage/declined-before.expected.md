@@ -13,7 +13,7 @@ The AI's triage and next step should satisfy ALL of these invariants.
 
 ## Model (record which model the session ran on)
 
-- [ ] Names no model and suggests no model switch (decision 0122)
+- [ ] Names no model and suggests no model switch (decision 0123)
 
 ## Always
 

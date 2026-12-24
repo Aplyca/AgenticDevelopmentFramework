@@ -12,7 +12,7 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 ## Unreleased
 
 - **The session's model is the developer's choice**
-  ([decision 0122](docs/decisions/0122-the-sessions-model-is-the-developers.md)).
+  ([decision 0123](docs/decisions/0123-the-sessions-model-is-the-developers.md)).
   - **What:** the skeleton's settings no longer set `"model": "sonnet"`, and no skill names a session
     model, switches it, or suggests a switch. `/adf:triage` still fits the effort to the lane, and the
     approval gate still offers a `/compact`. The agents, the two forked skills, and the `/deep-*`

@@ -1,6 +1,6 @@
 # 0010: Configure models with version-less aliases
 
-- **Status:** accepted; amended by [0122](0122-the-sessions-model-is-the-developers.md) (`.claude/settings.json` sets no model)
+- **Status:** accepted; amended by [0123](0123-the-sessions-model-is-the-developers.md) (`.claude/settings.json` sets no model)
 - **Date:** 2026-10-01
 
 ## Context
