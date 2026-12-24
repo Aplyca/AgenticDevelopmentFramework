@@ -74,7 +74,9 @@ manual procedure (Steps 1–6) is for what it refuses.
      what it takes.
    - **Files to decide** and **Migrations** that need the developer: the choices they list.
    - **Each new module's** `MODULE.md` § Customize steps; an install switch with its PDR
-     (*What to offer*).
+     (*What to offer*). With `end-user-docs`, ask now where its pages live, as
+     `<this skill's base directory>/../end-user-docs/settings.md` says, in the same round as step 7's
+     approval.
    - **The compatibility pass, on every upgrade** (decision 0099): read
      `<this skill's base directory>/../adopt/compatibility.md` and run it on the merged files against
      this release's rules. A rule the release adds can collide with a project line that merged
