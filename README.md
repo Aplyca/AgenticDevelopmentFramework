@@ -11,7 +11,7 @@ The framework is built on three reinforcing disciplines:
 - **Test-driven development** — every task names the test that proves it; the test is written and **seen failing** before the code that makes it pass, and each task lands as one commit.
 - **Docs-first delivery** — user-facing docs (admin guides, API contracts, end-user copy) are written from the spec and plan before implementation, and deliberately updated when reality shifts — living artifacts, never frozen contracts.
 
-How much of that a change gets follows its risk, not its size: a precise fix goes through a fast lane and is proved by a test, and the full spec flow is kept for changes with something to decide. The model follows the work the same way — Sonnet for well-specified work, Opus for judgment.
+How much of that a change gets follows its risk, not its size: a precise fix goes through a fast lane and is proved by a test, and the full spec flow is kept for changes with something to decide.
 
 Works with Claude Code natively; supports Antigravity, GitHub Copilot, Codex, Aider, and Windsurf via the [AGENTS.md](https://agents.md) standard, and Gemini CLI through a settings file that points it there.
 
@@ -21,10 +21,10 @@ Most of what's here was proven in real client projects first — some built on t
 
 - **Spec folders** — `specs/NNN-<slug>/` with `spec.md` (the multi-perspective WHAT and WHY), `plan.md` (constitution check, change surface, test strategy, documentation plan, assumptions), and `tasks.md` (one task per commit, each naming its test, plus recorded gate results). Change requests amend the same folder. ([Process](skeleton/specs/README.md) · [Spec model](plugins/adf/docs/SPEC-MODEL.md))
 - **Three lanes — ceremony follows risk, not size** — fast (a precise change, proved by a test), careful (a risk area: plus its checklist, and the risky part named for the developer's test), and full (something to decide: the spec-driven flow). `/triage` states the lane before the first edit, the developer can always raise it, and sensitive areas are configuration, enforced by a hook. ([Lanes](skeleton/specs/README.md#lanes--how-much-process-a-change-gets) · [why](docs/decisions/0011-lanes-ceremony-follows-risk.md))
-- **The model follows the work** — `sonnet` when the task has a clear spec and a way to check the result (the fast and careful lanes, bug fixes, reviews, implementing an approved plan), `opus` for judgment (the full lane's spec and plan, a bug that resists diagnosis). Version-less aliases throughout; `/triage` names the model, and agents carry their own. ([Choosing a model](plugins/adf/docs/COST-MODEL.md#choosing-between-sonnet-and-opus) · [why](docs/decisions/0012-choose-the-model-by-the-work.md))
+- **The session's model is yours** — no skill picks, switches, or suggests one; triage sets the effort by lane. The framework sets models only for its own agents and `/deep-*` workflows, by version-less aliases. ([The session's model](plugins/adf/docs/COST-MODEL.md#the-sessions-model) · [why](docs/decisions/0123-the-sessions-model-is-the-developers.md))
 - **One approval gate on the change surface** (full lane) — after the plan, before any code: scope, the files and layers the change touches, and every assumption, signed off by a human.
 - **21 workflow skills** — triage, spec, plan, tests, docs, implement, review, commit, draft PR, the stakeholder update, handoff, wrap-up after the merge, decision records, context and drift audits, feedback to the framework, and more — plus `/dispatch` with the `parallel-agents` module, `/dev-env` with `docker`, `/e2e` with `e2e`, `/unit` with `unit`, `/track-time` with `time-tracking`, and `/end-user-docs` with `end-user-docs`. ([Catalog](docs/SKILLS-REFERENCE.md))
-- **8 specialized agents**, each on the model its work needs — reviewers on `sonnet`; `@spec-analyzer` (which adversarially checks a spec folder before the gate) and `@architect` on `opus`. ([Catalog](docs/AGENTS-REFERENCE.md))
+- **8 specialized agents**, each with its own model — reviewers on `sonnet`; `@spec-analyzer` (which adversarially checks a spec folder before the gate) and `@architect` on `opus`. ([Catalog](docs/AGENTS-REFERENCE.md))
 - **4 dynamic workflows** — `/deep-review`, `/deep-spec-analysis`, `/deep-context-audit`, `/deep-drift-sweep`: deterministic multi-agent fan-outs whose findings are independently verified or cross-checked, each step on a pinned model.
 - **Guardrail hooks and permissions** — the rules that must hold every time are configuration, not prose. Eleven hooks tell each session its checkout, branch, and spec folder; name the session after its task; say when the branch's pull request merged (offer `/wrap-up`) or closed; remind the agent once to state the triage before its first edit or branch; stop the first edit in each sensitive area once, to confirm the lane; keep the main checkout edit-free when it's the hub (parallel-agents) and approve a session's move into its worktree; let a tracker update that only moves a task's status pass without a prompt; block `--no-verify`, commits and pushes on protected branches, and a pull request that isn't a draft; block hand-edits to generated files and existing migrations; and report undeclared env vars. Commits, the work branch's push, its draft pull request, and marking it ready once the agent's own tests pass run without a prompt; merging or reviewing a pull request, releases, and `gh api` writes ask a human first. `.env` files are never read. ([Hooks](plugins/adf/hooks/README.md))
 - **9 engineering standards** — code quality (including "write almost no comments"), testing (with test tiers — `@smoke` ⊂ `@critical` ⊂ regression — and feature suites), security, git workflow, plus customizable architecture, UI/UX, deployment, performance, observability.
@@ -268,9 +268,9 @@ flowchart TD
     task(["A task: a request, a tracker link, a bug report"]) --> triage["/triage<br/>reads the task in full, looks for prior work,<br/>states deliverable · kind · lane · model<br/>before any branch or file;<br/>names the session, moves a tracker task to in progress"]
     dev(["The developer: 'full lane on this' · 'just a quick fix'"]) -.->|raising is always honored;<br/>lowering keeps a risk checklist| triage
     triage -->|asks for an answer| answer["Investigate read-only and deliver the answer<br/>no lane · no spec · no environment"]
-    triage -->|precise request, nothing to decide,<br/>no risk trigger| fast["FAST lane<br/>sonnet"]
-    triage -->|the same, in a risk area<br/>or a sensitive area| careful["CAREFUL lane<br/>sonnet, high effort"]
-    triage -->|something to decide| full["FULL lane<br/>opus up to the gate"]
+    triage -->|precise request, nothing to decide,<br/>no risk trigger| fast["FAST lane"]
+    triage -->|the same, in a risk area<br/>or a sensitive area| careful["CAREFUL lane<br/>high effort"]
+    triage -->|something to decide| full["FULL lane<br/>high effort up to the gate"]
     triage -->|a bug, cause unknown| debug["/diagnose<br/>then the lane the fix needs"]
     fast -.->|the diff grows, a trigger appears,<br/>or no test can prove it| careful
     careful -.->|something to decide| full
@@ -298,7 +298,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph decide["Decide — opus"]
+    subgraph decide["Decide"]
         spec["/write-spec<br/>spec.md: every role's requirements,<br/>questions answered in Clarifications"]
         plan["/write-plan<br/>plan.md: change surface, test strategy, docs plan<br/>tasks.md: one task per commit"]
         analyzer["@spec-analyzer<br/>adversarial check of the folder"]
@@ -308,7 +308,7 @@ flowchart TD
     end
     gate -->|approved| speccommit["spec: commit"]
     speccommit --> docs
-    subgraph build["Build — sonnet, same session, no stop"]
+    subgraph build["Build — same session, no stop"]
         docs["/write-docs<br/>pre-implementable docs first"]
         writetest["/implement, one task at a time<br/>write its test · watch it fail"]
         writecode["Write the code · watch it pass"]
@@ -372,7 +372,7 @@ flowchart TD
     prod -->|yes| hotfix["Careful lane, without delay<br/>root cause · regression test · fix · ship<br/>backfill the spec after"]
     prod -->|no| clear{"Cause clear?"}
     clear -->|yes| fastfix["Fast lane<br/>regression test fails · fix · it passes · /commit"]
-    clear -->|no| debug["/diagnose — a command that fails on the bug,<br/>ranked hypotheses, the root cause<br/>sonnet; opus after two disproven hypotheses"]
+    clear -->|no| debug["/diagnose — a command that fails on the bug,<br/>ranked hypotheses, the root cause"]
     debug --> fix{"The fix…"}
     fix -->|restores documented behavior| fastfix
     fix -->|touches a risk area| carefulfix["Careful lane"]
@@ -381,23 +381,23 @@ flowchart TD
 
 ### Which workflow for which situation
 
-| Situation | Lane and workflow | Model | Playbook |
-|---|---|---|---|
-| Typo, copy, version bump, dev tooling; a precise adjustment the requester already decided; a bug with a clear cause | **Fast** — one-line triage → the test first, seen failing → edit → green → `/commit`; a light `CR N` when it changes recorded behavior | `sonnet` | [Change request § Light or full?](docs/scenarios/change-request.md#light-or-full) |
-| The same, in a risk area or a sensitive area | **Careful** — fast + the area's checklist, `@security-reviewer` for authorization, personal data, or payments, and the risky part named in the pull request | `sonnet`, high effort | [Lanes](skeleton/specs/README.md#lanes--how-much-process-a-change-gets) |
-| New feature, unclear requirement, a design choice, cross-layer work | **Full** — `/write-spec` → `/write-plan` → **approval gate** → `/write-docs` → `/implement` (one red → green commit per task) → the agent's local check → `/open-pr`, which runs `/review` first | `opus` up to the gate; then `sonnet`, in the same session, with no stop | [newsletter-signup example](docs/examples/newsletter-signup/README.md) |
-| Change request with something to decide | **Full** — `/write-spec` amends the folder as `CR N` → the same gate and loop, for the delta only, on a fresh branch | as the full lane | [Change request](docs/scenarios/change-request.md) · [example](docs/examples/newsletter-topics/README.md) |
-| Bug, cause unknown | `/diagnose` → then the lane the fix needs: regression test (red) → fix (green) → `/commit` | `sonnet`; `opus` after two disproven hypotheses | [Debugging](docs/scenarios/debugging.md) |
-| Production is broken | **Careful**, without delay — root cause → regression test → fix → draft PR → ship; then backfill the spec folder | `sonnet`, high effort | [Hotfix](docs/scenarios/hotfix.md) |
-| Refactor | `/refactor`: characterization tests first, one green `refactor:` commit per step; full lane or an ADR for a structure others must follow | `sonnet` | [Refactor](docs/scenarios/refactor.md) |
-| Investigation, impact analysis, estimate | No lane — `/triage` → the answer, where the task asks for it | `sonnet`; `opus` for architecture-level questions | [Answer-only task](docs/scenarios/answer-only-task.md) |
-| The requester needs an update on a task | The ticket is for business communication with stakeholders — a ClickUp task, a GitHub or GitLab issue — and the pull request for technical communication with the developer. The task's status follows the work on its own, forward only: `/triage` moves it to in progress, `/open-pr` to in review, `/wrap-up` to delivered once the change is live; the statuses between are yours. `/stakeholder-update` writes the message at four moments — started (the problem as understood, the outcome, what's out, and outside the full lane the solution), planned (the full lane's approved solution, shown at the gate), in review (the preview, what to test, screenshots of a change people see, the pull request for reference — drafted when the pull request is ready, posted on your word once you've reviewed it), and delivered — or when you ask ("update the client"). For the task's followers, by no name, each adding only what's new, every claim verified: the started and delivered updates post on their own, the planned one on the gate's approval, the review update on your word, through the project's tracker tool, are read back, and are shown to you; anything that asks the requester for something posts only on your yes to the exact text and the assignee — never on the pull request | `sonnet` | [Tracker integration](skeleton/docs/TRACKER-INTEGRATION.md) |
-| Logging the time a task took — at a milestone or after the merge (`time-tracking` module) | `/track-time` — one entry per outcome (a milestone, a completed task, value delivered), in whole hours: the AI-assisted time (the sessions plus the work outside them), a senior developer's estimate without AI, and a midpoint set by the activities, each described by what the outcome delivered, in business terms; you pick one number per entry, and only the approved entries go to the tracker | `sonnet` | [time-tracking module](modules/time-tracking/MODULE.md) |
-| Stakeholders (users, editors, administrators) need a guide to a feature, in the doc tool they read (`end-user-docs` module) | `/end-user-docs` — the feature's end-user page, drafted before implementation where end users can't see it and published once it ships; you approve each page's exact text | `sonnet` | [end-user-docs module](modules/end-user-docs/MODULE.md) |
-| Passing work on — a teammate, another machine, a fresh session | `/handoff` — the state committed to the record first, then a short message of pointers to it | session model | [Skills catalog](docs/SKILLS-REFERENCE.md) |
-| A change to how the team works | `/record-decision` → a PDR in `docs/process/` | `sonnet` | — |
-| Several tasks at once | Each task in its own session and worktree (`parallel-agents` module): a new session per task, which triages it and moves to the task's worktree under `.claude/worktrees/` with `/dispatch`; another task gets a new session, a one-click task chip in the desktop app | per task | [Parallel agents](docs/scenarios/parallel-agents.md) |
-| High stakes or a broad sweep | `/deep-review`, `/deep-spec-analysis`, `/deep-context-audit`, `/deep-drift-sweep` | each agent its own | [Skills catalog](docs/SKILLS-REFERENCE.md) |
+| Situation | Lane and workflow | Playbook |
+|---|---|---|
+| Typo, copy, version bump, dev tooling; a precise adjustment the requester already decided; a bug with a clear cause | **Fast** — one-line triage → the test first, seen failing → edit → green → `/commit`; a light `CR N` when it changes recorded behavior | [Change request § Light or full?](docs/scenarios/change-request.md#light-or-full) |
+| The same, in a risk area or a sensitive area | **Careful** — fast + the area's checklist, `@security-reviewer` for authorization, personal data, or payments, and the risky part named in the pull request | [Lanes](skeleton/specs/README.md#lanes--how-much-process-a-change-gets) |
+| New feature, unclear requirement, a design choice, cross-layer work | **Full** — `/write-spec` → `/write-plan` → **approval gate** → `/write-docs` → `/implement` (one red → green commit per task) → the agent's local check → `/open-pr`, which runs `/review` first | [newsletter-signup example](docs/examples/newsletter-signup/README.md) |
+| Change request with something to decide | **Full** — `/write-spec` amends the folder as `CR N` → the same gate and loop, for the delta only, on a fresh branch | [Change request](docs/scenarios/change-request.md) · [example](docs/examples/newsletter-topics/README.md) |
+| Bug, cause unknown | `/diagnose` → then the lane the fix needs: regression test (red) → fix (green) → `/commit` | [Debugging](docs/scenarios/debugging.md) |
+| Production is broken | **Careful**, without delay — root cause → regression test → fix → draft PR → ship; then backfill the spec folder | [Hotfix](docs/scenarios/hotfix.md) |
+| Refactor | `/refactor`: characterization tests first, one green `refactor:` commit per step; full lane or an ADR for a structure others must follow | [Refactor](docs/scenarios/refactor.md) |
+| Investigation, impact analysis, estimate | No lane — `/triage` → the answer, where the task asks for it | [Answer-only task](docs/scenarios/answer-only-task.md) |
+| The requester needs an update on a task | The ticket is for business communication with stakeholders — a ClickUp task, a GitHub or GitLab issue — and the pull request for technical communication with the developer. The task's status follows the work on its own, forward only: `/triage` moves it to in progress, `/open-pr` to in review, `/wrap-up` to delivered once the change is live; the statuses between are yours. `/stakeholder-update` writes the message at four moments — started (the problem as understood, the outcome, what's out, and outside the full lane the solution), planned (the full lane's approved solution, shown at the gate), in review (the preview, what to test, screenshots of a change people see, the pull request for reference — drafted when the pull request is ready, posted on your word once you've reviewed it), and delivered — or when you ask ("update the client"). For the task's followers, by no name, each adding only what's new, every claim verified: the started and delivered updates post on their own, the planned one on the gate's approval, the review update on your word, through the project's tracker tool, are read back, and are shown to you; anything that asks the requester for something posts only on your yes to the exact text and the assignee — never on the pull request | [Tracker integration](skeleton/docs/TRACKER-INTEGRATION.md) |
+| Logging the time a task took — at a milestone or after the merge (`time-tracking` module) | `/track-time` — one entry per outcome (a milestone, a completed task, value delivered), in whole hours: the AI-assisted time (the sessions plus the work outside them), a senior developer's estimate without AI, and a midpoint set by the activities, each described by what the outcome delivered, in business terms; you pick one number per entry, and only the approved entries go to the tracker | [time-tracking module](modules/time-tracking/MODULE.md) |
+| Stakeholders (users, editors, administrators) need a guide to a feature, in the doc tool they read (`end-user-docs` module) | `/end-user-docs` — the feature's end-user page, drafted before implementation where end users can't see it and published once it ships; you approve each page's exact text | [end-user-docs module](modules/end-user-docs/MODULE.md) |
+| Passing work on — a teammate, another machine, a fresh session | `/handoff` — the state committed to the record first, then a short message of pointers to it | [Skills catalog](docs/SKILLS-REFERENCE.md) |
+| A change to how the team works | `/record-decision` → a PDR in `docs/process/` | — |
+| Several tasks at once | Each task in its own session and worktree (`parallel-agents` module): a new session per task, which triages it and moves to the task's worktree under `.claude/worktrees/` with `/dispatch`; another task gets a new session, a one-click task chip in the desktop app | [Parallel agents](docs/scenarios/parallel-agents.md) |
+| High stakes or a broad sweep | `/deep-review`, `/deep-spec-analysis`, `/deep-context-audit`, `/deep-drift-sweep` | [Skills catalog](docs/SKILLS-REFERENCE.md) |
 
 ### Effort, model, and cost
 
@@ -412,25 +412,19 @@ a fast-lane edit there.
 **Model and cost.** A session costs roughly *calls × context*. The big levers are the lane, one task
 per session, short tool output, and the model:
 
-- **Sonnet or Opus?** Does the task have a clear spec and a way to check the result? `sonnet`. Does
-  it need judgment — deciding what to build, an ambiguous or long-horizon change, a bug that resists
-  two hypotheses? `opus`.
-- **Switch where it's cheap.** Each model has its own prompt cache, so a switch re-reads the whole
-  conversation: switch when the session starts, right after triage, or at the approval gate — in
-  the same session; a task's phases never move to another one. After approval the agent goes on
-  without a stop; a developer who wants the cheaper run compacts and picks Sonnet before approving
-  (`/write-plan` steps 9 and 12).
-- **Effort before model.** The default for well-specified work, `/effort high` for harder or longer
-  work; `xhigh` and `max` make Sonnet think longer and cost more.
-- **Check the picker.** The project sets `"model": "sonnet"`, but the desktop app's model picker and
-  `/model` decide per session — and Claude Code's own default is Opus.
+- **The model is your choice,** in the picker or with `/model`: the project sets none, and the agent
+  suggests none. Each model has its own prompt cache, so a switch re-reads the whole conversation; it
+  costs least when the session starts or right after triage.
+- **Effort follows the lane.** The default for the fast lane, high for the careful lane and the full
+  lane's spec and plan.
+- **After approval the agent goes on without a stop,** in the same session; a developer who wants the
+  cheaper run compacts before approving (`/write-plan` steps 9 and 12).
 - **Keep Claude Code current.** From v2.1.334, a conversation on a 1M model compacts near 400K
   tokens instead of near the full window. The project sets no window, so `/autocompact` is yours:
   `/autocompact 300k` compacts sooner.
 
 [`COST-MODEL.md`](plugins/adf/docs/COST-MODEL.md) has the measured numbers and what to look for in
-a costly session; Claude Code's `/usage` shows what yours costs. In the routing evals, Sonnet triaged as accurately
-as Opus at about half the cost.
+a costly session; Claude Code's `/usage` shows what yours costs.
 
 What holds in every workflow: agents implement and review; humans decide. Nothing leaves the
 machine unless a human asks — except the work branch's push and its draft pull request after the

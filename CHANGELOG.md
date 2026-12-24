@@ -11,6 +11,25 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **The session's model is the developer's choice**
+  ([decision 0123](docs/decisions/0123-the-sessions-model-is-the-developers.md)).
+  - **What:** the skeleton's settings no longer set `"model": "sonnet"`, and no skill names a session
+    model, switches it, or suggests a switch. `/adf:triage` still fits the effort to the lane, and the
+    approval gate still offers a `/compact`. The agents, the two forked skills, and the `/deep-*`
+    workflows keep their models.
+  - **Where:** `skeleton/.claude/{settings.json,rules/claude-code.md}`, `skeleton/README.md`,
+    `plugins/adf/skills/{triage,write-plan,implement,diagnose,handoff,spec-workflow}/SKILL.md`,
+    `plugins/adf/skills/adopt/compatibility.md`,
+    `plugins/adf/hooks/triage-first.sh`, `plugins/adf/docs/COST-MODEL.md`, the guides, scenarios, and
+    examples, the triage eval cases, and `evals/static/{check-skills,test-upgrade}.sh`.
+
+  **Upgrade impact:**
+  - **Merge:** `.claude/settings.json` loses `"model": "sonnet"`, so sessions start on each developer's
+    own default. Claude Code's is Opus, at twice Sonnet's price per token: a team that wants Sonnet for
+    everyone puts the line back. A project that set another model gets a conflict to resolve: keep its
+    line. `.claude/rules/claude-code.md`'s lanes table has an Effort column in place of Model.
+  - **Overwrite (committed install):** the skills, the hook, and `docs/COST-MODEL.md`.
+
 - **`/adf:wrap-up` closes up another task from a session in its own worktree** ([#227](https://github.com/aplyca/AgenticDevelopmentFramework/issues/227)).
   - **Why:** asked to close up a merged task whose session was gone, a session that `/adf:dispatch` had
     moved into a different task's worktree ran the steps from there. Claude Code refuses such a

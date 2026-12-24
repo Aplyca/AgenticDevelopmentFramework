@@ -49,11 +49,8 @@ goes in the final report and the pull request.
    `Full lane — specs/007-newsletter-signup/, approved; implementing T003 next`. In a compacted
    conversation, re-read this `SKILL.md` before going on: the summary keeps where the run stood, not
    these steps.
-2. **Mind the model.** Implementing an approved plan is well-specified work — `sonnet` handles it.
-   On Opus, switch the way the gate does (`/adf:write-plan` step 12): set Sonnet yourself where the
-   client allows it; otherwise keep the model, say so in one line, and go on. Never stop for a switch
-   or a compaction, and never start another session for it. Keep Opus for a task that turns out
-   genuinely hard.
+2. **Stay in this session, on its model.** Never stop for a compaction or a model switch, and never
+   start another session for this phase.
 3. **Run the tests the task touches** to know the baseline — a run as small as its question
    (`.claude/rules/testing.md` § Tiers and feature suites). Widen it — neighboring suites, a tier,
    the whole suite — when the task calls for it: shared code, configuration, a migration, or a

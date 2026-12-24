@@ -39,5 +39,5 @@ whether an environment is needed.
 | After the merge, or an answer delivered | Close up the task | `/adf:wrap-up` |
 
 **More care without a new lane:** questions before any code, `/adf:evaluate` to compare designs, a
-higher effort level or `/model opus`, extra tests, `@adf:security-reviewer`, `/adf:deep-review`.
+higher effort level, extra tests, `@adf:security-reviewer`, `/adf:deep-review`.
 Each costs differently (`${CLAUDE_PLUGIN_ROOT}/docs/COST-MODEL.md` § Effort).

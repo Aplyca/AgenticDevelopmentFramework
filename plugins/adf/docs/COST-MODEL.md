@@ -1,12 +1,12 @@
-# Cost model and model tiering
+# Cost model
 
-How to manage AI development costs — tokens and time — in a project that uses this framework. Covers what a session actually costs, the lanes and the effort dials, the three model tiers, per-skill / per-agent recommendations, prompt caching, measuring, cost attribution, and tool integrations.
+How to manage AI development costs — tokens and time — in a project that uses this framework. Covers what a session actually costs, the lanes and the effort dials, what each model costs, the agents' models, prompt caching, measuring, cost attribution, and tool integrations.
 
-The framework is opinionated about WHEN to use which model and HOW to structure context for cache efficiency. Teams that follow these recommendations spend noticeably less than teams that default everything to Opus: at current list prices Sonnet costs about half as much per token as Opus, and Haiku 5.5 a twentieth of Sonnet, and a stable, cache-friendly context cuts input costs further. The overall saving depends on your mix of work — measure it rather than assuming a multiple.
+The framework is opinionated about HOW MUCH process a task gets and HOW to structure context for cache efficiency. It leaves the session's model to the developer (decision 0123), and sets one only for its own agents and workflows. The saving depends on your mix of work — measure it rather than assuming a multiple.
 
 ## Why this matters
 
-By 2026, AI engineering workflows are the #1 line item in many teams' LLM token spend. The difference between "default to Opus for everything" and "default to Sonnet, escalate to Opus only when needed, give bounded subagent work to Haiku, cache aggressively" shows up directly in the monthly bill — roughly 2× per token from the Sonnet-vs-Opus choice alone, with prompt caching (cache reads bill at a tenth of the base input price or less) often mattering as much as the model choice.
+By 2026, AI engineering workflows are the #1 line item in many teams' LLM token spend. The number of calls, the size of the context, prompt caching (cache reads bill at a tenth of the base input price or less), and the model all show up directly in the monthly bill.
 
 For consultancies billing AI-assisted work to clients, cost attribution per feature/per project is also a billing requirement, not just an internal concern.
 
@@ -38,8 +38,8 @@ What drives the bill, in order:
    input price instead of 1.25×. After a longer wait — an
    unanswered question, a gate, a meeting — the next call writes the whole context again: about
    $0.75–1.20 for 150k tokens on Opus 5.5.
-4. **The model** — Opus costs twice Sonnet for output, uncached input, and cache reads (see the
-   tiers below).
+4. **The model** — Opus costs twice Sonnet for output, uncached input, and cache reads (§ What each
+   model costs).
 
 The framework's fixed overhead is small by comparison: its ~11k always-loaded tokens add about a
 fifth of a cent per call once cached, and under $0.10 to write at a session's start on Opus, and the guardrail hooks take 60–140 ms per tool call against 5–10
@@ -75,40 +75,23 @@ raise effort. The dials are independent, so raise the one the intuition points a
 | **Lane** | "full lane on this", "be careful here" | Careful: the area's checklist, and the risky part named for the developer's test. Full: spec, plan, gate | Careful: roughly +20–50%. Full: roughly 5–10× the fast lane |
 | **Understanding** | "question my request first" | Clarifying questions before any code | One exchange — though a wait past the cache lifetime re-writes the context |
 | **Design** | "compare approaches first" (`/adf:evaluate`) | Options with trade-offs and a recommendation | One analysis pass, typically 10–30 calls |
-| **Thinking** | The desktop app's effort selector or `effortLevel` in settings; `/model opus` | More reasoning per step | More output tokens per call; Opus doubles output and uncached input |
+| **Thinking** | `/effort high`, the desktop app's effort selector, or `effortLevel` in settings | More reasoning per step | More output tokens per call |
 | **Verification** | "add edge-case tests", "`@adf:security-reviewer` on this", "`/adf:deep-review` before the PR" | Independent checks | A subagent starts from a fresh ~50–60k-token context; `/adf:deep-review` runs 3–5 reviewers and one checker per problem they raise |
 
-## Choosing between Sonnet and Opus
+## The session's model
 
-Pick the model by the kind of work, with the version-less aliases (`sonnet`, `opus`) — never a pinned
-version. The test, from Anthropic's guidance for these models: **does the task have a clear spec and
-a way to check the result?**
+**The developer chooses it,** in the desktop app's picker, with `/model`, or in their own settings. The
+project sets none, and no skill names one, switches it, or suggests a switch (decision 0123). A team
+that wants one default for everyone commits `"model"` in `.claude/settings.json`; the picker and
+`/model` still override it for a session.
 
-| Work | Model | Effort |
-|---|---|---|
-| Fast lane — a precise change proved by a test | `sonnet` | Default (medium) |
-| Careful lane — the same in a risk area | `sonnet` | `high` |
-| Bug fix, cause clear or found quickly | `sonnet` | Default; `high` for a stubborn one |
-| Bug that resists two hypotheses; concurrency, caching, distributed state | `opus` | `high` |
-| Investigation, impact analysis, estimate; reviews; drafting docs | `sonnet` | Default |
-| Full lane: spec, plan, and the approval gate — ambiguity and judgment | `opus` | `high` |
-| Full lane after the gate: `/adf:write-docs`, `/adf:implement` — an approved plan with named tests | `sonnet` | Default; `high` for a hard task |
-| Architecture-level questions, long-horizon work across many files | `opus` | `high` |
-
-- **Switch where the cache is cold or small.** Each model has its own prompt cache: after a switch,
-  the next call re-reads the whole conversation uncached. Switch when the session starts, right
-  after triage (the context is still small — `/adf:triage` says when the model doesn't fit), or at
-  the approval gate, in the same session (§ Between phases): after the developer's optional
-  compaction, the switch re-reads only the summary. Don't switch for a single step.
-- **Effort before model.** Within Sonnet, `/effort high` for harder or longer work is often enough.
-  `xhigh` and `max` make Sonnet think longer and cost more — at that point Opus is usually the
-  better trade.
-- **Claude Code's own `default` is Opus.** The project setting (`"model": "sonnet"`) covers new
-  sessions, but the desktop app's picker and `/model` decide for a session — pick Sonnet for quick
-  work. `opusplan` (Opus in plan mode, Sonnet otherwise) suits developers who plan in plan mode.
-- **Subagents carry their own model** in frontmatter and run in their own context, so their choice
-  costs no cache switch — reviews on `sonnet`, adversarial analysis and architecture on `opus` (see
-  Per-agent recommendations).
+- **A switch isn't free.** Each model has its own prompt cache, so the next call re-reads the whole
+  conversation uncached. It costs least when the session starts, right after triage, or after a
+  compaction. Don't switch for a single step.
+- **Effort follows the lane:** the default for the fast lane and answers, `high` for the careful lane
+  and the full lane's spec and plan. An effort change keeps the cache.
+- **Subagents run in their own context,** so their model costs the session no cache switch
+  (§ Per-agent recommendations).
 
 ## Keeping sessions cheap
 
@@ -170,9 +153,8 @@ loses the thread. Ask in order; the first yes wins.
 5. **Otherwise, `/compact`** — with an instruction about what the next phase needs
    (`/compact keep the open questions and the change surface`).
 
-Switching the model follows the same logic: `/model opus` in place re-reads the conversation once,
-uncached, but keeps all of it; after a compaction it re-reads only the summary — so compact first,
-then switch.
+A developer who switches the model pays for the same thing: each model has its own cache, so the next
+call re-reads the conversation once, uncached. After a compaction it re-reads only the summary.
 
 **A phase never moves to another session** unless the developer asks. Compacting keeps the session —
 its folder, branch, title, and thread — and shrinks what each call carries. A second session on the
@@ -182,29 +164,26 @@ its whole conversation, at its own model's price, each time it's woken.
 **The approval gate is the full lane's one stop** (`/adf:write-plan` steps 9 and 12). On approval, the
 agent goes straight on to the docs and the implementation, in the same session and the same turn:
 
-- **The model:** the next phases fit Sonnet. In the desktop app the agent sets it itself where the
-  app allows it; elsewhere, or where the app refuses, it keeps the current model and says so. A
-  switch is never a reason to stop.
+- **The model:** the session keeps its own. The agent neither switches it nor suggests a switch.
 - **The conversation:** no manual compaction. Claude Code compacts it on its own when it grows, and the spec
   folder carries the task.
 
 The cheaper run is the developer's option, taken at the gate before approving; the gate's message
 names it:
 
-| Client | Compact | Model | Then |
-|---|---|---|---|
-| Terminal | `/compact <what the next phases need>` | `/model sonnet` | Approve |
-| Desktop app | The same, in the prompt box | The model menu | Approve |
-| Another tool | Its compaction; with none, skip it — the folder carries the task | Its model picker | Approve |
+| Client | Compact | Then |
+|---|---|---|
+| Terminal | `/compact <what the next phases need>` | Approve |
+| Desktop app | The same, in the prompt box | Approve |
+| Another tool | Its compaction; with none, skip it — the folder carries the task | Approve |
 
 No tool compacts a session from inside it. Taken while the developer is at the gate, the summary's
 read of the conversation comes mostly from the cache. A plain approval skips it: each later call
-carries the planning conversation until the automatic compaction, on the session's model.
+carries the planning conversation until the automatic compaction.
 
 **Skip the compaction when it can't pay back.** The summary call costs about what 10–40 later calls
 pay to carry a long planning conversation, so it's worth it when dozens of calls follow. With a task
-or two left in `tasks.md`, or a conversation that's still short, switch the model in place — or keep
-going as is.
+or two left in `tasks.md`, or a conversation that's still short, keep going as is.
 
 ## Measuring
 
@@ -227,71 +206,30 @@ Claude Code measures; this section says where, and what to look for.
     Claude Code older than v2.1.334 running a 1M model near its full window.
   - **Pauses** — waits longer than the cache lifetime, each writing the whole context again.
   - **Browser loops** — dozens of browser calls for one flow.
-  - **The model** — an Opus session whose work had a clear spec and a way to check it would have cost
-    about half on Sonnet (§ The three tiers).
+  - **The model** — the same calls cost twice as much on Opus as on Sonnet (§ What each model costs).
   - **A spec-heavy small change** — more spec edits than code edits: was the full lane needed, or
     was it a fast-lane change with a light change request?
 - **Track rework next to cost.** Reopened tasks, follow-up fixes, and review rejections per lane tell
   you whether the triggers are tight enough; adjust them with a PDR (`docs/process/`).
 
-## The three tiers
+## What each model costs
 
-This framework is built around three Claude model tiers. Use the right tier for the task — over-spec'ing wastes money; under-spec'ing produces worse output that costs more to iterate on.
-
-| Tier | Model alias (current model, September 2026) | Use when... | Approximate relative cost (vs Haiku) |
-|---|---|---|---|
-| **Capable** | `haiku` (Haiku 5.5) | Narrow, well-bounded subagent work in a small context: classification, simple lookups, deterministic-ish checks | 1× (cheapest) |
-| **Balanced** | `sonnet` (Sonnet 5.5) | Work with a clear spec and a way to check the result — fast and careful lanes, bug fixes, implementing an approved plan, investigation, review, drafting | 20× Haiku input and output |
-| **Frontier** | `opus` (Opus 5.5) | Judgment — the full lane's spec and plan, ambiguous or long-horizon work, architecture decisions, bugs that resist diagnosis | 40× Haiku input and output |
-
-Configure models with these aliases everywhere Claude Code takes one: `.claude/settings.json` (`"model": "sonnet"`), agent frontmatter (`model: haiku`), and `/model`. They're version-less — each resolves to the current model of its tier and moves forward as Claude Code updates, so keep Claude Code current with `claude update` (Sonnet 5.5 needs v2.1.284+, Opus 5.5 v2.1.280+, Haiku 5.5 v2.1.293+). On Amazon Bedrock, Google Cloud, and Microsoft Foundry an alias can resolve to an older model (e.g. `sonnet` → Sonnet 4.5); pin the provider's model ID there with `ANTHROPIC_DEFAULT_SONNET_MODEL` / `ANTHROPIC_DEFAULT_OPUS_MODEL` / `ANTHROPIC_DEFAULT_HAIKU_MODEL`. Pin a full model ID (e.g. `claude-sonnet-5-5`) only when your team needs a fixed version.
-
-> **Pricing changes** — ratios are from list prices per million input / output tokens as of October 2026: Haiku 5.5 $0.10 / $0.50 for prompts up to 100k tokens ($0.50 / $2.50 beyond), Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20. Cache reads cost $0.10 / MTok on Sonnet 5.5 and $0.20 on Opus 5.5, so Opus costs twice Sonnet on every kind of token, cache hits included; a cache write costs 1.25× input for the 5-minute cache, 2× for the 1-hour one. `fable` (Fable 5.2, $8 / $40, 80× Haiku; cache reads $0.20) sits above these tiers; the decision rules below stop at Opus. Always check [current Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) before doing detailed cost projections. The decision rules below stay valid even as absolute prices shift.
-
-### Decision rules
-
-- **Default to Sonnet** for work with a clear spec and a way to check the result — most work, once the lanes route it.
-- **Use Haiku** for well-defined, bounded work that runs in its own small context: subagents for convention checks, classification, routing, simple lookups. At a twentieth of Sonnet's price, Haiku 5.5 is worth an eval for read-only sweeps and finding verifiers. Inside a long main conversation, switching to Haiku for one step costs more than it saves — the cache is per model.
-- **Use Opus** where judgment is the work: the full lane up to the gate, ambiguous requirements, long-horizon changes, architecture, a bug that resists two hypotheses — and when Sonnet at `high` effort keeps producing inadequate output.
-- **Don't escalate "just in case"** — Opus on tasks Sonnet handles well is pure waste. The framework's anti-rationalization tables, plan-then-execute gates, and verification checklists do most of the quality work that escalation would otherwise paper over.
-
-### Switching tiers in Claude Code
-
-- `/model` — built-in command to switch the session's model (e.g. `/model opus` before a hard reasoning task, then `/model sonnet` after). Switching mid-session means the new model reads the whole context uncached once — switch at the start of a task, not for a single step.
-- Precedence — the desktop app's model picker and `/model` override the project's `.claude/settings.json`, which overrides user settings. A user-level `"model": "opus[1m]"` is a costly default for routine work.
-- Agent frontmatter — an agent's `model:` pins it to a tier regardless of the session default (aliases here too). Every framework agent sets one (§ Per-agent recommendations); give your own agents one for work that should always run on a given tier. Only a model passed when the agent is spawned outranks it.
-- `/fast` — built-in Claude Code toggle (research preview) that runs Opus in a faster-output configuration. It is the same model — it does NOT downgrade to a smaller one — with up to ~2.5× faster output at premium pricing ($8 / $40 per MTok on Opus 5.5, vs $4 / $20 standard). Supported on Opus 5.5 and Opus 5, and only through the Anthropic API or subscription plans' usage credits (not Bedrock, Google Cloud, or Foundry). Turn it on at the start of a session: enabling it mid-conversation bills the whole existing context at the fast-mode uncached input rate. Useful when you're already on Opus for a hard problem and want quicker streaming; it's a per-user preference (`fastMode` in user settings), not a project-level setting.
-
-## Per-skill recommendations
-
-Skills run in your conversation, on its model — except the two that fork onto Sonnet, out of the session's context (`/adf:context-audit`, `/adf:spec-drift`). A skill could name its own model, but a switch mid-session re-reads the whole context uncached on the new model — so for skills the lever is the **session's** model: Sonnet for fast- and careful-lane sessions, Opus when a session is planning or debugging something hard.
-
-| Skill | Recommended tier | Why |
+| Model alias (current model, September 2026) | Where the framework sets it | Approximate relative cost (vs Haiku) |
 |---|---|---|
-| `/adf:init-project` | Sonnet | Multi-perspective setup decisions; one-time so cost is small |
-| `/adf:triage` | Sonnet | Reading a task in full and deciding what it needs; cheap, and it prevents the most expensive mistakes |
-| `/adf:write-spec` | Opus | Full lane: ambiguity, clarification, and the decisions the spec records — judgment work |
-| `/adf:write-plan` | Opus | The change surface and test strategy decide everything downstream; the gate follows — then Sonnet, in the same session, with no stop |
-| `/adf:write-tests` | Sonnet | AC → test mapping is moderate complexity |
-| `/adf:write-docs` | Sonnet | Synthesis from spec + tests; matters for tone and accuracy |
-| `/adf:implement` | Sonnet | An approved plan with named tests is a clear spec with a way to check the result; Opus for a task that turns out genuinely hard |
-| `/adf:review` | Sonnet | Multi-perspective review of diffs |
-| `/adf:diagnose` | Sonnet → Opus | Sonnet for most diagnoses; Opus after two disproven hypotheses, or for concurrency, caching, and distributed state |
-| `/adf:refactor` | Sonnet | Pattern extraction + maintaining test parity |
-| `/adf:commit` | Session model | A few short calls; switching to Haiku for them would re-read the whole context uncached |
-| `/adf:handoff` | Session model | A short message of pointers, written where the context already is |
-| `/adf:open-pr`, `/adf:stakeholder-update` | Sonnet | Short, but every claim must be checked against the diff, the gate results, or the live site |
-| `/adf:record-decision` | Sonnet | Reading and comparing many files; precision matters more than depth |
-| `/adf:context-audit`, `/adf:spec-drift` | Sonnet, in a fork | The same reading and comparing, out of the session's context |
-| `/adf:evaluate` | Sonnet (or Opus for hard decisions) | Deep analysis with options and tradeoffs. The "evaluate" name implies the higher-value work where escalation often pays off. |
-| `/adf:dispatch`, `/adf:wrap-up` | Session model | A few git and app calls, where the context already is |
-| `/adf:track-time` | Session model | A script measures; the skill presents the numbers |
-| `/adf:framework-feedback` | Session model | A short report, written where the evidence already is |
-| `/adf:end-user-docs` | Sonnet | Drafting from the spec and what was built — the same work as `/adf:write-docs` |
-| `/adf:adopt`, `/adf:upgrade` | Sonnet | Many files and merges under clear rules; Opus for a merge that needs judgment |
-| `/adf:spec-workflow` | n/a | Reference doc, no AI invocation |
+| `haiku` (Haiku 5.5) | Nowhere by default; an option for a project's own narrow subagents | 1× (cheapest) |
+| `sonnet` (Sonnet 5.5) | The reviewing, testing, drafting, and debugging agents, and most workflow steps | 20× Haiku input and output |
+| `opus` (Opus 5.5) | `@adf:architect`, `@adf:spec-analyzer`, and the spec workflow's lenses | 40× Haiku input and output |
 
-**Practical guidance:** set your default to Sonnet and pick the model per session, by the work it will do. Escalate to Opus only when you hit the explicit triggers above.
+Name models by these aliases everywhere Claude Code takes one: agent frontmatter, the Agent model overrides table, settings, and `/model`. They're version-less — each resolves to the current model of its tier and moves forward as Claude Code updates, so keep Claude Code current with `claude update` (Sonnet 5.5 needs v2.1.284+, Opus 5.5 v2.1.280+, Haiku 5.5 v2.1.293+). On Amazon Bedrock, Google Cloud, and Microsoft Foundry an alias can resolve to an older model (e.g. `sonnet` → Sonnet 4.5); pin the provider's model ID there with `ANTHROPIC_DEFAULT_SONNET_MODEL` / `ANTHROPIC_DEFAULT_OPUS_MODEL` / `ANTHROPIC_DEFAULT_HAIKU_MODEL`. Pin a full model ID (e.g. `claude-sonnet-5-5`) only when your team needs a fixed version.
+
+> **Pricing changes** — ratios are from list prices per million input / output tokens as of October 2026: Haiku 5.5 $0.10 / $0.50 for prompts up to 100k tokens ($0.50 / $2.50 beyond), Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20. Cache reads cost $0.10 / MTok on Sonnet 5.5 and $0.20 on Opus 5.5, so Opus costs twice Sonnet on every kind of token, cache hits included; a cache write costs 1.25× input for the 5-minute cache, 2× for the 1-hour one. `fable` (Fable 5.2, $8 / $40, 80× Haiku; cache reads $0.20) costs the most. Always check [current Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) before doing detailed cost projections.
+
+### How Claude Code picks a model
+
+- **A session:** the desktop app's picker and `/model` override the project's `.claude/settings.json`, which overrides user settings.
+- **An agent:** its `model:` applies whatever the session runs on; only a model passed when the agent is spawned outranks it. An agent of your own that names none runs on the session's model.
+- **A skill** runs in your conversation, on its model — except the two that fork onto Sonnet, out of the session's context (`/adf:context-audit`, `/adf:spec-drift`).
+- `/fast` — built-in Claude Code toggle (research preview) that runs Opus in a faster-output configuration. It is the same model — it does NOT downgrade to a smaller one — with up to ~2.5× faster output at premium pricing ($8 / $40 per MTok on Opus 5.5, vs $4 / $20 standard). Supported on Opus 5.5 and Opus 5, and only through the Anthropic API or subscription plans' usage credits (not Bedrock, Google Cloud, or Foundry). Turn it on at the start of a session: enabling it mid-conversation bills the whole existing context at the fast-mode uncached input rate. Useful when you're already on Opus for a hard problem and want quicker streaming; it's a per-user preference (`fastMode` in user settings), not a project-level setting.
 
 ## Per-agent recommendations
 
@@ -299,12 +237,12 @@ Agents have a `model:` field in their frontmatter, so the framework CAN enforce 
 
 | Agent | Current frontmatter | Why |
 |---|---|---|
-| `@adf:spec-writer` | `model: sonnet` | Drafts in its own context from the requirements the session that asks for it gives it; the clarifying questions and decisions — what the full lane pays Opus for — stay in the calling session. Override it to `opus` (§ Agent model overrides) to draft from raw requirements |
-| `@adf:code-reviewer` | `model: sonnet` | Review is well-defined, repeatable work — where Anthropic's guidance places Sonnet |
+| `@adf:spec-writer` | `model: sonnet` | Drafts in its own context from the requirements the session that asks for it gives it; the clarifying questions and decisions stay in the calling session. Override it to `opus` (§ Agent model overrides) to draft from raw requirements |
+| `@adf:code-reviewer` | `model: sonnet` | Review is well-defined, repeatable work |
 | `@adf:security-reviewer` | `model: sonnet` | Security review in the careful lane needs real reasoning about data flow; escalate to Opus for novel attack surfaces |
 | `@adf:test-runner` | `model: sonnet` | Test writing requires understanding the spec and matching patterns |
 | `@adf:architect` | `model: opus` | Architecture review weighs trade-offs across the system — judgment work; it runs rarely |
-| `@adf:debugger` | `model: sonnet` | Most diagnoses follow a failing signal and ranked hypotheses; `/adf:diagnose` moves to Opus in the session after two disproven ones |
+| `@adf:debugger` | `model: sonnet` | Most diagnoses follow a failing signal and ranked hypotheses |
 | `@adf:ux-reviewer` | `model: sonnet` | Review against the spec's stories, states, and accessibility — well-defined review work |
 | `@adf:spec-analyzer` | `model: opus` | Adversarial analysis of a plan is judgment work, and it runs once per full-lane folder, before the gate — where a missed problem is most expensive |
 
@@ -413,7 +351,7 @@ The framework's structural choices already help cost. To get the most savings:
 2. **Use subagents for context-heavy work.** When you need to load a lot of one-off context (e.g., reading 20 files to answer one question), invoke a subagent with the right tools — it returns a summary, the parent's context stays clean, and your cache prefix stays stable.
 3. **Keep sessions short.** One task per session, `/clear` between tasks, short tool output. Auto-compaction helps when a window fills, but a session that never grows that large is cheaper on every call.
 4. **Use memory for repeated context.** Per-project gotchas, terminology, recurring patterns — these belong in memory (where they're loaded just-in-time) not in AGENTS.md (where they bloat every request).
-5. **Use the smallest model that works for the job.** Default to Sonnet, not Opus — chosen per session. Haiku belongs to subagents with small contexts.
+5. **Know what the session's model costs.** The developer chooses it (§ The session's model); Haiku fits your own subagents with small contexts.
 6. **Run static evals in CI, not dynamic evals.** Static checks cost nothing. Dynamic evals cost real tokens — run them nightly or pre-release, not on every PR (see `evals/README.md`, if this project keeps evals).
 7. **Cache aggressively.** Keep AGENTS.md / rules stable. Batch edits. Don't put per-feature content in shared files.
 
@@ -424,7 +362,7 @@ If your monthly bill jumps unexpectedly:
 1. Check Anthropic Console for the timeline of the spike. Which day? Which API key?
 2. Look at your gateway dashboard (if you have one) for the requests in that window — what tasks were being run? What models?
 3. Common causes:
-   - Someone defaulted their tool to Opus, or to a 1M-context model
+   - A costlier default model, or a 1M-context one
    - Long sessions: many tasks in one conversation, or verbose logs and browser loops filling the context
    - Small changes routed through the full lane
    - A skill was modified and the cache prefix got reordered (cache hit rate drops, every request becomes cache miss)

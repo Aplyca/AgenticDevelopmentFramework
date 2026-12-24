@@ -46,4 +46,4 @@ if [ -z "$(printf '%s' "$replies" | tr -d '[:space:]')" ]; then
 else
   seen="none of your replies in this session holds a triage — a lane (fast, careful, or full) or a 'Triage —' heading — so the developer has seen none — what you decided while thinking isn't shown to anyone"
 fi
-block "$seen. Before $change, write the triage as your next message. For a small change, one line: 'Fast lane — <the request in your words>; done when <check>; files: <list>; model: <sonnet|opus>' — then run it again; this reminder shows once."
+block "$seen. Before $change, write the triage as your next message. For a small change, one line: 'Fast lane — <the request in your words>; done when <check>; files: <list>' — then run it again; this reminder shows once."
