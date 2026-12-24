@@ -26,8 +26,9 @@ relies on that to wait for CI (0070).
 - **`/adf:open-pr` starts one background command when it marks a pull request ready for review**
   (`merge-watch.md`). It asks the host every two minutes and ends when the pull request merges or
   closes. A draft can't merge, so it has none.
-- **Its end brings the session back:** merged, to `/adf:wrap-up`'s check and its one yes; closed, to ask
-  whether the task is dropped.
+- **Its end informs the session, and no more:** the pull request merged, or closed. The agent decides
+  what's next (0124). `/adf:wrap-up` still describes when it applies, and still asks before it removes
+  anything.
 - **The hook goes,** with its settings `PR_STATE` and `PR_WATCH_HOURS`. No hook asks the host about a
   pull request.
 

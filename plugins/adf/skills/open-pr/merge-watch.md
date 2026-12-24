@@ -16,15 +16,9 @@ It asks the host every two minutes for a day, and costs no model call until it e
 request: a later push or a refresh doesn't start another while it runs. It isn't part of the local
 environment, so stopping that at ready leaves it running. Don't check on it or mention it on later turns.
 
-**When it ends, act on what it says:**
-
-- **`MERGED`** — the work is upstream: run `/adf:wrap-up`, which checks what's left and asks once
-  before it removes anything. Not when the developer put the task on hold or asked to keep the session.
-- **`CLOSED`** — it isn't upstream: ask the developer whether the task is dropped. If it is,
-  `/adf:wrap-up` closes it up and keeps the branch on origin.
-- **`OPEN`, after the day** — start it again, and say nothing.
-- **`unknown`** — the CLI couldn't answer: say so in a line, and that the developer's "merged" closes
-  the task up.
+**Its last line only informs you:** the pull request is `MERGED` or `CLOSED`. Decide what's next from
+where the task stands. Still `OPEN` after the day, start it again and say nothing; `unknown` means the
+CLI couldn't answer, so say that.
 
 It ends with the session. In one resumed later on a pull request that is ready and still open, start
 it again the next time the pull request comes up.
