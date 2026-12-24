@@ -1113,6 +1113,11 @@ check_practices() {
     grep -q '"matcher": "EnterWorktree|mcp__ccd_directory__change_directory"' "$SETTINGS" || missing+=("settings.json: approve-worktree-move answers EnterWorktree too (0085)")
     file_contains "$SKILLS_DIR/dispatch/SKILL.md" 'Move this session into it\*\* with `EnterWorktree`' || missing+=("/dispatch: the session moves with EnterWorktree, in the desktop app too (0085)")
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" '`ExitWorktree` with `keep`' || missing+=("/wrap-up: a session that entered its worktree leaves it before the main checkout's git steps (0085)")
+    # Closing up another task from a worktree the session entered: it leaves that worktree first, and isn't archived (#227).
+    file_contains "$SKILLS_DIR/wrap-up/SKILL.md" "Another task's:" && file_contains "$SKILLS_DIR/wrap-up/SKILL.md" 'another-task\.md` before step 2' \
+        || missing+=("/wrap-up: step 1 sends a close-up of another task to another-task.md before any read (#227)")
+    file_contains "$SKILLS_DIR/wrap-up/another-task.md" '`ExitWorktree` with `keep` before any git command' && file_contains "$SKILLS_DIR/wrap-up/another-task.md" 'Step 6\.6, the archive:\*\* skip it' \
+        || missing+=("/wrap-up another-task.md: leaves the entered worktree first, and doesn't archive this session (#227)")
     # A status-only tracker update needs no prompt (0076): the hook, its settings, and the rule that keeps the call status-only.
     grep -q 'approve-status-move.sh' "$SETTINGS" || missing+=("settings.json: approve-status-move hook (0076)")
     file_contains "$HOOKS_DIR/config.sh" '^APPROVE_STATUS_MOVE=""' || missing+=("config.sh: APPROVE_STATUS_MOVE, empty in the skeleton (0076)")

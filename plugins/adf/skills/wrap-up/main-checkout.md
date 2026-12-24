@@ -17,9 +17,8 @@ change it took went to a worktree, whose session wraps it up. Close it up as an 
 - **The ending** is `The answer is delivered`, or, with no task of its own,
   `Nothing is left in this session`.
 
-A worktree whose session is gone is removed from here with `adf-worktree-rm <branch>`, only when
-the developer asks, and after telling them what the project's `STOP_CMD` deletes with it, as step 5
-says: the docker module's deletes the worktree's volumes and the data in them.
+A finished task whose session is gone is closed up from here too, only when the developer names it:
+`another-task.md`, beside this file, says how.
 
 Before the report, check:
 
