@@ -11,6 +11,25 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf-connect:connect` knows Google Analytics.**
+  - **What:** the catalog has Google's official server (the `analytics-mcp` package), for a property's
+    reports, key events, and custom dimensions. Google hosts no endpoint, so it's the catalog's first
+    server that runs on each developer's machine, at a pinned version and without `--allow-write`:
+    - **A service account that sees this property alone,** which each developer impersonates. The
+      server has no option that names a property, so its credentials are the scope. They stay in a
+      file outside the repository, with its path in a `${VARIABLE}` named after the project.
+    - **Ten read tools on the allow list;** the three that write prompt.
+    - **A live site's property** takes the developer's yes, written down.
+  - **Where:** `plugins/adf-connect/skills/connect/{SKILL.md,google-analytics.md}` (the profile in a
+    reference file, read only when the service is Google Analytics), `vercel.md` beside them (Vercel's
+    profile, unchanged, moved out of `SKILL.md` to keep it under 19,000 bytes), and the service lists in
+    `README.md`, `docs/SKILLS-REFERENCE.md`, `plugins/adf-connect/{README.md,.claude-plugin/plugin.json}`,
+    `.claude-plugin/marketplace.json`.
+
+  **Upgrade impact:**
+  - **None:** the skill runs from the plugin, and nothing in the skeleton or a module changes. A
+    project connects it by running `/adf-connect:connect google-analytics`.
+
 ## v2.14.0 — 2026-12-23 — Reviews check correctness, and the framework drops what Claude Code already does
 
 A minor release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): nothing stops working
