@@ -1,6 +1,6 @@
 # 0123: The session's model is the developer's choice
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0124](0124-rules-state-outcomes.md)
 - **Date:** 2026-12-24
 - **Supersedes:** [0012](0012-choose-the-model-by-the-work.md) for the session's model
 - **Amends:** [0010](0010-model-aliases.md), [0055](0055-lean-context-and-acting-model-routing.md),

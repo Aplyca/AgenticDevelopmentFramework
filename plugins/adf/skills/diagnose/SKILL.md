@@ -45,7 +45,7 @@ it fail, and go on to the fix.
    each cut, until every remaining piece is needed for the failure. A smaller reproduction leaves
    fewer suspects, and it becomes the regression test.
 
-5. **Rank 3–5 hypotheses before testing any.** Trace from the symptom backwards to find candidates,
+5. **Rank the hypotheses before testing any.** Trace from the symptom backwards to find candidates,
    and write each as a prediction that could prove it wrong: "if X is the cause, changing Y makes the
    signal pass." Show the ranked list to the developer — they may know which to rule out — and carry
    on without waiting for an answer. When the hypotheses sit in different layers — the client, the
@@ -97,7 +97,7 @@ it fail, and go on to the fix.
 |---|---|
 | "I think I know what's wrong, let me just fix it" | Guessing causes whack-a-mole debugging. Diagnose first, fix second. A wrong fix hides the real cause. |
 | "I'll read the code until I spot it" | Without a failing signal you can't tell a fix from a coincidence. Get the signal first — when the cause is plain, the regression test is the signal. |
-| "My first hypothesis is good enough" | The first plausible idea anchors you. Ranking three to five makes you name what would prove each one wrong. |
+| "My first hypothesis is good enough" | The first plausible idea anchors you. Ranking the alternatives makes you name what would prove each one wrong. |
 | "I'll log everything and search the output" | Everything printed stays in the conversation and is paid for on every later call. Log at the boundary between two hypotheses, tagged. |
 | "Let me add a try/catch to handle this error" | Catching an error is not fixing it. The root cause still exists and will surface elsewhere. |
 | "It works now after my change, so the bug is fixed" | Coincidental fixes are dangerous. Verify that your explanation accounts for ALL symptoms, not just the one you noticed. |
@@ -108,7 +108,7 @@ it fail, and go on to the fix.
 
 - You have a theory and no command that fails on this bug
 - Your signal fails for a reason other than the reported symptom — that's a different bug
-- You've been investigating for more than 10 minutes without narrowing down — step back and re-read the error message literally
+- Your probes have stopped narrowing it down — step back and re-read the error message literally
 - The fix involves adding code but you haven't identified what's wrong — you're patching symptoms, not fixing causes
 - Multiple unrelated things seem broken — you may be on the wrong branch, missing dependencies, or have a stale cache
 - The error message doesn't match the code you're reading — check you're looking at the right file/version

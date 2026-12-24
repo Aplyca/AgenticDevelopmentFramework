@@ -99,7 +99,7 @@ behavior change. For a one-line fix (a renamed field), `/adf:implement` folds it
 - The plan lists no pre-implementable docs but you're about to write one.
 - A doc describes internal architecture or code paths — that belongs in `plan.md`, an ADR, or `docs/reference/`.
 - A doc describes a UI element or behavior no AC or planned test covers — the spec is missing an AC, or you're speculating.
-- More than ~3 doc files for one feature.
+- A doc no reader of this change needs.
 
 ## Verification
 

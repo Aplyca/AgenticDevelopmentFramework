@@ -21,10 +21,10 @@ Most of what's here was proven in real client projects first — some built on t
 
 - **Spec folders** — `specs/NNN-<slug>/` with `spec.md` (the multi-perspective WHAT and WHY), `plan.md` (constitution check, change surface, test strategy, documentation plan, assumptions), and `tasks.md` (one task per commit, each naming its test, plus recorded gate results). Change requests amend the same folder. ([Process](skeleton/specs/README.md) · [Spec model](plugins/adf/docs/SPEC-MODEL.md))
 - **Three lanes — ceremony follows risk, not size** — fast (a precise change, proved by a test), careful (a risk area: plus its checklist, and the risky part named for the developer's test), and full (something to decide: the spec-driven flow). `/triage` states the lane before the first edit, the developer can always raise it, and sensitive areas are configuration, enforced by a hook. ([Lanes](skeleton/specs/README.md#lanes--how-much-process-a-change-gets) · [why](docs/decisions/0011-lanes-ceremony-follows-risk.md))
-- **The session's model is yours** — no skill picks, switches, or suggests one; triage sets the effort by lane. The framework sets models only for its own agents and `/deep-*` workflows, by version-less aliases. ([The session's model](plugins/adf/docs/COST-MODEL.md#the-sessions-model) · [why](docs/decisions/0123-the-sessions-model-is-the-developers.md))
+- **The session's model and effort are yours** — no skill picks or switches a model, and triage only suggests an effort. The framework sets models only for its own agents and `/deep-*` workflows, by version-less aliases. ([The session's model](plugins/adf/docs/COST-MODEL.md#the-sessions-model) · [why](docs/decisions/0123-the-sessions-model-is-the-developers.md))
 - **One approval gate on the change surface** (full lane) — after the plan, before any code: scope, the files and layers the change touches, and every assumption, signed off by a human.
 - **21 workflow skills** — triage, spec, plan, tests, docs, implement, review, commit, draft PR, the stakeholder update, handoff, wrap-up after the merge, decision records, context and drift audits, feedback to the framework, and more — plus `/dispatch` with the `parallel-agents` module, `/dev-env` with `docker`, `/e2e` with `e2e`, `/unit` with `unit`, `/track-time` with `time-tracking`, and `/end-user-docs` with `end-user-docs`. ([Catalog](docs/SKILLS-REFERENCE.md))
-- **8 specialized agents**, each with its own model — reviewers on `sonnet`; `@spec-analyzer` (which adversarially checks a spec folder before the gate) and `@architect` on `opus`. ([Catalog](docs/AGENTS-REFERENCE.md))
+- **6 specialized agents**, each with its own model — reviewers on `sonnet`; `@spec-analyzer` (which adversarially checks a spec folder before the gate) and `@architect` on `opus`. ([Catalog](docs/AGENTS-REFERENCE.md))
 - **4 dynamic workflows** — `/deep-review`, `/deep-spec-analysis`, `/deep-context-audit`, `/deep-drift-sweep`: deterministic multi-agent fan-outs whose findings are independently verified or cross-checked, each step on a pinned model.
 - **Guardrail hooks and permissions** — the rules that must hold every time are configuration, not prose. Eleven hooks tell each session its checkout, branch, and spec folder; name the session after its task; say when the branch's pull request merged (offer `/wrap-up`) or closed; remind the agent once to state the triage before its first edit or branch; stop the first edit in each sensitive area once, to confirm the lane; keep the main checkout edit-free when it's the hub (parallel-agents) and approve a session's move into its worktree; let a tracker update that only moves a task's status pass without a prompt; block `--no-verify`, commits and pushes on protected branches, and a pull request that isn't a draft; block hand-edits to generated files and existing migrations; and report undeclared env vars. Commits, the work branch's push, its draft pull request, and marking it ready once the agent's own tests pass run without a prompt; merging or reviewing a pull request, releases, and `gh api` writes ask a human first. `.env` files are never read. ([Hooks](plugins/adf/hooks/README.md))
 - **9 engineering standards** — code quality (including "write almost no comments"), testing (with test tiers — `@smoke` ⊂ `@critical` ⊂ regression — and feature suites), security, git workflow, plus customizable architecture, UI/UX, deployment, performance, observability.
@@ -269,8 +269,8 @@ flowchart TD
     dev(["The developer: 'full lane on this' · 'just a quick fix'"]) -.->|raising is always honored;<br/>lowering keeps a risk checklist| triage
     triage -->|asks for an answer| answer["Investigate read-only and deliver the answer<br/>no lane · no spec · no environment"]
     triage -->|precise request, nothing to decide,<br/>no risk trigger| fast["FAST lane"]
-    triage -->|the same, in a risk area<br/>or a sensitive area| careful["CAREFUL lane<br/>high effort"]
-    triage -->|something to decide| full["FULL lane<br/>high effort up to the gate"]
+    triage -->|the same, in a risk area<br/>or a sensitive area| careful["CAREFUL lane<br/>high effort suggested"]
+    triage -->|something to decide| full["FULL lane<br/>high effort suggested up to the gate"]
     triage -->|a bug, cause unknown| debug["/diagnose<br/>then the lane the fix needs"]
     fast -.->|the diff grows, a trigger appears,<br/>or no test can prove it| careful
     careful -.->|something to decide| full
@@ -415,8 +415,8 @@ per session, short tool output, and the model:
 - **The model is your choice,** in the picker or with `/model`: the project sets none, and the agent
   suggests none. Each model has its own prompt cache, so a switch re-reads the whole conversation; it
   costs least when the session starts or right after triage.
-- **Effort follows the lane.** The default for the fast lane, high for the careful lane and the full
-  lane's spec and plan.
+- **So is the effort.** Triage suggests high for the careful lane and the full lane's spec and plan,
+  and leaves the setting to you.
 - **After approval the agent goes on without a stop,** in the same session; a developer who wants the
   cheaper run compacts before approving (`/write-plan` steps 9 and 12).
 - **Keep Claude Code current.** From v2.1.334, a conversation on a 1M model compacts near 400K
@@ -459,7 +459,7 @@ skeleton/                 Portable project skeleton — the layer an adopting re
                           infrastructure/, getting-started/
 
 plugins/adf/              The source of the framework's machinery, written by hand: 21 workflow skills,
-                          8 agents, 4 dynamic workflows, 12 guardrail hooks, the reference docs
+                          6 agents, 4 dynamic workflows, 12 guardrail hooks, the reference docs
                           (SPEC-MODEL, COST-MODEL, MEMORY-STRATEGY, MCP-INTEGRATION, PROSE-PATTERNS,
                           PARALLEL-AGENTS),
                           the process modules' skills, the installer (/adf:adopt, :upgrade), and bin/

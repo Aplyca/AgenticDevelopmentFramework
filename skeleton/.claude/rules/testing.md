@@ -84,8 +84,6 @@ A run costs time as well as tokens, so each one waits for its point:
 
 - **A slow run never follows every task** — a whole file of end-to-end tests, a feature suite, a
   tier. When it fails at a phase's end, the task commits, one per task, show where it broke.
-- **Keep output short:** a quiet or dot reporter, failures only, `| tail -n 40`. Everything a command
-  prints stays in the conversation and is paid for on every later call.
 - **End-to-end and browser checks** run when the change touches that flow or the developer asks —
   locally first, then, for a browser check, on the pull request's preview once it deploys
   (`AGENTS.md` § Delivery rules). The end-to-end suite runs only locally. The human QC on the preview

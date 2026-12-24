@@ -49,7 +49,7 @@ projects.
 | [0035](0035-move-into-the-worktree-without-a-prompt.md) | A dispatched session moves into its task's worktree without a prompt | accepted; amended by 0085 |
 | [0036](0036-wrap-up-after-the-merge.md) | After the merge, a task's session wraps itself up with one yes | accepted; amended by 0055, 0061, 0067 |
 | [0037](0037-end-to-end-tests.md) | End-to-end tests follow a specification: Playwright in `e2e/`, against the checkout's own stack | accepted; amended 2026-10-16 |
-| [0038](0038-fewer-prompts-for-tasks-and-local-git.md) | Allow broadly, ask by name: make, docker, git, and gh | accepted; amended by 0074, 0077, 0078, 0088 |
+| [0038](0038-fewer-prompts-for-tasks-and-local-git.md) | Allow broadly, ask by name: make, docker, git, and gh | accepted; amended by 0074, 0077, 0078, 0088, 0124 |
 | [0039](0039-check-locally-then-on-the-preview.md) | An agent checks a change locally first, then on the pull request's preview | accepted; amended by 0045, 0047, 0070, 0072 |
 | [0040](0040-workers-move-out-of-the-apps-worktree.md) | A worker that starts in the desktop app's worktree moves to the task's worktree beside the main checkout | accepted; amended by 0042, 0083, 0085 |
 | [0041](0041-the-pin-updates-every-machine.md) | The pinned marketplace auto-updates, and an upgrade names the commands for each machine | accepted; amended by 0090 |
@@ -66,7 +66,7 @@ projects.
 | [0052](0052-production-build-in-the-configured-mode.md) | A production-like run is the optional `make prod` task, in the configured mode (docker module) | accepted |
 | [0053](0053-stakeholder-updates-at-three-moments.md) | The requester hears at three moments — started, in review, delivered — on the tracker task, on a yes, never on the pull request | accepted; amended by 0059, 0064, 0073, 0100, 0101 |
 | [0054](0054-found-along-the-way.md) | What an agent finds along the way is reported and routed — never dropped, never fixed in passing | accepted; refined by 0080; amended by 0082 |
-| [0055](0055-lean-context-and-acting-model-routing.md) | The always-loaded files carry rules, not procedures; triage fits the session's model; the developer's "merged" closes up | accepted; amended by 0062, 0065, 0123 |
+| [0055](0055-lean-context-and-acting-model-routing.md) | The always-loaded files carry rules, not procedures; triage fits the session's model; the developer's "merged" closes up | accepted; amended by 0062, 0065, 0123, 0124 |
 | [0056](0056-the-running-app-in-claude-desktops-browser.md) | Claude Desktop's Browser lists each checkout's running web services — those `compose.yaml` labels — from an untracked `.claude/launch.json` that `make up` and `adf-worktree-new` keep | accepted; point 9 superseded by 0060 |
 | [0057](0057-read-only-profiles-for-connected-services.md) | `/connect` carries fixed read-only profiles for Vercel and Contentful, denies reads that return secrets, and leaves GitHub to `gh` | accepted; refined by 0068 |
 | [0058](0058-test-tiers-and-feature-suites-with-vitest.md) | Tests run by tier and by feature suite; Vitest is the preferred engine for unit and integration tests | accepted; amended by 0069, 0103 |
@@ -132,7 +132,8 @@ projects.
 | [0120](0120-the-frameworks-rule-wins-a-conflict-case-by-case.md) | When a project rule conflicts with a framework rule, `/adf:upgrade` and `/adf:adopt` apply the framework's by default and evaluate each case: it applies, both hold once narrowed, or the project's stays for a reason that holds today; a constitution principle is amended in its own pull request | accepted |
 | [0121](0121-a-task-delivered-in-parts.md) | A task delivered in parts lists them in each part's spec (`parts:`), tells its followers as each part goes live, and is delivered with the last one; an end-user page is published once every part it describes is live | accepted |
 | [0122](0122-where-end-user-pages-live-is-settled-first.md) | Where end-user pages live is settled when the `end-user-docs` module is added: a guide is a page of the doc its readers already use, a draft goes where the team chose, and a new doc is created only when the developer names it | accepted |
-| [0123](0123-the-sessions-model-is-the-developers.md) | The session's model is the developer's: the skeleton sets none, and no skill names, switches, or suggests one; triage still fits the effort to the lane; the agents' and `/deep-*` workflows' models stay until an eval shows Claude chooses well without them | accepted |
+| [0123](0123-the-sessions-model-is-the-developers.md) | The session's model is the developer's: the skeleton sets none, and no skill names, switches, or suggests one; triage still fits the effort to the lane; the agents' and `/deep-*` workflows' models stay until an eval shows Claude chooses well without them | accepted; amended by 0124 |
+| [0124](0124-rules-state-outcomes.md) | Rules state outcomes and the project's own facts, and leave the method to the model: general practice, limits with no reason, and two wrapper agents go; triage suggests an effort and never sets it; the workflow doesn't change | accepted |
 
 Changes that follow from these records are listed, with their upgrade impact, in
 [`CHANGELOG.md`](../../CHANGELOG.md).

@@ -88,8 +88,8 @@ that wants one default for everyone commits `"model"` in `.claude/settings.json`
 - **A switch isn't free.** Each model has its own prompt cache, so the next call re-reads the whole
   conversation uncached. It costs least when the session starts, right after triage, or after a
   compaction. Don't switch for a single step.
-- **Effort follows the lane:** the default for the fast lane and answers, `high` for the careful lane
-  and the full lane's spec and plan. An effort change keeps the cache.
+- **Effort is the developer's choice too.** Triage suggests `high` for the careful lane and the full
+  lane's spec and plan, and never sets it (decision 0124). An effort change keeps the cache.
 - **Subagents run in their own context,** so their model costs the session no cache switch
   (§ Per-agent recommendations).
 
@@ -123,8 +123,8 @@ that wants one default for everyone commits `"model"` in `.claude/settings.json`
     in chat, which skill was running, and the path-scoped rules until a matching file is read. So
     write a decision where it lasts (the spec, `plan.md`, the pull request) before a compaction can
     take it.
-- **Keep output short.** Quiet test reporters, `| tail -n 40`, reading the lines you need. A log
-  printed once is paid for on every later call.
+- **Keep output small** (`AGENTS.md` § Working economically). A log printed once is paid for on every
+  later call.
 - **Targeted tests while iterating, the full gate once** (`.claude/rules/testing.md` § Verification
   budget).
 - **Browser checks walk the changed flow, not the site.** The local check and the preview walk
@@ -237,10 +237,8 @@ Agents have a `model:` field in their frontmatter, so the framework CAN enforce 
 
 | Agent | Current frontmatter | Why |
 |---|---|---|
-| `@adf:spec-writer` | `model: sonnet` | Drafts in its own context from the requirements the session that asks for it gives it; the clarifying questions and decisions stay in the calling session. Override it to `opus` (§ Agent model overrides) to draft from raw requirements |
 | `@adf:code-reviewer` | `model: sonnet` | Review is well-defined, repeatable work |
 | `@adf:security-reviewer` | `model: sonnet` | Security review in the careful lane needs real reasoning about data flow; escalate to Opus for novel attack surfaces |
-| `@adf:test-runner` | `model: sonnet` | Test writing requires understanding the spec and matching patterns |
 | `@adf:architect` | `model: opus` | Architecture review weighs trade-offs across the system — judgment work; it runs rarely |
 | `@adf:debugger` | `model: sonnet` | Most diagnoses follow a failing signal and ranked hypotheses |
 | `@adf:ux-reviewer` | `model: sonnet` | Review against the spec's stories, states, and accessibility — well-defined review work |

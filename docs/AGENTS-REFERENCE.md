@@ -1,6 +1,6 @@
 # Agents reference
 
-The Agentic Development Framework ships eight specialized agents, whose source is the `adf` plugin's `plugins/adf/agents/` ([decision 0028](decisions/0028-plugins-are-the-source.md)). A packaged project loads them from the plugin, as `@adf:agent-name`; a committed one keeps copies in `.claude/agents/`, which `scripts/build-committed.py` writes, and invokes them with `@agent-name`. All agents are generic — they learn project specifics from the project's `AGENTS.md` and `.claude/rules/` at runtime.
+The Agentic Development Framework ships six specialized agents, whose source is the `adf` plugin's `plugins/adf/agents/` ([decision 0028](decisions/0028-plugins-are-the-source.md)). A packaged project loads them from the plugin, as `@adf:agent-name`; a committed one keeps copies in `.claude/agents/`, which `scripts/build-committed.py` writes, and invokes them with `@agent-name`. All agents are generic — they learn project specifics from the project's `AGENTS.md` and `.claude/rules/` at runtime.
 
 For the routing decision (skill vs agent vs workflow), see **Skills, agents, and workflows** in `skeleton/.claude/rules/claude-code.md`. For model-tier rationale, see `plugins/adf/docs/COST-MODEL.md`.
 
@@ -8,11 +8,9 @@ For the routing decision (skill vs agent vs workflow), see **Skills, agents, and
 
 | Agent | Purpose | Tool access | Model tier |
 |---|---|---|---|
-| `@spec-writer` | Drafts or amends a spec folder's `spec.md` from business requirements using the multi-perspective spec model, including change-request (`CR N`) amendments | Read + Write + Edit | Sonnet |
 | `@spec-analyzer` | Adversarial pre-gate analysis of a spec folder: ACs without tasks or tests, change-surface gaps found in the code, contract changes a consumer spec relies on, constitution conflicts, contradictions, unstated assumptions, invented requirements, personal names or quoted tracker text. Returns a readiness verdict | Read-only | Opus |
 | `@code-reviewer` | Reviews code for quality, conventions (including the comments rule), change-surface compliance, and test evidence against the spec folder; lists what it notices outside the diff apart (`[outside]`) | Read-only | Sonnet |
 | `@security-reviewer` | Audits for injection, credential exposure, loosened authorization, unsafe data handling, and OWASP-style issues | Read-only | Sonnet |
-| `@test-runner` | Writes the tests a spec folder's tasks name, runs them red for the right reason before the code exists and green after, and reports the evidence for the gate results | Full edit + Bash | Sonnet |
 | `@architect` | Reviews a plan's architecture, change surface, data flow, component boundaries, and system design | Read-only | Opus |
 | `@debugger` | Root cause analysis for errors, failures, and unexpected behavior — a failing signal first, then ranked hypotheses | Read + Bash (no edit) | Sonnet |
 | `@ux-reviewer` | Reviews UI against specs and UX standards — layout, flow, consistency, accessibility basics, user-facing text | Read-only | Sonnet |

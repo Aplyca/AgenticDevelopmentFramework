@@ -81,52 +81,13 @@ Memory is the right choice when **all of these** are true:
 - "The newsletter signup spec has 5 ACs." (per-feature — belongs in the spec, will go stale as the spec evolves)
 - "Today is 2026-04-28." (factual but ephemeral — re-derive each session)
 
-## Memory entry types
-
-This framework's memory system has four types. Choose the one that fits:
-
-| Type | What it captures |
-|---|---|
-| **`user`** | Who the user is, role, preferences, knowledge gaps |
-| **`feedback`** | Guidance the user has given about how to work — both corrections AND validated successes |
-| **`project`** | Ongoing work, decisions, gotchas, ambient knowledge specific to this project |
-| **`reference`** | Pointers to where information lives in external systems (Linear projects, Slack channels, Grafana dashboards) |
-
-A memory file always has frontmatter:
-
-```yaml
----
-name: Short, specific name
-description: One-line description (used to decide relevance later)
-type: user | feedback | project | reference
----
-
-The body of the memory.
-```
-
-For `feedback` and `project` types: lead with the rule/fact, then a `**Why:**` line and a `**How to apply:**` line. Knowing *why* lets future-you (or the AI) judge edge cases.
-
 ## Memory hygiene
 
-Memory accumulates. Without hygiene, you end up with contradictory entries, stale references to renamed files, and a pile the AI ignores because it can't tell what's current.
-
-### Practices
-
-- **Update wrong memories rather than appending.** If a memory is now wrong (the rate limit changed, the API was deprecated), edit the existing memory file. Don't add a new one with contradicting information.
-- **Remove memories that turned out to be wrong.** Better to forget than to mislead.
-- **Quarterly review.** Walk through the memory directory; archive or delete entries that are no longer load-bearing.
-- **Don't write memories about things the code shows.** Function locations, class names, file paths — these belong in `git grep`, not memory. Memories that quote code rot immediately.
-- **Don't write memories for things you can derive in 10 seconds.** "The dev port is 3000" — if the AI can find that in `package.json`, don't memorize it.
-
-### Verifying before recommending from memory
-
-A memory that names a specific function, file, or flag is a claim that it existed *when the memory was written*. Before recommending action based on a memory:
-
-- If the memory names a file path, verify the file still exists.
-- If the memory names a function, grep for it.
-- If the user is about to act on the recommendation (not just asking about history), verify first.
-
-"The memory says X exists" is not the same as "X exists now."
+- **Correct or remove a wrong entry;** never add a second one that contradicts it.
+- **An entry that names a file, a function, or a flag was true when it was written.** Check that it
+  still exists before acting on it.
+- **The tool decides the format.** Claude Code's memory has its own entry types and frontmatter: follow
+  what it says, not a copy here.
 
 ## What goes where: examples
 
@@ -142,21 +103,10 @@ A memory that names a specific function, file, or flag is a claim that it existe
 | "Past incident: Vercel KV cross-region inconsistency; include region in key" | Memory (project) | Hard-won knowledge, recurs across rate-limit work |
 | "Pipeline bugs are tracked in Linear project INGEST" | Memory (reference) | External-system pointer |
 
-## For consultancy / multi-project teams
+## For teams with several clients
 
-Teams that work on many projects (consultancies, agencies) have a unique consideration: **per-client knowledge** that doesn't belong in any specific client's repo but recurs across the consultancy's work.
-
-Recommended split:
-
-- **Per-client repo `AGENTS.md`** — that client's stack, conventions, critical rules. Goes in their repo.
-- **Per-client memory entries** (project-type) — gotchas specific to that client's setup. Stored in your local memory, scoped to their repo's project slug.
-- **Cross-client memory entries** (reference or project) — recurring patterns (e.g., "Contentful gotchas that affect every Contentful project we build"). Stored at user-level memory, available across all projects.
-
-Example:
-- `Our consultancy uses Next.js + Contentful + Vercel as the default stack` → cross-client (user-level memory)
-- `Client X's Mailchimp instance has list ID 12345 (production) and 67890 (staging)` → per-client (project memory)
-- `For Client Y, the editorial team prefers WhatsApp over Slack for content reviews` → per-client (project memory)
-- `Contentful's staging environment naming convention varies per client; always confirm before assuming` → cross-client (user memory)
+What belongs to one client stays in that client's repository or in the memory scoped to it. Only a
+pattern that names no client goes in memory shared across projects.
 
 ## Memory and prompt caching
 
@@ -165,19 +115,6 @@ Memory entries are loaded just-in-time when relevant — so they don't bloat eve
 But: **AGENTS.md and the rules without `paths:` are loaded every session and form the cache prefix.** If you put recurring-but-volatile knowledge there instead of memory, every edit busts the cache (see [`COST-MODEL.md`](COST-MODEL.md)).
 
 Rule of thumb: **if you'd edit a fact more than once a quarter, it doesn't belong in AGENTS.md / rules. It belongs in memory or a spec.**
-
-## When the AI asks "should I save this to memory?"
-
-The AI may proactively offer to save things. Heuristic for accepting:
-
-- ✓ "Save: this team prefers X over Y for [reason]" — capture validated preference
-- ✓ "Save: gotcha — when calling API Z, watch for [edge case]" — recurring gotcha
-- ✓ "Save: Linear project INGEST tracks pipeline bugs" — external-system reference
-- ✘ "Save: today we worked on the newsletter spec" — ephemeral, doesn't help future sessions
-- ✘ "Save: the validateEmail function is at lib/newsletter/" — code-derivable, will rot
-- ✘ "Save: this PR is about adding topic selection" — captured in commit history already
-
-When in doubt: don't save. A small, sharp memory beats a bloated one the AI can't navigate.
 
 ## See also
 

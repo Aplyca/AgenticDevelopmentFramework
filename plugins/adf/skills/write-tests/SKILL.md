@@ -98,7 +98,7 @@ test that never failed proves nothing: it may test something that already exists
 ## Red flags (stop and reassess)
 
 - A new test passes before any implementation exists.
-- A single test needs more than three mocks — the design may have too many dependencies; flag it for the plan.
+- A test needs so many mocks that it checks them more than the code — the design may have too many dependencies; flag it for the plan.
 - You can't work out how to test an AC — the AC is probably ambiguous; take it back to the spec.
 - Test names don't read as behavior.
 

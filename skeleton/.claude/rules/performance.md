@@ -13,27 +13,11 @@ paths:
 
 # Performance Rules
 
-## Dependencies / bundle size
-- Minimize external dependencies. Each new package increases bundle size, attack surface, and maintenance burden.
-- Before adding a dependency, check its size impact. Justify anything large.
-- Use lazy loading / dynamic imports for heavy modules not needed on initial render.
+- **Measure before optimizing.** A change made for speed says what was measured, before and after.
+- **Weigh a dependency's size** where it ships to the client, and load heavy modules on demand.
 
-## Data fetching
-- Fetch data after mount / on demand, not during render (unless using SSR/SSG patterns).
-- Use polling sparingly. Prefer event-driven updates (WebSocket, SSE) for production.
-- Always handle fetch errors — no unhandled promise rejections.
-
-## Rendering (frontend)
-- Memoize expensive computations that depend on props/state.
-- Don't memoize trivial computations — the overhead exceeds the benefit.
-- Avoid unnecessary re-renders from inline object/function creation only when it causes measurable issues. Don't prematurely optimize.
-
-## Assets
-- Optimize images (use framework image components where available).
-- Minimize custom fonts. Use system fonts where acceptable.
-
-## What NOT to optimize prematurely
-- Server-side rendering performance (unless measured as a bottleneck).
-- Code splitting beyond framework defaults (unless the app is large).
-- Database query optimization (unless queries are measurably slow).
-- CDN caching (configure when deploying to production).
+## Budgets and known slow paths
+<!-- CUSTOMIZE: what this project holds itself to and what already hurts. Delete what doesn't apply.
+- Page weight or load time: e.g. LCP under 2.5s on the article page
+- Response time: e.g. p95 under 300ms for /api/search
+- Known slow paths: e.g. the export query — page it, never load it whole -->

@@ -51,7 +51,7 @@ not a research project.
    | **Kind** | new feature · change request · bug · hotfix · refactor · chore · process change | Prior work from step 2; who reported it; whether production is broken now; whether observable behavior changes |
    | **Lane** (changes) | fast · careful · full | The entry criteria and escalation triggers in `specs/README.md` § Lanes; the paths in `AGENTS.md` § Sensitive areas; the developer's instruction (below) |
    | **Environment** | none · needed for a named step | Only when the next step runs the app, the tests, or the database. Reading code and docs needs none |
-   | **Effort** (Claude Code) | default · high | High for the careful lane and the full lane's spec and plan; the default for the rest. Fit the session to it right after the triage (step 5). The model is the developer's choice: name none, and suggest no switch |
+   | **Effort** (Claude Code) | default · high | A suggestion, for the careful lane and the full lane's spec and plan: when the session runs lower than high, or you can't tell, say in the triage that high is worth it. The developer sets it. The model is their choice too: name none, and suggest no switch |
    | **Requirements** | sufficient · gaps | List every gap about *what* is wanted as a question; never fill one with a plausible assumption. A gap rules out the fast lane |
 
    **The developer's call** — in the task, the arguments (`/adf:triage <task> careful`), or any message:
@@ -107,12 +107,7 @@ not a research project.
      `Triage — `, or the fast lane's request. So open that line with the name the session should
      have. A title the developer set (`/rename`) stays.
 
-   **Then fit the session's effort to the lane.** An effort the developer chose for this task stays,
-   and so does the session's model, always.
-   - **Desktop app:** the same `get_session` on `self` shows the effort. When it doesn't fit step 3,
-     set it — `set_session_effort` on `self` — and say so in a line. Where the app
-     refuses a session's change to itself, name the effort menu instead.
-   - **Terminal:** no tool sets it there: name the change in the triage (`/effort high`).
+   Leave the session's effort and model as they are: the developer sets both.
 
 6. **Proceed per the triage** without waiting for permission — the developer redirects you if you
    misread it. Ask the questions that block the next step now, as one round: numbered, each with
@@ -194,7 +189,7 @@ one a new session (`/adf:dispatch` too).
 - [ ] With the parallel-agents module, a change's triage names its branch (`Branch: <type>/<slug>`)
 - [ ] Nothing — no branch, file, spec folder, or environment — was created before the triage was stated
 - [ ] Every task — answers and the fast lane too — got a descriptive session name before any other step; in the desktop app, the session's title names the task; in a terminal, the triage line opens with it, for the session-title hook
-- [ ] The session's effort fits the lane — set in the desktop app unless the developer chose it; named in a terminal. No model was named or switched
+- [ ] High effort was suggested where the lane calls for it, never set. No model was named or switched
 - [ ] Every gap about what is wanted is a question, not an assumption
 - [ ] A tracker task moved to in progress on its own and got its started update, posted on its own (an answer-only task excepted) — the problem as understood, the outcome, what's out, and the solution outside the full lane; questions for the requester were a draft, and nothing else changed on the tracker without the developer's yes
 - [ ] A stakeholder's reply open to more than one reading got its readings and their cost, a recommendation, and a confirming reply that carries the unanswered questions — and nothing was built before it was confirmed

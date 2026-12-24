@@ -14,7 +14,7 @@ These apply whatever the project's branching and release model is (`CONTRIBUTING
 - **One task = one commit**, made once its test passes, with the task ticked in `tasks.md` — except
   the docs-first tasks, which land together in one `docs:` commit. In the fast and careful lanes, one
   change and the test that proves it make one commit, with a light `CR N` entry when there is one.
-- Stage files by name — never `git add .` or `git add -A`.
+- Commit only what belongs to this change: check what is staged before each commit.
 - Never bypass hooks (`--no-verify`, `git commit -n`); fix what the hook reports.
 - Never discard work — uncommitted changes, a stash, an unmerged branch (`git reset --hard`, `clean`,
   `restore`, `stash drop`, `branch -D`) — unless the developer asks: no permission prompt stops it.
