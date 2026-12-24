@@ -49,6 +49,7 @@ whole spec folder: `spec.md` (every section, including any `CR N` change request
 
 ### 4. Consistency
 - Contradictions between spec and plan, between the plan and the tasks, or with accepted ADRs and PDRs.
+- Another spec folder with the same `tracker:` link, while `parts:` is empty here or leaves that folder out: flag it, unless that task was delivered before this spec — the first part to go live would close the task.
 - For a change request: does the Delivered → Change table match what the spec records as delivered? Are retired ACs, and the plan and task entries the CR supersedes, struck through, not silently dropped? A full CR has its own `approvals:` line and its tasks numbered from `T<N>00` — on the open pull request's branch too, before the merge.
 
 ### 5. Assumptions and invented requirements

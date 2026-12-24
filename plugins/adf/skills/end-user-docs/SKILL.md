@@ -28,7 +28,8 @@ spec's § Documentation › End-user docs says. The page follows the feature in 
 - **Update** — when the build changes what the draft says (a renamed label, an extra error), and at
   Phase 5's reconcile.
 - **Publish** — once the feature ships: reconciled with what was built, the final page goes to the
-  end-user doc, and the draft is retired.
+  end-user doc, and the draft is retired. A page that covers several parts of a task (`parts:` in the
+  spec) waits until every part it describes is live.
 
 **A guide is a page, never a doc of its own:** a page or subpage of the end-user doc its readers
 already use, and its draft a page in the drafts location. A new doc is created only when the
@@ -55,7 +56,8 @@ developer names it.
      whether end users need a page.
    - **The mode:** the argument; otherwise draft before implementation, publish once the pull request
      has merged (`gh pr view --json state`, or `glab mr view <n> --output json` on GitLab) and the
-     settings' moment to publish has come, update in between.
+     settings' moment to publish has come, update in between. With `parts:` in the spec, check that
+     for each part the page describes: with one still to come, say which, and stay in update.
    - **The draft:** the Phase 1 task in `tasks.md` links it; otherwise list the drafts location's
      pages — a feature's draft is the one whose subtitle names its spec folder or tracker task.
 
@@ -138,7 +140,7 @@ developer names it.
 ## Red flags (stop and reassess)
 
 - The stamp doesn't name `end-user-docs`, and you're about to write or offer anything.
-- A page for a feature that hasn't shipped is about to go to the end-user doc.
+- A page for a feature that hasn't shipped, or that describes a part still to come, is about to go to the end-user doc.
 - A step, label, or message no AC, test, or built product backs.
 - You're about to create a doc the developer didn't name, or a page outside the end-user doc and the drafts location.
 - A code path, endpoint, table, or spec ID on an end-user page.
@@ -153,7 +155,7 @@ developer names it.
 - [ ] The page follows § Page structure, in the end users' language and the product's labels, with nothing technical
 - [ ] The prose pass ran before the page was shown
 - [ ] The full page was shown, written only on the yes to that text, through the project's server, and read back
-- [ ] A draft went to the drafts location; only a shipped feature's page went to the end-user doc
+- [ ] A draft went to the drafts location; only a shipped feature's page went to the end-user doc, with every part it describes live
 - [ ] At publish: the live page's edits were shown first, no placeholder or draft line was left, and the draft was retired
 - [ ] Nothing of the page's text was written to the repository
 

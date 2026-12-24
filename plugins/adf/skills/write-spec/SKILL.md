@@ -95,6 +95,11 @@ comes next, in `plan.md`, from `/adf:write-plan` — which also holds the approv
    prior decisions* of both specs; the consumer names the provider's folder in `related-specs`, and
    the provider names its consumers (`specs/README.md` § Granularity).
 
+   **A tracker task delivered in parts** (several spec folders, each going live on its own): list
+   every part in `parts:`, in order, with what people can do once it's live. Look for a spec that
+   already has this `tracker:` link: its list is the one to copy and bring up to date. Without it, the
+   first part to go live closes the task (`specs/README.md` § Granularity).
+
 7. **Frontmatter:** `feature-type`, `personal-data`, `tracker:` (a **link** — never copy or quote the
    task's text or its comments into the spec; the tracker and the repository have different audiences
    and access),
@@ -187,6 +192,7 @@ comes next, in `plan.md`, from `/adf:write-plan` — which also holds the approv
 - [ ] Frontmatter `feature-type`, `personal-data`, `tracker` (a link), and `owners` are set
 - [ ] For a change request: `CR N` section with the Delivered → Change table; new ACs tagged `(CR N)`; before the merge, on the open branch and draft
 - [ ] For a split feature: the shared contract is in both specs, and `related-specs` links them
+- [ ] For a task delivered in parts: `parts:` lists every part in order, this one included, with what people can do once it's live
 - [ ] No conflict with `docs/CONSTITUTION.md`, or the conflict is explicitly resolved
 - [ ] Status is `draft` or `in-review` — `approved` is recorded only at `/adf:write-plan`'s gate, after the developer's explicit sign-off
 

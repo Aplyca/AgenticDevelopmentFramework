@@ -170,6 +170,10 @@ on its own at three of them:
 | **In review** — the pull request is ready | in review | Drafted at ready, posted on the developer's word once they've reviewed it: the preview and what to test, screenshots of a change people see, what turned out different, and the pull request for reference |
 | **Delivered** — merged and live | delivered | Posted on its own: that it's live, what users get, findings; the usage guide brought up to date |
 
+**A task delivered in parts** (`parts:` in each part's spec, `specs/README.md` § Granularity) gets an
+update as each part goes live: what's live, what they can do with it now, and what comes next. It
+keeps its status, and an issue stays open, until every part is live.
+
 Updates are for the task's followers: they name no one, and each adds only what the earlier ones
 didn't say. The review update of a change people see carries screenshots, around three; another
 update, only when the followers need to see a change to validate or understand it. With **Description sections**, the description holds
