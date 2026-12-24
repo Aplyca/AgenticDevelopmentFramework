@@ -48,8 +48,10 @@ Read `CHANGELOG.md` entries between OLD_SHA and NEW_SHA. Each entry's **Upgrade 
 changes into the buckets below, and some entries carry **Migration** steps that must happen even for
 files the project customized. Summarize for the user what the upgrade brings before doing anything.
 
-**Offer the modules the project doesn't have, the other install, and the plugin setting** as
-`SKILL.md` § *What to offer* says. When the developer chooses `parallel-agents`, the whole upgrade
+**Offer the modules and the connections the project doesn't have, the other install, and the plugin
+setting** as `SKILL.md` § *What to offer* says. There's no report here: the new connections are the
+catalog rows that `git -C <framework-root> diff OLD_SHA NEW_SHA --
+plugins/adf-connect/skills/connect/SKILL.md` adds, or every row when OLD_SHA has no such file. When the developer chooses `parallel-agents`, the whole upgrade
 runs in a worktree of its own, as that section says.
 
 **Below v2.0.0,** the moves in `<this skill's base directory>/before-v2.md` join this upgrade: the
