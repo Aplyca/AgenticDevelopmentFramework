@@ -161,7 +161,7 @@ triage → specify → (clarify) → plan → tasks → (analyze) → APPROVE �
 | **Implement** | one commit per task | Write the test, watch it fail, write the code, watch it pass, tick the task, and commit them together (`/implement`) |
 | **Verify** | `tasks.md` § Gate results | Full gate run; `/implement` records the red-then-green evidence and what could not be run; `/review` checks it |
 | **Local check** | the agent's walk and review | The agent runs the change on the local environment and walks the changed flow before any push (`AGENTS.md` § Delivery rules) — when it alters something a person can see or use — and runs `/review`, in every lane |
-| **Deliver** | draft PR | Once the local check and review pass (with nothing to run, the gate and review): push and open a **draft** PR naming the spec folder and tracker task, test and review it on the preview, and mark it ready once that and CI pass — its description carrying the review instructions — then request the reviewers and post the outcome on the tracker task (`/open-pr`). The developer reviews it on the preview, the reviewers review it, and the developer merges it. Once it's live, the task gets its delivered update and status. |
+| **Deliver** | draft PR | Once the local check and review pass (with nothing to run, the gate and review): push and open a **draft** PR naming the spec folder and tracker task, test and review it on the preview, and mark it ready once that and CI pass — its description carrying the review instructions — then request the reviewers, move the tracker task to in review, and draft its review update (`/open-pr`). The developer reviews it on the preview, and the update posts on their word; the reviewers review it, and the developer merges it. Once it's live, the task gets its delivered update and status. |
 
 The approval gate sits after the plan on purpose: approving a spec alone is cheap but checks
 the wrong thing — the riskiest part of an agent's convincing analysis is usually **which files
@@ -188,6 +188,21 @@ decisions). The consumer names the provider's folder in `related-specs`, and the
 its consumers. A change to the contract on either side is recorded in the consumer's spec and pull
 request; after each sync with the base branch, the consumer re-checks the contract against the
 provider's spec. A contract that lives only in two sessions' conversations breaks silently.
+
+**A task delivered in parts** — one tracker task, several spec folders, each going live on its own —
+lists them in `parts:` of every part's spec: all the parts in order, that one included, each with
+its folder (`to come` until it has one) and what people can do once it's live:
+
+```yaml
+parts:
+  - "007-newsletter-signup · readers sign up from any article"
+  - "to come · readers pick the topics they get"
+```
+
+A later part's spec copies the list and brings it up to date — its own folder, a part added or
+dropped — and the newest part's list is the one that counts. Each part that goes live gets its own
+update on the task; the task is delivered, and its status moves, once every part is live. `parts:`
+is the order of delivery; `related-specs` is a contract two folders share. A feature can need both.
 
 ## Folder convention
 

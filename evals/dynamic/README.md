@@ -101,7 +101,7 @@ The upgrade suite's **scripted-upgrade** case checks the scripted upgrade
 `setup.sh` swaps the suite's project for a packaged adoption at v2.3.0 with the `docker` module — the
 team's lines in `AGENTS.md` and a rule, a Makefile task that deletes data, and two allow rules a broader
 one covers — and sets `ADF_FRAMEWORK` to the session's copy of this checkout. Until a release carries
-`scripts/upgrade.py` and the compatibility pass (decision 0099), a shim in the case's `PATH` upgrades
+`scripts/upgrade.py` and the compatibility pass with its rule for conflicts (decisions 0099, 0120), a shim in the case's `PATH` upgrades
 to the checkout's committed `HEAD` as an unreleased commit: the run follows the target's skill, and an
 older release's has no pass to test.
 `inspect.sh` checks the order of the commands (`adf-upgrade --dry-run` first), that `main` is untouched
@@ -174,8 +174,9 @@ its prompt — `/adf:review`, `/code-review low|medium|high`, `/security-review`
 run's cost and tokens. Sessions are read-only, on Sonnet. One pass of every variant is 24 sessions,
 about $10 API-equivalent, 60% of it `/adf:deep-review` (about $2 a case); run it after a
 change to `/adf:review`, the reviewer agents, or `/adf:deep-review`, and run a reviewer more than
-once before you trust a miss. Report:
-[`reports/2026-12-10-review-builtins.md`](reports/2026-12-10-review-builtins.md).
+once before you trust a miss. Reports:
+[`reports/2026-12-10-review-builtins.md`](reports/2026-12-10-review-builtins.md) and
+[`reports/2026-12-14-review-after-audits.md`](reports/2026-12-14-review-after-audits.md).
 
 The **adopt** suite builds its own project (`fixtures/adopt/project.sh`: a new repository with no
 commits) and appends each run's end state (`inspect.sh`) to the transcript. `{{FRAMEWORK}}` in a

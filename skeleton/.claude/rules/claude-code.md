@@ -15,7 +15,7 @@ Hooks and permissions hold whatever the instructions say; their values live in `
 
 - **Ask first:** merging, approving, or reviewing a pull request, creating or changing a release, pushing a tag, changing `git config`, a `gh auth` or `glab auth` login, switch, or token, setting or deleting a GitHub secret, any GitLab CI/CD variable or secure file (a read shows the value), and `gh api` and `glab api` writes. Reading `git config`, a GitHub release, the secrets' names, or `auth status` runs.
 - **No prompt:** commits, the work branch's push, its draft, and marking it ready (`AGENTS.md` § Delivery rules) and requesting its reviewers — and keeping that pull request current. They are a standing go-ahead: never ask for them, in a reply or in the desktop app's next-step box. A later push to it — yours, `/steward`'s, or Auto-fix's — follows `/open-pr refresh`, or `/open-pr sync` when it merges the base in.
-- **Never:** `--no-verify`; a commit, push, or force-push on a protected branch; a pull request that isn't a draft; a hand edit to generated files or append-only history; reading secret env files; with parallel-agents, an edit in the main checkout (`/dispatch` first).
+- **Never:** `--no-verify`; a commit, push, or force-push on a protected branch; a pull request that isn't a draft; a hand edit to generated files or append-only history; reading denied env files; with parallel-agents, an edit in the main checkout (`/dispatch` first).
 - **Stops once, as a reminder:** a session's first edit to a project file, or new branch, with no triage in your replies; the first edit in a sensitive area before a careful or full lane is named.
 - **Tells you:** the branch, worktree role, and spec folder at session start; when this branch's pull request merges or closes (offer `/wrap-up`, or ask whether the task is dropped); an environment variable missing from the env template.
 
@@ -24,12 +24,7 @@ Hooks and permissions hold whatever the instructions say; their values live in `
 An allow rule matches a command as written; Claude Code asks about anything it can't check.
 - **Use the project's tasks as `AGENTS.md` § Quick reference writes them,** for one test or file
   too: `make` ignores a variable a task doesn't take, so the whole suite runs. Where it names none,
-  read the task. With the docker module, `make` runs without a prompt, and
-  `make run cmd='<command>'` for what no task covers — a variable goes after the task, never as a
-  leading `VAR=value`.
-- **Run them in the configured mode.** With the docker module, only the developer changes the mode:
-  never set `DEV_MODE` or `SERVICES` on a command, or change them in `.env` or the `Makefile`, even
-  when asked — say which setting to change. A task that can't run in this mode is a question for them.
+  read the task.
 - **Write paths out** — no `S=/path; … $S/…` — and **stay in this checkout:** `git` from the
   session's folder, not `git -C <path>`; `cd` only inside the project.
 - **Read and edit with the tools,** not `for` loops or `python3 - <<EOF` / `node -e` scripts.

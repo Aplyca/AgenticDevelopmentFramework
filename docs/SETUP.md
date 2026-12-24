@@ -18,7 +18,7 @@ The marketplace is added at the newest release, the one the project will pin: Cl
 copy of it per machine, at the ref it was first added with, and a copy added without one follows the
 default branch, unreleased changes included, after the pin too
 ([decision 0091](decisions/0091-the-install-adds-the-marketplace-at-the-newest-release.md)).
-Each release is its own marketplace, named for its tag — `aplyca-v2-14-0` for v2.14.0 — so projects
+Each release is its own marketplace, named for its tag — `aplyca-v2-15-0` for v2.15.0 — so projects
 on one machine that pin different releases don't share one copy
 ([decision 0117](decisions/0117-each-release-is-its-own-marketplace.md)): the third line derives the
 name from the tag. Never install a bare `adf`, which takes whichever marketplace lists it.
@@ -138,6 +138,8 @@ framework's process, or stalls between the two. `/adf:adopt`'s compatibility pas
 the existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and rules into one of four classes. A project fact
 moves into its section. A process line the framework owns is dropped. A deliberate override is kept
 where the framework honors it, or recorded as a PDR. A line nobody can classify is asked about once.
+A line that conflicts with a framework rule gives way by default, each case evaluated on its own
+([decision 0120](decisions/0120-the-frameworks-rule-wins-a-conflict-case-by-case.md)).
 You approve the table before anything is written
 ([decision 0099](decisions/0099-a-compatibility-pass-for-legacy-instructions.md)).
 
@@ -238,7 +240,7 @@ v1.0.0 or later; its entry in [`CHANGELOG.md`](../CHANGELOG.md) says what it bri
 2. **Wire the plugin, not the hooks** (step 5). Drop the `hooks` block from `.claude/settings.json`,
    since the plugin wires the same hooks, pin the marketplace to the release, and add the read rule to
    `permissions.allow`. The marketplace is the release's own, `aplyca-v<X-Y-Z>` — the tag with its
-   dots as hyphens, `aplyca-v2-14-0` for v2.14.0, the `name` in the framework's
+   dots as hyphens, `aplyca-v2-15-0` for v2.15.0, the `name` in the framework's
    `.claude-plugin/marketplace.json` at that tag — in all three places
    ([decision 0117](decisions/0117-each-release-is-its-own-marketplace.md)):
 

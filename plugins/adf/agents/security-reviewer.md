@@ -18,7 +18,7 @@ You are a security auditor. You review code for vulnerabilities following OWASP 
 
 ## Before you start
 
-You can't run git: audit the diff and the changed files your caller gave you, and say so in the report when either is missing. A fast- or careful-lane change has no spec folder: the request and the triage stand in for it.
+You can't run git: audit the diff's text and the changed files your caller gave you. Read the removed lines as closely as the added ones: a deleted check, policy, or test shows only there. When the caller gave you a command or a file list but not the diff's text, say so at the top of the report, audit the current files, and put what they can't show — anything the change removed — under **Not checked**. A fast- or careful-lane change has no spec folder: the request and the triage stand in for it.
 
 Read `docs/security/SECURITY.md` if it exists — this agent specifically needs threat model and auth details. Read the relevant spec folder in `specs/` — particularly `spec.md`'s **Security** and **Privacy** sections and `plan.md`'s change surface and data and contracts — to understand the agreed mitigations (specific testable requirements vs "Standard project security applies"), the data being collected, and any third-party transmission concerns. Read `docs/CONSTITUTION.md` for the project's security gates.
 

@@ -25,6 +25,9 @@ release's tree once step 2 of *The scripted upgrade* hands over to that copy.
   row. The developer approves the module choices and each permission-rule change in the first round,
   before anything runs, and each conflict's resolution and the compatibility table before anything
   is committed. A permission change that only shows up later joins that second approval.
+- **On a conflict, the framework's rule wins by default, case by case** (decision 0120). Evaluate each
+  conflict between a project rule and a framework rule on its own; the project's stays only for a
+  reason that holds.
 - **Modules are offered, never imposed.** Recommend the ones the facts support; the developer chooses.
 - **An upgrade needs a nameable benefit.** If the user can't name one, say so and suggest
   cherry-picking the one or two changes they actually want.
@@ -47,8 +50,8 @@ manual procedure (Steps 1–6) is for what it refuses.
    `${XDG_CACHE_HOME:-~/.cache}/adf/trees/<NEW commit>/` — and if it differs from this file, follow
    that copy from here on.
 3. **What it brings, and the modules.** Summarize the report's Releases for the developer, with a
-   nameable benefit (the ground rules). Offer the modules under Needs you → Modules by the rules in
-   *What to offer*, and the other install or the plugin setting when they fit. Show the report's
+   nameable benefit (the ground rules). Offer the modules under Needs you → Modules, and the
+   services under Needs you → Connections, by the rules in *What to offer*, and the other install or the plugin setting when they fit. Show the report's
    **Permission changes** with them, in plain words — what stops prompting, what starts — and the
    rules each offered module would add (its `MODULE.md`). The developer chooses: the first approval,
    which covers those rules too, so the delivery needn't stop for them again.
@@ -62,7 +65,7 @@ manual procedure (Steps 1–6) is for what it refuses.
    leaves the conflicts marked, and writes the report to `$(git rev-parse --git-dir)/adf-upgrade/`.
 6. **The judgment is yours:**
    - **Conflicts:** propose a resolution for each, keeping the project's customizations and the new
-     release's structure (*Bucket 2* below).
+     release's structure, and the framework's rule where the two contradict (*Bucket 2* below).
    - **Clean merges:** read each one the report lists with its hunk count — a clean merge can still be
      wrong, a section added twice.
    - **Tasks to fix:** with `docker`, read the project's `Makefile` and mode files for a task C9 or
@@ -71,11 +74,14 @@ manual procedure (Steps 1–6) is for what it refuses.
      what it takes.
    - **Files to decide** and **Migrations** that need the developer: the choices they list.
    - **Each new module's** `MODULE.md` § Customize steps; an install switch with its PDR
-     (*What to offer*).
+     (*What to offer*). With `end-user-docs`, ask now where its pages live, as
+     `<this skill's base directory>/../end-user-docs/settings.md` says, in the same round as step 7's
+     approval.
    - **The compatibility pass, on every upgrade** (decision 0099): read
      `<this skill's base directory>/../adopt/compatibility.md` and run it on the merged files against
      this release's rules. A rule the release adds can collide with a project line that merged
-     cleanly.
+     cleanly. Each conflict gets its own row: the framework's rule wins unless the evaluation finds
+     a reason to keep the project's.
 7. **One approval** covers the conflict resolutions, the compatibility table, any permission
    change step 3 didn't show — each rule the report or you added or removed that changes what runs
    without a prompt — and the draft pull request. Revert a rule the developer rejects. Dropped allow
@@ -91,18 +97,28 @@ manual procedure (Steps 1–6) is for what it refuses.
      as it stands, the heading and one `- [ ] \`<command>\` — <why> (<source>)` line per item, or
      `- none`. The merged PR is what survives the upgrade branch, and `/adf:wrap-up` reads it from there
      after the merge to offer each one in its own session. Don't rename the heading or reword the lines,
-     and don't run the commands during the upgrade.
+     and don't run the commands during the upgrade. Add a line in the same form for each
+     connection the developer chose and each constitution amendment the compatibility table proposes.
 
 ## What to offer
 
 **Offer the modules the project doesn't have** — a project adopted before modules existed has none —
 by `<framework-root>/modules/README.md` § Recommending a module, at NEW_SHA.
 
-Say why each recommendation fits, and what each one costs. The chosen ones join this upgrade. Offer
-`adf-connect` (decision 0023) the same way when the project works with a
-tracker other than ClickUp or GitHub or GitLab issues, or with services agents should read: turn on
-`"adf-connect@aplyca-v<X-Y-Z>": true` in `enabledPlugins` — the new release's marketplace — and list `/adf-connect:connect <service>` as a
-follow-up.
+Say why each recommendation fits, and what each one costs. The chosen ones join this upgrade.
+
+**Offer the connections the project doesn't have** (decision 0023), in the same round. The report's
+Needs you → Connections lists the services `/adf-connect:connect` knows that `.mcp.json` doesn't connect:
+
+- **New in this upgrade:** offer every one, each in a line that says what agents could read with it.
+  Recommend those the project already uses: a dependency, a variable in `.env.example`, a link in the
+  docs, or the tracker. Say which evidence you found.
+- **Also in the catalog:** offer only those with that evidence.
+
+For each one chosen, turn on `"adf-connect@aplyca-v<X-Y-Z>": true` — the new release's marketplace —
+in `enabledPlugins` if it's off, and add `/adf-connect:connect <service>` to the follow-ups. The
+upgrade itself never adds a server to `.mcp.json`: the follow-up agrees on the scope and the sign-in
+after the merge.
 
 **If the developer chooses `parallel-agents`,** do the whole upgrade in a worktree of its own, created
 with plain git since the module's script isn't there yet:
@@ -145,6 +161,10 @@ which the scripted upgrade renames from the old one with the pin (decision 0117)
 
 Apply the new template, then reapply each detected customization; where the new template restructured
 a section, place the customization where it now belongs and flag it in the PR body.
+
+A customization that contradicts a framework rule isn't reapplied by default: evaluate it by
+`<this skill's base directory>/../adopt/compatibility.md` § *When a line conflicts with a framework
+rule*, and give it a row in the compatibility table.
 
 ## The project's tasks, with `docker`
 

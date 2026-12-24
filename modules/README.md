@@ -45,7 +45,8 @@ one the repository's facts support, saying why it fits and what it costs. The de
   Confluence, Notion). The doc tool needs its MCP server — `clickup` for ClickUp Docs.
 
 The `adf-connect` plugin is offered the same way when the project works with a tracker other than
-ClickUp or GitHub or GitLab issues (Jira, Linear), or with services agents should read.
+ClickUp or GitHub or GitLab issues (Jira, Linear), or with services agents should read. `/upgrade` also offers each service the release adds to its
+catalog.
 
 ## Installing a module
 
@@ -60,10 +61,11 @@ cp -Rn modules/<module>/files/. /path/to/your-repo/
 files — `(cd modules/<module>/files && find . -type f)` — and merge by hand any that already
 existed (a pull request template, or the `gitlab` module's `.gitlab-ci.yml`, for example). The `clickup` module is the exception: it changes
 files a repository usually has already (`.mcp.json`, `.claude/settings.json`), so it installs with
-`modules/clickup/install.sh <repo>`, which merges instead of copying. The `docker` module has no
-files to copy: `modules/docker/install.sh <repo>` merges its permission rules, and `/dev-env set up`
-writes the stack from the skill's templates; `e2e` likewise, with `modules/e2e/install.sh <repo>`, and
-`/e2e set up` writes the suite to its specification; and `unit`, with `modules/unit/install.sh <repo>`
+`modules/clickup/install.sh <repo>`, which merges instead of copying. The `docker` module
+installs with `modules/docker/install.sh <repo>`, which copies its one rule and merges its permission
+rules, and `/dev-env set up` writes the stack from the skill's templates; `e2e` has no files
+to copy: it installs with `modules/e2e/install.sh <repo>`, and `/e2e set up` writes the suite to its
+specification; and `unit`, with `modules/unit/install.sh <repo>`
 and `/unit set up`. Run `docker`'s installer before theirs. Then follow the module's customization steps and
 record the module in the `Skeleton source` line at the top of `AGENTS.md`
 (`· modules: github, clickup`) so `/upgrade` knows to update it.

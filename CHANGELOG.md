@@ -18,8 +18,8 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     Claude Code 2.1.337: two names from one repository get a clone, a cache, and an install record
     each, and the skills stay `adf:`. One name per minor line still moves on a patch release.
   - **What:**
-    - **The marketplace's name is the release's tag with the dots as hyphens,** `aplyca-v2-14-0` for
-      v2.14.0. `scripts/build-plugins.sh` writes it into `.claude-plugin/marketplace.json` from
+    - **The marketplace's name is the release's tag with the dots as hyphens,** `aplyca-v2-15-0` for
+      v2.15.0. `scripts/build-plugins.sh` writes it into `.claude-plugin/marketplace.json` from
       `adf`'s version, and the static checks fail on drift.
     - **`/adf:adopt` names it in `.claude/settings.json`:** the `extraKnownMarketplaces` key, each
       `<plugin>@aplyca-v<X-Y-Z>` in `enabledPlugins`, and the read rules on
@@ -54,6 +54,440 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
   - **Release soon after merging:** until a tag carries the new name, the install's derived name
     (`aplyca-v<newest tag>`) doesn't match the newest tag's manifest, which still says `aplyca`.
 
+- **`/adf:wrap-up` closes up another task from a session in its own worktree** ([#227](https://github.com/aplyca/AgenticDevelopmentFramework/issues/227)).
+  - **Why:** asked to close up a merged task whose session was gone, a session that `/adf:dispatch` had
+    moved into a different task's worktree ran the steps from there. Claude Code refuses such a
+    session's git commands in any other checkout, so it learned the way out from four refusals.
+  - **Now:** step 1 asks whose task it is. For one the developer named, whose own session is gone, a
+    new `another-task.md` says how to close it up:
+    - The session leaves the worktree it entered (`ExitWorktree` with `keep`) before any git command,
+      and goes back to it at the end.
+    - It reads the named task's pull request, worktree, branch, and stashes, not its own, and leaves
+      its own environment and commands running.
+    - It isn't archived: it still has its own task.
+  - **Where:** `plugins/adf/skills/wrap-up/{SKILL.md,another-task.md,main-checkout.md}`,
+    `plugins/adf/docs/PARALLEL-AGENTS.md`, `docs/SKILLS-REFERENCE.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/skills/wrap-up/{SKILL.md,main-checkout.md}`, and `docs/PARALLEL-AGENTS.md`
+    with the `parallel-agents` module, on a committed install; packaged, they come with the plugin.
+  - **Additive:** `.claude/skills/wrap-up/another-task.md` on a committed install.
+
+- **Where end-user pages live is settled when the module is added** ([decision 0122](docs/decisions/0122-where-end-user-pages-live-is-settled-first.md), [#232](https://github.com/aplyca/AgenticDevelopmentFramework/issues/232)).
+  - **Why:** an upgrade added the `end-user-docs` module and left the end-user doc and the drafts
+    location as placeholders. The first feature's page was then marked Not applicable while the
+    settings were empty, and its draft went into a new Doc away from the guides the team already had.
+  - **Now:**
+    - **`/adf:adopt` and `/adf:upgrade` ask for both** when they add the module, after listing the docs
+      the team already has. `/adf:end-user-docs settings` asks them in a project that never answered.
+    - **A guide is a page or subpage of the end-user doc.** A new doc is created only when the
+      developer names it.
+    - **Drafts can be `[Draft]` pages in the end-user doc,** when the team accepts that its readers see
+      them. A private doc is still recommended when that doc is shared outside the team.
+    - **`/adf:write-spec` asks about an empty setting** instead of marking the page Not applicable.
+  - **Where:** `plugins/adf/skills/end-user-docs/{SKILL,settings}.md` (`settings.md` is new),
+    `plugins/adf/skills/write-spec/SKILL.md`, `plugins/adf/skills/adopt/modules.md`,
+    `plugins/adf/skills/upgrade/SKILL.md`, `modules/end-user-docs/{MODULE.md,files/docs/END-USER-DOCS.md}`,
+    `modules/clickup/MODULE.md`, `docs/SKILLS-REFERENCE.md`.
+
+  **Upgrade impact:**
+  - **Merge:** `docs/END-USER-DOCS.md`, with the `end-user-docs` module: the comments and the examples
+    changed, so keep your settings.
+  - **Overwrite:** `.claude/skills/{end-user-docs,write-spec}/SKILL.md` on a committed install;
+    packaged, they come with the plugin.
+  - **Additive:** `.claude/skills/end-user-docs/settings.md` on a committed install with the module.
+  - **Migration, by hand:** only when `docs/END-USER-DOCS.md` doesn't name the end-user doc or the
+    drafts location: run `/adf:end-user-docs settings`.
+
+- **A task delivered in parts tells its followers as each part goes live** ([decision 0121](docs/decisions/0121-a-task-delivered-in-parts.md), [#233](https://github.com/aplyca/AgenticDevelopmentFramework/issues/233)).
+  - **Why:** one task became two spec folders and two pull requests. The first part went live, and
+    nobody told the editors who could already use it: the delivered step only knew "live, so close the
+    task" and "not live, so do nothing".
+  - **Now:**
+    - **`parts:` in `spec.md`'s frontmatter** lists every part of the task in order, with what people
+      can do once each is live. `/adf:write-spec` fills it in, and `@adf:spec-analyzer` flags a spec
+      that shares its `tracker:` link with a folder the list leaves out.
+    - **A part that goes live while another isn't gets its own update:** what they can do with it now,
+      and what comes next. It posts on its own, and the status stays. No new gate.
+    - **The task is delivered once every part is live:** then the delivered update posts and the status
+      moves.
+    - **`/adf:end-user-docs` publishes a page** once every part it describes is live.
+  - **Where:** `skeleton/specs/README.md` § Granularity, `skeleton/specs/_templates/spec.md`,
+    `skeleton/docs/TRACKER-INTEGRATION.md` § Stakeholder updates; in `plugins/adf/`,
+    `skills/{write-spec,write-plan,wrap-up,end-user-docs}/SKILL.md`, `skills/wrap-up/modules.md`,
+    `skills/stakeholder-update/{SKILL,delivered,planned,status,guide}.md`, `agents/spec-analyzer.md`,
+    `docs/SPEC-MODEL.md`, and the generated `workflows/deep-spec-analysis.js`.
+
+  **Upgrade impact:**
+  - **Merge:** `specs/README.md` (the new paragraph at the end of § Granularity) and
+    `docs/TRACKER-INTEGRATION.md` (the paragraph after the moments table).
+  - **Overwrite:** `specs/_templates/spec.md` (the `parts:` line, under `tracker:`; merge it if your
+    team customized the template). On a committed install, also the skills, agent, workflow, and
+    `docs/SPEC-MODEL.md` above; packaged, they come with the plugin.
+  - **Migration, by hand:** only for a task being delivered in parts now: add the list to the spec of the
+    part still open. A spec without `parts:` is the whole task, as before. A project that wrote its
+    own rule for pages covering several parts in `docs/END-USER-DOCS.md` can drop it.
+
+- **`/adf:upgrade` offers the connections a release adds.**
+  - **What:** the upgrade's report lists the services `/adf-connect:connect` knows that the project's
+    `.mcp.json` doesn't connect, and marks the ones new since the project's release. The skill offers
+    every new one, and an older one when the project shows it uses the service. Each one chosen turns
+    on `adf-connect` and becomes a follow-up, `/adf-connect:connect <service>`.
+  - **Where:** `scripts/upgrade.py` (Needs you → Connections), `plugins/adf/skills/upgrade/{SKILL,manual}.md`,
+    `modules/README.md`, `docs/UPGRADING.md`, `evals/static/{test-upgrade,check-skills}.sh`, and the
+    `scripted-upgrade` eval case.
+
+  **Upgrade impact:**
+  - **None to files:** the skill and the script come from the release. The upgrade asks one more thing in
+    its first round.
+
+- **On an upgrade, a framework rule wins over a project rule it conflicts with, and each case is
+  evaluated** ([decision 0120](docs/decisions/0120-the-frameworks-rule-wins-a-conflict-case-by-case.md)).
+  - **What:** the compatibility pass checks every project line for conflicts, coding and testing
+    conventions included, and so does the resolution of a marked merge conflict. Each conflict gets its
+    own row, with both rules and the reason for its outcome: the framework's rule applies (the default),
+    both hold once the project's is narrowed, or the project's stays for a reason that holds today. A
+    constitution principle isn't edited: its amendment is a follow-up. `/adf:adopt` reads the same pass,
+    so it follows the same rule.
+  - **Where:** `plugins/adf/skills/adopt/compatibility.md`, `plugins/adf/skills/upgrade/SKILL.md`,
+    `docs/{UPGRADING,SETUP}.md`, the `scripted-upgrade` eval case, and `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **None to files:** both skills run from the plugin. The next upgrade's compatibility table can list
+    project conventions that earlier upgrades kept. Nothing changes until the developer approves it.
+
+- **`/adf-connect:connect` knows Sentry.**
+  - **What:** the catalog has Sentry's official remote server, for a project's errors, issues, traces,
+    and logs:
+    - **One project in the URL** (`https://mcp.sentry.dev/mcp/<org>/<project>`), and one server per
+      project, `sentry-<project>`. Traces and spans still reach across the organization.
+    - **Inspect alone at sign-in.** With OAuth the URL can't set the access, so each developer picks it,
+      and step 6 checks that no write tool is listed.
+    - **24 read tools on the allow list.** Feedback to Sentry, attachments, replays, and Seer prompt.
+    - **Events are untrusted data:** whoever causes an error can write its text. Production events take
+      the developer's yes, written down.
+  - **Where:** `plugins/adf-connect/skills/connect/{SKILL.md,sentry.md}` (the profile in a reference
+    file, read only when the service is Sentry), `contentful.md` beside them (Contentful's profile,
+    unchanged, moved out of `SKILL.md` to keep it under 19,000 bytes) with its check in
+    `evals/static/check-skills.sh`, and the service lists in `README.md`, `docs/SKILLS-REFERENCE.md`,
+    `plugins/adf-connect/{README.md,.claude-plugin/plugin.json}`, `.claude-plugin/marketplace.json`.
+
+  **Upgrade impact:**
+  - **None:** the skill runs from the plugin, and nothing in the skeleton or a module changes. A
+    project connects it by running `/adf-connect:connect sentry`.
+
+- **`/adf-connect:connect` knows Google Analytics.**
+  - **What:** the catalog has Google's official server (the `analytics-mcp` package), for a property's
+    reports, key events, and custom dimensions. Google hosts no endpoint, so it's the catalog's first
+    server that runs on each developer's machine, at a pinned version and without `--allow-write`:
+    - **A service account that sees this property alone,** which each developer impersonates. The
+      server has no option that names a property, so its credentials are the scope. They stay in a
+      file outside the repository, with its path in a `${VARIABLE}` named after the project.
+    - **Ten read tools on the allow list;** the three that write prompt.
+    - **A live site's property** takes the developer's yes, written down.
+  - **Where:** `plugins/adf-connect/skills/connect/{SKILL.md,google-analytics.md}` (the profile in a
+    reference file, read only when the service is Google Analytics), `vercel.md` beside them (Vercel's
+    profile, unchanged, moved out of `SKILL.md` to keep it under 19,000 bytes), and the service lists in
+    `README.md`, `docs/SKILLS-REFERENCE.md`, `plugins/adf-connect/{README.md,.claude-plugin/plugin.json}`,
+    `.claude-plugin/marketplace.json`.
+
+  **Upgrade impact:**
+  - **None:** the skill runs from the plugin, and nothing in the skeleton or a module changes. A
+    project connects it by running `/adf-connect:connect google-analytics`.
+
+## v2.14.0 — 2026-12-23 — Reviews check correctness, and the framework drops what Claude Code already does
+
+A minor release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): nothing stops working
+until a team acts, and `/adf:upgrade` carries out the removals. Three names and one layer are gone:
+- **`/adf:debug` is now `/adf:diagnose`** (`/diagnose` on a committed install).
+- **`/adf:orchestrate` is gone:** `/adf:review` and `/adf:diagnose` name the agents to run in parallel.
+- **`/adf:cost-report` is gone:** use Claude Code's `/usage`, and `COST-MODEL.md` § Measuring.
+- **The Cursor rules are gone.** `AGENTS.md` still works in Cursor.
+
+Some behaviors change on upgrade:
+- `/adf:review` runs Claude Code's `/code-review` in every lane.
+- The review update on the ticket is a draft until the developer has reviewed the change.
+- Once a pull request is ready, each later push gets a comment saying what changed.
+- The conversation compacts in Claude Code's own window, not at 300k tokens.
+
+- **`/adf:review` checks correctness** (0108, 0109, 0113, 0118). It starts its lane's reviewers before
+  it reads the diff: `/code-review` at `medium` in the fast and careful lanes and `high` in the full
+  one, and `@adf:security-reviewer` with the diff's text. It searches for the callers of what changed,
+  reads the commit bodies for the triage and the test evidence, and rates an unstated file a Warning.
+- **`/adf:deep-review` costs less and hides less** (0114). It merges findings by problem before it
+  verifies them: $0.97 a case on average in the review eval, down from $2.13. Every `/deep-*` workflow
+  says when a step didn't return and keeps a finding whose verifier fails, and `/adf:deep-review`
+  shows what its reviewers couldn't read.
+- **Pull requests after ready** (0107, 0110, 0112). Manual steps outside the repository are planned in
+  `plan.md` and ticked in the pull request; `/steward` or Auto-fix can keep it green; and a visible
+  change's review update carries screenshots.
+- **Who does what** (0111): five roles and a RACI matrix in `specs/README.md`. The developer merges.
+- **A packaged session says when its plugins come from another release than its pin** (0116).
+- **The unit module's opt-in browser project** (0103) runs component tests in a real browser, and the
+  docker module's production image leaves out the development dependencies.
+- **The docker module carries its own rule** (0119), so `AGENTS.md` and `claude-code.md` are shorter.
+- **`/adf-connect:connect` knows Slack and Algolia.**
+
+**Upgrading from v2.13.1:**
+
+1. **Run `/adf:upgrade`.** One draft pull request moves the pin to `v2.14.0`, deletes the Cursor rules
+   the project never edited, and updates the files the entries below list:
+   - `AGENTS.md`, `CONTRIBUTING.md`, and `.claudeignore`;
+   - `.claude/rules/` — `claude-code.md`, `code-quality.md`, `deployment.md`, `git-workflow.md`,
+     `security.md`, `testing.md`, and `ui-ux.md`;
+   - `.claude/settings.json` — two `deny` rules, for `.env.production` and `.env.staging`, and no
+     `autoCompactWindow`;
+   - `docs/TRACKER-INTEGRATION.md`, keeping the project's filled-in values, `specs/README.md`, and the
+     `plan.md` and `tasks.md` templates;
+   - with `docker`, the new `.claude/rules/docker.md`; with `github` or `gitlab`, the pull or merge
+     request template.
+
+   In a committed install, it also writes the skills, agents, workflows, and hook scripts, and deletes
+   the unedited copies of `debug` and `orchestrate`. An edited copy or Cursor rule is listed under
+   *needs you*: keep it as the team's own, or delete it.
+2. **Search the project's own files for `/adf:debug` or `/debug`,** and change them to `/adf:diagnose`
+   or `/diagnose`. Do the same for any mention of `/adf:orchestrate` or `/adf:cost-report`.
+3. **After the merge, run the upgrade report's commands on each machine,** from the project's
+   folder. They add the marketplace at `v2.14.0`, update each plugin, restore
+   `.claude/settings.json`, and list the plugins' versions. Update Claude Code too
+   (`claude update`): from v2.1.334 it compacts a 1M model near 400K tokens.
+4. **With the `docker` module, run `/adf-dev:dev-env set up`** when it suits the team. It audits the
+   stack and names what the app's Dockerfile needs for the smaller images; until then, nothing breaks.
+
+From v2.13.0 or earlier, one upgrade takes every release since, and each release's own upgrade steps
+still apply.
+
+- **The docker module carries its own rule, and the always-loaded files have room again** ([decision 0119](docs/decisions/0119-a-modules-always-loaded-rule-ships-with-the-module.md)).
+  - **Why:** `AGENTS.md` was 10 characters under its budget, and `claude-code.md` with
+    `git-workflow.md` 4 under theirs. Every project loaded rules only the docker module's need.
+  - **What:**
+    - **`.claude/rules/docker.md`, new with the `docker` module,** says how an agent runs `make` and
+      `docker` commands, and that only the developer changes the mode. It loads in every session.
+      `claude-code.md` no longer says it.
+    - **`modules/docker/install.sh` copies the rule** when the project has none.
+    - **`AGENTS.md` is 325 characters shorter:** reasons and lists that `code-quality.md` and
+      `specs/README.md` already give. No rule left.
+    - Static checks hold where the rule lives; the module and upgrade tests cover its install.
+  - **Where:** `skeleton/AGENTS.md`, `skeleton/.claude/rules/claude-code.md`, `modules/docker/`,
+    `modules/README.md`, `scripts/upgrade-buckets.json`, `plugins/adf/skills/upgrade/manual.md`,
+    `README.md`, `docs/UPGRADING.md`, and `evals/static/`.
+
+  **Upgrade impact:**
+  - **Additive:** `.claude/rules/docker.md`, only with the `docker` module. `/adf:upgrade` adds it;
+    by hand, rerun `modules/docker/install.sh`. Take it together with `claude-code.md`, which loses
+    the same lines.
+  - **Merge:** `AGENTS.md` and `.claude/rules/claude-code.md`.
+  - **Overwrite:** committed install: `.claude/skills/upgrade/manual.md`, as `/adf:upgrade` writes it;
+    packaged, it comes with the plugin.
+
+- **The skeleton's files agree on who posts, who merges, and when every test runs, and its rules load for more languages.**
+  - **Why:** an audit of the skeleton against the plugins and decisions 0069, 0110, and 0111. Four
+    rules had been changed in one file and left as they were in another, and five smaller gaps had
+    no change behind them.
+  - **What:**
+    - **The review update waits for the developer's word under *Updates post: on their own* too,**
+      as decision 0110 says; the setting listed it with the updates that post by themselves. The
+      flow table's Deliver row now moves the status and drafts the update.
+    - **The developer merges** in `README.md` and `CONTRIBUTING.md` too (0111); both said the reviewers.
+    - **The regression tier runs in the full gate, in every lane** (0069); the testing rule and the
+      `unit` module still said only for a full-lane change.
+    - **`security.md` and `code-quality.md` load for** PHP, Ruby, Java, Kotlin, C#, Swift, Vue, and
+      Svelte files, and `/adf:init-project` adds any other language the project writes.
+    - **`deployment.md` loads for** `.gitlab-ci.yml` and `.gitlab/`.
+    - **`.env.production` and `.env.staging` are denied** like `.env`, and the Claude Code rule
+      says denied env files, not every secret one.
+    - **Submit stays enabled on an invalid form,** which shows its errors and moves focus to the
+      first invalid field; a disabled button never shows them.
+    - **A question for the requester** goes on the task on the developer's yes; one line said only
+      a human asks it.
+  - **Where:** `skeleton/README.md`, `skeleton/CONTRIBUTING.md`, `skeleton/specs/README.md`,
+    `skeleton/docs/TRACKER-INTEGRATION.md`, `skeleton/.claudeignore`,
+    `skeleton/.claude/settings.json`, `skeleton/.claude/rules/` (`claude-code.md`,
+    `code-quality.md`, `deployment.md`, `security.md`, `testing.md`, `ui-ux.md`),
+    `plugins/adf/skills/init-project/SKILL.md`, `plugins/adf-dev/skills/unit/SPECIFICATION.md`,
+    `modules/unit/MODULE.md`, `docs/ONBOARDING.md`, and decision 0058's status line.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/skills/init-project/SKILL.md` and, with the `unit`
+    module, `.claude/skills/unit/SPECIFICATION.md`, as `/adf:upgrade` writes them; packaged, they
+    come with the plugins.
+  - **Merge:** every `skeleton/` file under *Where*. In `docs/TRACKER-INTEGRATION.md`, keep your
+    *Updates post* value; `on their own` now leaves the review update to the developer's word. In
+    `.claude/settings.json`, add the two `deny` rules, unless the project commits
+    `.env.production` or `.env.staging` with no secrets and agents need to read it. In the rules,
+    keep your own `paths:` and add the languages you write.
+
+- **The `/deep-*` workflows keep a finding whose verifier fails, and the sensitive-area hook says to move up a lane and carry on.**
+  - **Why:** a harness audit against Sonnet 5.6 and Opus 5.6. An agent that returns nothing was
+    handled; one that fails outright (it stalls, or the turn's token budget runs out) was not. A
+    verifier that failed took its finding out of the report, a critical one too, and a failed merge or
+    cross-check ended the run after its reviews were done. And `careful-paths` told a fast-lane task to
+    stop, where `specs/README.md` § Lanes says to move into the careful lane and carry on.
+  - **What:**
+    - **A finding whose verifier fails comes back unverified** in `/adf:deep-review`,
+      `/adf:deep-spec-analysis`, and `/adf:deep-drift-sweep`.
+    - **A failed step no longer ends the run:** without its merge step, `/adf:deep-review` groups the
+      findings by file, line, and title; `/adf:deep-context-audit` lists the spec-records sweep or the
+      cross-check under `incomplete`.
+    - **`/adf:deep-drift-sweep` keeps the spec path it was given,** not the one the agent wrote back,
+      so an audited spec isn't listed as not audited.
+    - **`/adf:deep-review`'s merge step sees where a finding's evidence was cut** to 300 characters.
+    - **The `careful-paths` message** says to move to the careful lane, say so, apply its checklist,
+      and make the edit again. It still stops the first edit in each area, once per session.
+    - **The eval runner** marks a run its turn or budget cap ended as `CAPPED`, apart from `ERROR`,
+      and each transcript splits its tokens by billing class. The `careful-paths` case expects the
+      careful lane, not a stop.
+  - **Where:** `plugins/adf/workflows/deep-review.js`, `deep-spec-analysis.js`, `deep-drift-sweep.js`,
+    and `deep-context-audit.js`, `plugins/adf/hooks/careful-paths.sh`,
+    `evals/dynamic/run-session-evals.sh`, and
+    `evals/dynamic/fixtures/plugin-hooks/careful-paths.expected.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/workflows/deep-review.js`,
+    `.claude/workflows/deep-spec-analysis.js`, `.claude/workflows/deep-drift-sweep.js`,
+    `.claude/workflows/deep-context-audit.js`, and `.claude/hooks/careful-paths.sh`, as
+    `/adf:upgrade` writes them; packaged, they come with the plugin.
+
+- **`/adf:review` reads the commit bodies, not only their subjects.**
+  - **Why:** in two of five `adf-review` runs on the careful review case (#254, #255), the review
+    said the commit had no `Red:`/`Green:` lines, a false finding: it had run only
+    `git log --oneline`, which drops the bodies. Step 1 says the bodies carry a fast- or
+    careful-lane change's triage (decision 0095), but step 2's command didn't print them.
+  - **What:**
+    - **Step 2 runs `git log --format='%h %s%n%b' <base>..HEAD`,** and says what `--oneline`
+      loses: the `Lane`, `Done when`, `Files`, `Red`, and `Green` lines the later steps check.
+    - **Step 11 reads the test evidence from those bodies,** and a body it didn't read is not a
+      commit without evidence.
+    - **The parallel reviewers where workflows are off get the bodies too,** and
+      `@adf:code-reviewer` asks for them; given only subjects, it lists the evidence under what it
+      couldn't check, not as missing.
+    - A static check holds it; the careful review case lists the claim as a false positive.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`, `plugins/adf/agents/code-reviewer.md`,
+    `evals/static/check-skills.sh`, and `evals/dynamic/fixtures/review/careful-editor-lookup.expected.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/skills/review/SKILL.md` and
+    `.claude/agents/code-reviewer/`, as `/adf:upgrade` writes them; packaged, they come with the
+    plugin.
+
+- **`/adf:deep-review` shows the gaps its reviewers report.**
+  - **Why:** the review suite's run of 2026-12-14 (recommendation 2). In the full case the security
+    reviewer didn't read the spec, plan, and tasks files, and the correctness reviewer read
+    `plan.md` and `tasks.md` only in part. Both said so in `notChecked`, mixed with the tests and
+    lint a read-only review never runs, deep in a result too long to show. Neither reached the
+    developer.
+  - **What:**
+    - **Each reviewer returns `gaps` apart from `notChecked`:** what it should have read and didn't,
+      with the reason. `notChecked` keeps only what a read-only review never does. The prompt asks
+      the reviewer to read what's missing first, and to list what's left.
+    - **The workflow logs each gap beside the counts, with its dimension,** and the result opens with
+      `incomplete` and `gaps`, before `scope` and `dimensions`.
+    - A static check holds it.
+  - **Where:** `plugins/adf/workflows/deep-review.js` and `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/workflows/deep-review.js`, as `/adf:upgrade` writes
+    it; packaged, it comes with the plugin.
+
+- **`/adf:review` rates an unstated file a Warning in the careful lane too** ([decision 0095](docs/decisions/0095-each-step-has-one-owner.md)).
+  - **Why:** the review suite's run of 2026-12-14 (recommendation 3). The careful case also fixes a
+    typo in `src/billing/`, a sensitive area outside the commit's stated files. `/adf:review` rated
+    it a Nit in that run and in three of four runs since, while `@adf:security-reviewer` and
+    `/adf:deep-review` rated it higher. Step 3 made unstated files a Warning only in its fast-lane bullet, though
+    decision 0095 says it for every lane that states its files.
+  - **What:**
+    - **Step 3 states the rule once for the fast and careful lanes:** files beyond the ones stated
+      are a Warning until a commit body or the triage states them, however small the edit, one in
+      a sensitive area too. A trigger the lane doesn't cover stays Critical.
+    - **In the careful lane, a risk or sensitive area the triage didn't name gets the checklist
+      that fits it,** as a billing file in an authorization change gets the payments checklist.
+    - **`@adf:code-reviewer` says the same:** its scope check no longer makes every unstated
+      trigger critical, only one the lane doesn't cover.
+    - A verification line and a static check hold it; the careful review case's rubric asks for at
+      least a Warning.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`, `plugins/adf/agents/code-reviewer.md`,
+    `evals/static/check-skills.sh`, and `evals/dynamic/fixtures/review/careful-editor-lookup.expected.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/skills/review/SKILL.md` and
+    `.claude/agents/code-reviewer/`, as `/adf:upgrade` writes them; packaged, they come with the
+    plugin.
+
+- **`/adf:review` hands `@adf:security-reviewer` the diff's text** ([decision 0118](docs/decisions/0118-security-reviewer-gets-the-diff-text.md)).
+  - **Why:** the review suite's run of 2026-12-14 (recommendation 1). The agent can't run git, and
+    step 2 started it "with the diff" before the lead had more than `git diff --stat`. Both leads
+    passed the command's name and a file list, so the agent audited the current files and couldn't
+    see what the change removed: the careful case deletes the test for signed-out visitors.
+  - **What:**
+    - **Step 2 runs `git diff <base>...HEAD` and, in the next call, starts the agent** with the
+      output pasted verbatim, every hunk, the changed files, and the request and its "done when";
+      nothing reviews the output before the agent starts. A diff too long to come back whole goes
+      as the risk area's files, with the rest named.
+    - **The agent stays read-only.** It reads the removed lines as closely as the added ones, and
+      when it gets no diff text it says so at the top and lists what the current files can't show
+      under **Not checked**.
+    - **The parallel reviewers where workflows are off** get the text of the diff and the commit
+      list in their prompts.
+    - A rationalization, a verification line, and a static check hold it; the careful review case's
+      rubric checks the agent cites the deleted test.
+  - **Where:** `plugins/adf/skills/review/SKILL.md`, `plugins/adf/agents/security-reviewer.md`,
+    `docs/AGENTS-REFERENCE.md`, decisions 0109 (status) and 0118, `evals/static/check-skills.sh`,
+    and `evals/dynamic/fixtures/review/careful-editor-lookup.expected.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/skills/review/SKILL.md` and
+    `.claude/agents/security-reviewer/`, as `/adf:upgrade` writes them; packaged, they come with the
+    plugin.
+
+- **The `/deep-*` workflows say when a step didn't return, and `/adf:deep-review`'s reviewers say what they couldn't check.**
+  - **Why:** a harness audit of the workflows and hooks. When a workflow's first agent didn't
+    return, the workflow reported the same as an empty branch or repository: `/adf:deep-review` said
+    "No changes found", `/adf:deep-spec-analysis` "NO SPEC FOLDER". And `/adf:deep-context-audit`
+    reported a cross-check that didn't return as "0 contradictions". The review eval of 2026-12-10
+    also saw deep-review's reviewers carry on after a refused command without saying so.
+  - **What:**
+    - **A first step that didn't return is reported as such** in all four workflows (scope, locate,
+      discover, inventory), with `incomplete` naming the step; `/adf:deep-spec-analysis` gives its
+      `INCOMPLETE` verdict.
+    - **`/adf:deep-context-audit` returns `incomplete`,** like the other workflows: the files whose
+      check didn't return, the spec-records sweep, and the cross-check. Each file's result keeps the
+      path it was given, not the one the agent wrote back.
+    - **Each `/adf:deep-review` reviewer returns `notChecked`:** what it couldn't check and why (a
+      refused or failing command, a file it couldn't read), shown with its dimension in the result.
+  - **Where:** `plugins/adf/workflows/deep-review.js`, `deep-spec-analysis.js`, `deep-drift-sweep.js`,
+    and `deep-context-audit.js`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/workflows/deep-review.js`,
+    `.claude/workflows/deep-spec-analysis.js`, `.claude/workflows/deep-drift-sweep.js`, and
+    `.claude/workflows/deep-context-audit.js`, as `/adf:upgrade` writes them; packaged, they come
+    with the plugin.
+
+- **Reviewers report what they find, and a filter decides; `/adf:open-pr` keeps the developer informed while it waits.**
+  - **Why:** a prompt audit of the `adf` plugin against Opus 5.5 and Sonnet 5.5. Both follow a
+    conservative reporting instruction ("report only real issues") literally: they find a bug and
+    leave it out when they judge it below the bar, so a review loses bugs it found. And a line saying
+    the developer hears from the agent once can keep them silent through a long wait for CI and the
+    preview.
+  - **What:**
+    - **`/adf:deep-review`'s reviewers and `/adf:deep-spec-analysis`'s lenses report every issue,**
+      with how sure they are: the workflow's verify step already tries to refute each one, so the
+      filtering happens there.
+    - **`/adf:review` states its bar:** an issue that could cause wrong behavior, a failing test, a
+      security hole, or a misleading result, with a fix and how sure the reviewer is; style and
+      naming are nits.
+    - **`/adf:open-pr` still hands the pull request over in one report,** at step 10, without asking
+      for silence until then.
+    - **`COST-MODEL.md` no longer lists Opus 4.8 for `/fast`:** its fast mode was removed on
+      2026-11-30.
+  - **Where:** `plugins/adf/workflows/deep-review.js` and `deep-spec-analysis.js`, the `review` and
+    `open-pr` skills, and `plugins/adf/docs/COST-MODEL.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** committed install: `.claude/workflows/deep-review.js`,
+    `.claude/workflows/deep-spec-analysis.js`, `.claude/skills/{review,open-pr}/SKILL.md`, and
+    `docs/COST-MODEL.md`, as `/adf:upgrade` writes them; packaged, they come with the plugin.
+
 - **A packaged session says when its plugins come from another release than its pin** ([#212](https://github.com/aplyca/AgenticDevelopmentFramework/issues/212), [decision 0116](docs/decisions/0116-a-session-says-when-its-plugins-arent-the-pin.md)).
   - **Why:** Claude Code keeps one copy of a marketplace's plugins per machine, and a session that
     starts in a checkout with another pin moves it. On one machine, a worktree of an old feature
@@ -68,8 +502,8 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     - **It names the repository's other checkouts that pin another release,** which move the copy
       again when a session starts there.
     - **Only a plugin with this check can report,** so a machine whose copy an older release moved
-      stays silent until its pins reach this release. One registration per release, which stops
-      projects sharing a copy, is decision 0117.
+      stays silent until its pins reach this release. One registration per release line, which
+      would stop projects sharing a copy, is left for its own decision.
   - **Where:** `plugins/adf/hooks/session-context.sh` and `_lib.sh`, the hooks README,
     `docs/UPGRADING.md` § On each machine, decision 0116, and the hook tests.
 

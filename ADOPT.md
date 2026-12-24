@@ -36,7 +36,7 @@ claude plugin install adf@<marketplace> --scope project
 ```
 
 `<marketplace>` is the name the first command prints: each release is its own marketplace,
-`aplyca-v2-14-0` for v2.14.0
+`aplyca-v2-15-0` for v2.15.0
 ([decision 0117](docs/decisions/0117-each-release-is-its-own-marketplace.md)). Never a bare `adf`:
 Claude Code takes whichever marketplace on the machine lists it.
 

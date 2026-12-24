@@ -11,7 +11,8 @@ isn't retired yet, `docs/END-USER-DOCS.md` publishes after the merge, and the ch
 (`docs/TRACKER-INTEGRATION.md` › *Live when*, as the delivered step checks it), offer
 `/adf:end-user-docs publish` once, before the delivered update, so the update can link the page.
 Merged but not live, the page waits with the delivered step: a page for a feature end users can't
-use yet misleads them. The developer may skip it: a release publishes it later.
+use yet misleads them. So does a page that covers another part of the task (`parts:` in the spec)
+that isn't live: no offer until every part it describes is, and this part's update says how to use it. The developer may skip it: a release publishes it later.
 
 ## Time (step 4)
 

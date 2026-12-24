@@ -829,8 +829,16 @@ check_lanes() {
         || missing+=("/review: correctness by /code-review in every lane — medium in the fast and careful lanes, high in the full — given its level and nothing else (0108, 0113)")
     file_contains "$SKILLS_DIR/review/SKILL.md" 'start the reviewers the lane requires before you read the diff' && file_contains "$SKILLS_DIR/review/SKILL.md" "A required reviewer you didn't" \
         || missing+=("/review: the lane's reviewers start before its own read, and one it skips blocks approval (0109)")
+    file_contains_literal "$SKILLS_DIR/review/SKILL.md" "holds the diff's text: run \`git diff <base>...HEAD\` and, in your next call, start the agent" && file_contains_literal "$AGENTS_DIR/security-reviewer/agent.md" 'Read the removed lines as closely as the added ones' \
+        || missing+=("/review: @security-reviewer, which can't run git, gets the diff's text in its prompt, and reads what the change removed (0118)")
+    file_contains_literal "$SKILLS_DIR/review/SKILL.md" 'In the fast and careful lanes, files beyond the ones stated are a **Warning**' && file_contains_literal "$AGENTS_DIR/code-reviewer/agent.md" "files the triage or the commit bodies didn't state are a warning, however small the edit, one in a sensitive area too" \
+        || missing+=("/review and @code-reviewer: files beyond the stated ones are a Warning in the careful lane too, in a sensitive area too (0095)")
+    file_contains_literal "$SKILLS_DIR/review/SKILL.md" "\`git log --format='%h %s%n%b' <base>..HEAD\` and \`git diff --stat <base>...HEAD\` give" && ! file_contains_literal "$SKILLS_DIR/review/SKILL.md" '`git log --oneline <base>..HEAD`' && file_contains_literal "$AGENTS_DIR/code-reviewer/agent.md" "\`git log --format='%h %s%n%b' <base>..HEAD\`" \
+        || missing+=("/review and @code-reviewer: the commits come with their bodies, which carry the fast and careful lanes' Lane, Files, Red, and Green lines (0095)")
     file_contains "$WORKFLOWS_DIR/deep-review.js" "phase: 'Merge'" && file_contains "$WORKFLOWS_DIR/deep-review.js" 'search for its callers \(git grep\)' && ! file_contains "$WORKFLOWS_DIR/deep-review.js" "key: '(conventions|tests-and-evidence)'" \
         || missing+=("/deep-review: findings merge by problem before they're verified, correctness searches for callers, and conventions and tests-and-evidence fold into other dimensions (0114)")
+    file_contains_literal "$WORKFLOWS_DIR/deep-review.js" 'log(`Gap in the review — ${gap}`)' && grep -A 2 '^return {$' "$WORKFLOWS_DIR/deep-review.js" | grep -q '^  gaps,$' \
+        || missing+=("/deep-review: each reviewer's gaps are logged and come first in the result")
     file_contains "$AGENTS_DIR/code-reviewer/agent.md" '^### Spec compliance and correctness' && file_contains "$AGENTS_DIR/code-reviewer/agent.md" 'Do the callers still work\?' \
         || missing+=("@code-reviewer: its correctness section names the spec check and searches each changed function's callers (0114)")
     file_contains "$HOOKS_DIR/config.sh" '^CAREFUL_GLOBS=' || missing+=("config.sh: CAREFUL_GLOBS")
@@ -912,6 +920,13 @@ check_practices() {
     done
     file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'names `end-user-docs`' || missing+=("/end-user-docs: acts only where the stamp names the end-user-docs module (0048)")
     file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'The doc tool is their only home' || missing+=("/end-user-docs: the doc tool is the end-user docs' only home (0048)")
+    # Where the pages live is asked when the module is added; a guide is a page, never a doc of its own (0122).
+    file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'A guide is a page, never a doc of its own' && file_contains "$SKILLS_DIR/end-user-docs/settings.md" 'Create a doc only when the developer names it' \
+        || missing+=("/end-user-docs: a guide is a page of the end-user doc; a new doc only when the developer names it (0122)")
+    for f in adopt/modules.md upgrade/SKILL.md; do
+        file_contains "$REPO_ROOT/plugins/adf/skills/$f" 'end-user-docs/settings\.md' || missing+=("/adf:${f%%/*}: asks where the end-user pages live when it adds the module (0122)")
+    done
+    file_contains "$SKILLS_DIR/write-spec/SKILL.md" 'an empty setting is a question, never a reason for Not applicable' || missing+=("/write-spec: empty end-user-docs settings are a question, not Not applicable (0122)")
     file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'Read the live page first' || missing+=("/end-user-docs: reads the live page before replacing it (0048)")
     file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'the published end-user page' || missing+=("/stakeholder-update: the delivered update links the published end-user page (0048, 0053)")
     file_contains "$MODULES_DIR/end-user-docs/files/docs/END-USER-DOCS.md" '^## Page structure' || missing+=("end-user-docs module: docs/END-USER-DOCS.md has the page structure (0048)")
@@ -1035,6 +1050,14 @@ check_practices() {
     file_contains "$SKILLS_DIR/stakeholder-update/status.md" 'Delivered means live' || missing+=("/stakeholder-update status.md: delivered only once live (0073)")
     file_contains "$SKILLS_DIR/stakeholder-update/status.md" 'never create one' || missing+=("/stakeholder-update status.md: a missing label is a question (0073)")
     file_contains "$SKILLS_DIR/stakeholder-update/review.md" 'For reference, the change is in this' || missing+=("/stakeholder-update review.md: the pull request, for reference (0073)")
+    # A task delivered in parts: the list in each spec, an update as each goes live, delivered with the last (0121).
+    file_contains "$REPO_ROOT/skeleton/specs/_templates/spec.md" '^parts: \[\]' && file_contains "$REPO_ROOT/skeleton/specs/README.md" '\*\*A task delivered in parts\*\*' \
+        || missing+=("specs: the template has \`parts:\` and the README says how a task delivered in parts is listed (0121)")
+    file_contains "$SKILLS_DIR/write-spec/SKILL.md" 'every part in `parts:`' || missing+=("/write-spec: lists the parts of a task delivered in parts (0121)")
+    file_contains "$SKILLS_DIR/stakeholder-update/delivered.md" '^## One part of the task' && file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'delivered once every part' \
+        || missing+=("/stakeholder-update: a part that goes live gets its own update, and the task is delivered with the last one (0121)")
+    file_contains "$SKILLS_DIR/wrap-up/SKILL.md" 'while another part of the task isn' || missing+=("/wrap-up: one part live posts its update and leaves the status (0121)")
+    file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'waits until every part it describes is live' || missing+=("/end-user-docs: a page is published once every part it describes is live (0121)")
     file_contains "$SKILLS_DIR/stakeholder-update/guide.md" 'Usage guide \(draft\)' || missing+=("/stakeholder-update guide.md: the usage guide's draft on the task (0073)")
     file_contains "$SKILLS_DIR/open-pr/SKILL.md" 'Write the review instructions first' || missing+=("/open-pr: the review instructions go in the description before ready (0073)")
     file_contains "$SKILLS_DIR/open-pr/body.md" '^## How to review and test' || missing+=("/open-pr body.md: the description's How to review and test section (0073)")
@@ -1090,6 +1113,11 @@ check_practices() {
     grep -q '"matcher": "EnterWorktree|mcp__ccd_directory__change_directory"' "$SETTINGS" || missing+=("settings.json: approve-worktree-move answers EnterWorktree too (0085)")
     file_contains "$SKILLS_DIR/dispatch/SKILL.md" 'Move this session into it\*\* with `EnterWorktree`' || missing+=("/dispatch: the session moves with EnterWorktree, in the desktop app too (0085)")
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" '`ExitWorktree` with `keep`' || missing+=("/wrap-up: a session that entered its worktree leaves it before the main checkout's git steps (0085)")
+    # Closing up another task from a worktree the session entered: it leaves that worktree first, and isn't archived (#227).
+    file_contains "$SKILLS_DIR/wrap-up/SKILL.md" "Another task's:" && file_contains "$SKILLS_DIR/wrap-up/SKILL.md" 'another-task\.md` before step 2' \
+        || missing+=("/wrap-up: step 1 sends a close-up of another task to another-task.md before any read (#227)")
+    file_contains "$SKILLS_DIR/wrap-up/another-task.md" '`ExitWorktree` with `keep` before any git command' && file_contains "$SKILLS_DIR/wrap-up/another-task.md" 'Step 6\.6, the archive:\*\* skip it' \
+        || missing+=("/wrap-up another-task.md: leaves the entered worktree first, and doesn't archive this session (#227)")
     # A status-only tracker update needs no prompt (0076): the hook, its settings, and the rule that keeps the call status-only.
     grep -q 'approve-status-move.sh' "$SETTINGS" || missing+=("settings.json: approve-status-move hook (0076)")
     file_contains "$HOOKS_DIR/config.sh" '^APPROVE_STATUS_MOVE=""' || missing+=("config.sh: APPROVE_STATUS_MOVE, empty in the skeleton (0076)")
@@ -1097,6 +1125,7 @@ check_practices() {
     file_contains "$SKILLS_DIR/stakeholder-update/status.md" 'Send the status alone' || missing+=("/stakeholder-update status.md: the status goes alone, in a call of its own (0076)")
     file_contains "$MODULES_DIR/clickup/MODULE.md" 'APPROVE_STATUS_MOVE="mcp__clickup__clickup_update_task"' || missing+=("clickup module: names its status tool for APPROVE_STATUS_MOVE (0076)")
     file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" "Offer the modules the project doesn't have" || missing+=("/upgrade: offers missing modules")
+    file_contains_literal "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" "**Offer the connections the project doesn't have**" || missing+=("/upgrade: offers the connections a release adds (0023)")
     file_contains "$REPO_ROOT/plugins/adf/skills/adopt/new-project.md" '^# Adopting into a new project' || missing+=("/adopt: new-project mode")
     file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" "don't follow into the worktree" || missing+=("/upgrade: carries uncommitted changes into the hub's worktree")
     file_contains "$REPO_ROOT/plugins/adf/skills/adopt/SKILL.md" 'Ask how to install' || missing+=("/adopt: committed or packaged (0016)")
@@ -1122,7 +1151,7 @@ check_practices() {
     file_contains_literal "$connect" 'Asking for a write — drafted, not sent — prompts' || missing+=("/connect: verifies that writes prompt")
     file_contains_literal "$connect" '**Deny reads that return secrets.**' || missing+=("/connect: denies reads that return secrets (0057)")
     file_contains_literal "$connect" '## Read-only profiles' || missing+=("/connect: read-only profiles for Vercel and Contentful (0057)")
-    file_contains_literal "$connect" '`mcp__contentful-<project>__<tool>`' || missing+=("/connect: a Contentful server is named after its project (0068)")
+    file_contains_literal "${connect%/*}/contentful.md" '`mcp__contentful-<project>__<tool>`' || missing+=("/connect: a Contentful server is named after its project (0068)")
     file_contains "$REPO_ROOT/plugins/adf/skills/adopt/modules.md" 'modules/docker/install.sh' || missing+=("/adopt: offers and installs the docker module")
     file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" '<plugin>@aplyca' || missing+=("/upgrade: turns on the plugin that carries a module (0023)")
     file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/manual.md" 'modules/docker/install.sh' || missing+=("/upgrade: reruns and installs the docker module")
@@ -1151,12 +1180,14 @@ check_practices() {
     file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" 'SPECIFICATION.md` C9' || missing+=("/upgrade: removes the make allows a project's tasks fail (C9)")
     file_contains "$SKELETON/.claude/rules/claude-code.md" '^## Commands that run without a prompt' || missing+=("claude-code rule: write commands an allow rule can read (0038)")
     file_contains "$SKILLS_DIR/dev-env/SPECIFICATION.md" '^- \*\*M10\.\*\*' || missing+=("dev-env's specification: an agent runs every task in the configured mode (M10)")
-    file_contains "$SKELETON/.claude/rules/claude-code.md" 'Run them in the configured mode' || missing+=("claude-code rule: agents never override the local mode unasked (M10)")
+    local docker_rule="$MODULES_DIR/docker/files/.claude/rules/docker.md"
+    file_contains "$docker_rule" 'Run them in the configured mode' && ! frontmatter "$docker_rule" | grep -q '^paths:' || missing+=("docker module's rule: agents never override the local mode, in every session (M10, 0119)")
+    ! grep -qE 'DEV_MODE|make run' "$SKELETON/.claude/rules/claude-code.md" || missing+=("claude-code rule: the docker module's rules ship with the module (0119)")
     file_contains_literal "$SKELETON/.claude/rules/claude-code.md" 'as `AGENTS.md` § Quick reference writes them' && ! grep -qE '(^|[^A-Za-z])[tf]=<' "$SKELETON/.claude/rules/claude-code.md" \
         || missing+=("claude-code rule: names no task variable a project's Makefile may not take; the Quick reference writes them (issue 175)")
     file_contains "$AGENTS_MD" '^- Tests: .* · one file: ' && file_contains "$AGENTS_MD" '^- Lint: .* · one file: ' || missing+=("AGENTS.md: Quick reference writes one test and one file's lint (issue 175)")
     file_contains_literal "$SKILLS_DIR/dev-env/SKILL.md" 'name each task and what it takes (C3)' || missing+=("/dev-env: the audit names a test or lint that doesn't take C3's variable (issue 175)")
-    ! grep -q 'DEV_MODE=native`$' "$SKELETON/.claude/rules/claude-code.md" || missing+=("claude-code rule: no DEV_MODE override as an example for agents (M10)")
+    ! grep -q 'DEV_MODE=native`$' "$docker_rule" || missing+=("docker module's rule: no DEV_MODE override as an example for agents (M10)")
     file_contains "$REPO_ROOT/plugins/adf/skills/adopt/modules.md" 'modules/e2e/install.sh' || missing+=("/adopt: offers and installs the e2e module (0037)")
     file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/manual.md" 'modules/e2e/install.sh' || missing+=("/upgrade: reruns and installs the e2e module (0037)")
     file_contains "$SKILLS_DIR/e2e/SKILL.md" 'list names `e2e`' || missing+=("/e2e: stops without the module, since a plugin carries it (0023)")
@@ -1772,6 +1803,14 @@ check_compatibility_pass() {
         file_contains_literal "$pass_file" 'At an upgrade:' || missing+=("the pass: says which lines an upgrade checks")
         file_contains_literal "$pass_file" "they don't decide their own class" || missing+=("the pass: a hard case decides its line, whatever the session loads")
     fi
+    # On a conflict the framework's rule wins by default, each case evaluated on its own (decision 0120).
+    file_contains_literal "$pass_file" "**The framework's rule wins by default, and each conflict is evaluated on its own**" || missing+=("the pass: the framework's rule wins a conflict, case by case (0120)")
+    for class in "**The framework's rule applies**" '**Both, narrowed**' "**The project's line stays**"; do
+        file_contains_literal "$pass_file" "| $class |" || missing+=("the pass: the conflict outcome $class (0120)")
+    done
+    file_contains_literal "$pass_file" '**A constitution principle is never edited here.**' || missing+=("the pass: a constitution principle takes its own amendment (0120)")
+    file_contains_literal "$upgrade" "**On a conflict, the framework's rule wins by default, case by case**" || missing+=("/adf:upgrade: the ground rule on conflicts (0120)")
+    file_contains_literal "$upgrade" "isn't reapplied by default" || missing+=("/adf:upgrade Bucket 2: evaluates a customization that contradicts a framework rule (0120)")
     file_contains_literal "$adopt" "<this skill's base directory>/compatibility.md" || missing+=("/adf:adopt: names the pass in Step 2, beside the facts table")
     file_contains_literal "$adopt" 'merges by the compatibility table' || missing+=("/adf:adopt: merges an existing AGENTS.md or rule by the table")
     [ "$(grep -c 'Sort it by' "$(dirname "$adopt")/ai-tools.md")" -ge 2 ] || missing+=("/adf:adopt: sorts an existing CLAUDE.md and GEMINI.md by the table (ai-tools.md, 0098)")

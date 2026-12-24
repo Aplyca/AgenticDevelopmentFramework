@@ -36,9 +36,11 @@ const SCOPE_SCHEMA = {
 
 const FINDINGS_SCHEMA = {
   type: 'object',
-  required: ['findings', 'checked'],
+  required: ['findings', 'checked', 'gaps', 'notChecked'],
   properties: {
     checked: { type: 'string', description: 'what this reviewer checked, in one or two sentences' },
+    gaps: { type: 'array', items: { type: 'string' }, description: 'what this review should have read and did not, one entry each, with the reason: a file you did not read or read only in part, output that was cut off, a read-only command that was refused or failed. Empty when there is none' },
+    notChecked: { type: 'string', description: 'what a read-only review never does: run the tests, lint, typecheck, or build, or render a page. Empty when that left nothing out' },
     findings: {
       type: 'array',
       items: {
@@ -98,7 +100,11 @@ Summarize the change in two sentences.`,
   { label: 'scope', phase: 'Scope', schema: SCOPE_SCHEMA, model: 'sonnet', effort: 'low' },
 )
 
-if (!scope || scope.files.length === 0) {
+if (!scope) {
+  log('The scope step did not return — nothing was reviewed.')
+  return { scope, confirmed: [], refuted: [], nits: [], followUps: [], incomplete: ['scope'] }
+}
+if (scope.files.length === 0) {
   log('No changes found against the base branch — nothing to review.')
   return { scope, confirmed: [], refuted: [], nits: [], followUps: [] }
 }
@@ -107,7 +113,8 @@ const laneNote = scope.lane === 'fast' || scope.lane === 'careful'
   ? `Lane: ${scope.lane}. There is no plan or gate results to check against: the request, the triage's "done when" and file list, and the test evidence live in ${scope.laneEvidence || 'the commit bodies (git log --format=%B)'}; a missing plan.md or tasks.md is not a finding.`
   : `Lane: ${scope.lane}.`
 const context = `Branch diff: git diff ${scope.base}...HEAD (${scope.files.length} files). ${scope.specFolder ? `Spec folder: ${scope.specFolder} — read spec.md (every filled section, including CR sections), plan.md (the approved change surface) and tasks.md (gate results).` : 'No spec folder matches this branch; review against AGENTS.md and the rules.'} ${laneNote} ${READ_ONLY}
-Report only real issues with concrete evidence (file and line). If the dimension has nothing to report, return an empty findings list and say what you checked.
+Report every issue you find, including ones you're unsure of, each with its file, line, and evidence, and say in the evidence how sure you are: a later step merges duplicates and tries to refute each critical and warning finding, so your job here is coverage, not filtering. If the dimension has nothing to report, return an empty findings list and say what you checked.
+Before you return, compare what you read with what this review asks you to read. Read what's missing, and the rest of any output that was cut off; what you still didn't read goes in "gaps", which the developer sees. What a read-only review never does (running the tests, lint, or typecheck, rendering a page) is not a gap: it goes in "notChecked".
 A bug or an improvement you notice in code this change does not touch gets severity "outside": it is a follow-up for its own task (specs/README.md § Found along the way), not part of this verdict.`
 
 // Correctness doesn't run /code-review: in a workflow's agent it runs forked, reports through the
@@ -129,7 +136,7 @@ const reviews = (
   await parallel(
     DIMENSIONS.map((dimension) => () =>
       agent(`${context}\n\n${dimension.prompt}`, { label: `review:${dimension.key}`, phase: 'Review', schema: FINDINGS_SCHEMA, model: 'sonnet' }).then(
-        (result) => ({ dimension: dimension.key, returned: Boolean(result), checked: result ? result.checked : 'reviewer did not return', findings: result ? result.findings : [] }),
+        (result) => ({ dimension: dimension.key, returned: Boolean(result), checked: result ? result.checked : 'reviewer did not return', gaps: result ? result.gaps || [] : [], notChecked: result ? result.notChecked || '' : '', findings: result ? result.findings : [] }),
       ),
     ),
   )
@@ -156,11 +163,12 @@ const groupsByKey = (findings) => {
 let groups = groupsByKey(toVerify)
 if (toVerify.length > 1) {
   phase('Merge')
-  const listed = toVerify.map((finding, index) => `${index}. [${finding.dimension}, ${finding.severity}] ${finding.file}:${finding.line} — ${finding.title}: ${String(finding.evidence).slice(0, 300)}`).join('\n')
+  const clip = (text) => (text.length > 300 ? `${text.slice(0, 300)}… [evidence cut here]` : text)
+  const listed = toVerify.map((finding, index) => `${index}. [${finding.dimension}, ${finding.severity}] ${finding.file}:${finding.line} — ${finding.title}: ${clip(String(finding.evidence))}`).join('\n')
   const merged = await agent(
     `These findings come from different reviewers of the same diff. Group the ones that describe the same problem — the same defect, whatever line or words they use — and keep apart the ones that don't: a missing test for a bug is its own problem, not the bug. Every number goes in exactly one group. Don't read the code and don't judge whether a finding is right; that comes next.\n\n${listed}`,
     { label: 'merge', phase: 'Merge', schema: MERGE_SCHEMA, model: 'sonnet', effort: 'low' },
-  )
+  ).catch(() => null)
   if (merged && Array.isArray(merged.groups)) {
     const placed = new Set()
     const fromAgent = []
@@ -199,7 +207,7 @@ const problems = groups
 const MAX_VERIFIED = 20
 log(`${raised.length} findings; ${toVerify.length} critical or warning, as ${problems.length} problems; up to ${MAX_VERIFIED} checkers.`)
 phase('Verify')
-const verified = await parallel(
+const checked = await parallel(
   problems.map((problem, index) => () => {
     if (index >= MAX_VERIFIED) return Promise.resolve({ ...problem, verdict: null })
     return agent(
@@ -212,11 +220,13 @@ Read the code and the spec folder${scope.specFolder ? ` (${scope.specFolder})` :
     ).then((verdict) => ({ ...problem, verdict }))
   }),
 )
+// A checker that throws (it stalled, or the token budget ran out) comes back as null: keep its problem, unverified.
+const verified = checked.map((result, index) => result || { ...problems[index], verdict: null })
 
 const confirmed = []
 const refuted = []
 const unverified = []
-for (const problem of verified.filter(Boolean)) {
+for (const problem of verified) {
   if (!problem.verdict) unverified.push(problem)
   else if (!problem.verdict.refuted) confirmed.push({ ...problem, severity: problem.verdict.severity })
   else refuted.push(problem)
@@ -234,17 +244,21 @@ for (const finding of raised) {
 }
 confirmed.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.file.localeCompare(b.file) || a.line - b.line)
 
+const gaps = reviews.flatMap((review) => review.gaps.map((gap) => `${review.dimension}: ${gap}`))
 const incomplete = DIMENSIONS.filter((dimension) => !reviews.some((review) => review.dimension === dimension.key && review.returned)).map((dimension) => dimension.key)
 log(`${confirmed.length} problems confirmed, ${refuted.length} refuted by verification, ${unverified.length} not verified, ${nits.length} nits (not verified), ${followUps.length} follow-ups outside the diff.`)
 if (incomplete.length > 0) log(`Dimensions that did not return — not reviewed: ${incomplete.join(', ')}.`)
+for (const gap of gaps) log(`Gap in the review — ${gap}`)
 
+// First in the result: it's often too long to show whole, and these belong in the report.
 return {
+  incomplete,
+  gaps,
   scope,
-  dimensions: reviews.map((review) => ({ dimension: review.dimension, checked: review.checked, findings: review.findings.length })),
+  dimensions: reviews.map((review) => ({ dimension: review.dimension, checked: review.checked, notChecked: review.notChecked, findings: review.findings.length })),
   confirmed,
   refuted: refuted.map((problem) => ({ file: problem.file, line: problem.line, title: problem.title, raisedBy: problem.raisedBy, reason: problem.verdict.reason })),
   unverified,
-  incomplete,
   nits,
   followUps,
 }

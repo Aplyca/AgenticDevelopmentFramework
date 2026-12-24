@@ -66,7 +66,7 @@ at user scope.
    claude plugin marketplace add aplyca/AgenticDevelopmentFramework#<tag> --scope project
    claude plugin install adf@<marketplace> --scope project
    with the marketplace's name the first command printed in place of <marketplace>: each release
-   is its own, aplyca-v2-14-0 for v2.14.0, and a bare adf takes whichever marketplace lists it.
+   is its own, aplyca-v2-15-0 for v2.15.0, and a bare adf takes whichever marketplace lists it.
    Never add it without the tag: this machine's copy of the marketplace stays at the ref it was
    first added with, and with none, it follows the default branch and its unreleased changes.
 4. Show me the diff of .claude/settings.json: it should add only that marketplace, with

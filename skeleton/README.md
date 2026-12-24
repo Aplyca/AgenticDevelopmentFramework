@@ -63,7 +63,8 @@ agents working under the same rules as people:
 5. **Review, the local check, and a pull request** (every lane) — agents implement and review;
    people decide. The agent walks and reviews the change on the local environment before its draft
    opens, tests and reviews it on the preview, marks it ready once that and CI pass, and requests the
-   reviewers `CONTRIBUTING.md` names; they review it on the preview, approve it, and merge.
+   reviewers `CONTRIBUTING.md` names; they review it on the preview and approve it,
+   and the developer merges it.
 
 How it works in detail: [AGENTS.md](AGENTS.md), [specs/README.md](specs/README.md),
 [docs/SPEC-MODEL.md](docs/SPEC-MODEL.md), and [CONTRIBUTING.md](CONTRIBUTING.md).

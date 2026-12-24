@@ -67,6 +67,8 @@
     ],
     "deny": [
       "Read(.env)",
+      "Read(.env.production)",
+      "Read(.env.staging)",
       "Read(.env.local)",
       "Read(.env.*.local)"
     ]

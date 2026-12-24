@@ -49,8 +49,10 @@ Read `CHANGELOG.md` entries between OLD_SHA and NEW_SHA. Each entry's **Upgrade 
 changes into the buckets below, and some entries carry **Migration** steps that must happen even for
 files the project customized. Summarize for the user what the upgrade brings before doing anything.
 
-**Offer the modules the project doesn't have, the other install, and the plugin setting** as
-`SKILL.md` § *What to offer* says. When the developer chooses `parallel-agents`, the whole upgrade
+**Offer the modules and the connections the project doesn't have, the other install, and the plugin
+setting** as `SKILL.md` § *What to offer* says. There's no report here: the new connections are the
+catalog rows that `git -C <framework-root> diff OLD_SHA NEW_SHA --
+plugins/adf-connect/skills/connect/SKILL.md` adds, or every row when OLD_SHA has no such file. When the developer chooses `parallel-agents`, the whole upgrade
 runs in a worktree of its own, as that section says.
 
 **Below v2.0.0,** the moves in `<this skill's base directory>/before-v2.md` join this upgrade: the
@@ -94,7 +96,8 @@ A path none of the lists names is a merge. The JSON is what the script reads, so
 
 **Newly chosen modules** are **additive**: copy `modules/<name>/files/` at NEW_SHA without overwriting
 (merge a collision such as an existing PR template), except `clickup`, which installs with
-`modules/clickup/install.sh <repo>`; `docker`, `e2e`, and `unit` have no files to copy: run
+`modules/clickup/install.sh <repo>`; `docker`, `e2e`, and `unit` install with their scripts
+(`docker`'s copies its rule, `.claude/rules/docker.md`, when the project has none): run
 `modules/docker/install.sh <repo>`, `modules/e2e/install.sh <repo>`, or `modules/unit/install.sh <repo>`.
 In a packaged project, a module whose skills the release's plugins carry leaves its `.claude/skills/`
 out, and the plugin its `module.json` names, when that isn't `adf`, is turned on:

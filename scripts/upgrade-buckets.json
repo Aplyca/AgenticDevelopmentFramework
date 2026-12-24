@@ -43,6 +43,7 @@
     ".claude/rules/testing.md",
     ".claude/rules/security.md",
     ".claude/rules/git-workflow.md",
+    ".claude/rules/docker.md",
     "docs/COST-MODEL.md",
     "docs/MCP-INTEGRATION.md",
     "docs/MEMORY-STRATEGY.md",

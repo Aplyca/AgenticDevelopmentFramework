@@ -29,6 +29,8 @@ Thanks!
   technical design, tasks, tests, or file names. Those are the plan's, for the developer.
 - **The scope the spec settled** goes in the second paragraph only where it differs from the started
   update — something added, something left out — so nobody expects what was ruled out.
+- **Delivered in parts** (`parts:` in the spec): say so, and what each part brings, in order. A later
+  part's gate says only what changed.
 - **No dates,** unless the developer gives one.
 - **Questions for the requester** aren't part of this update: they're a second message, a draft for
   the developer's yes, as in `review.md`.

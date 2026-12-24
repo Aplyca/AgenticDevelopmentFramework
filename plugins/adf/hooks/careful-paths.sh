@@ -38,4 +38,4 @@ fi
 transcript_replies | grep -oiE "$(lane_pattern 'fast|careful|full')" | tail -n 1 | grep -qiE 'careful|full' && exit 0
 printf '%s\n' "$matched" | tee -a "$state" >/dev/null
 
-block "$relative is in a sensitive area ($matched — CAREFUL_GLOBS in .claude/hooks/config.sh, AGENTS.md § Sensitive areas). Changes here take at least the careful lane. If this task is in the fast lane, stop: tell the developer, move to the careful lane, and apply its checklist (specs/README.md § Lanes). If it is already careful or full, make the edit again — this check runs once per area per session."
+block "$relative is in a sensitive area ($matched — CAREFUL_GLOBS in .claude/hooks/config.sh, AGENTS.md § Sensitive areas). Changes here take at least the careful lane. If this task is in the fast lane, move it to the careful lane: say so in your next message, apply its checklist (specs/README.md § Lanes), then make the edit again. If it is already careful or full, make the edit again — this check runs once per area per session."

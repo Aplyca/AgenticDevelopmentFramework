@@ -48,7 +48,7 @@ comes next, in `plan.md`, from `/adf:write-plan` — which also holds the approv
    - **Performance / SEO / Analytics / Localization** — targets that differ from project defaults?
    - **Constraints & prior decisions** — business rules, compliance, existing ADRs or PDRs to respect?
    - **Testing** — anything beyond "every AC has a test" (accessibility scans, visual regression, manual passes)?
-   - **Documentation** — what is pre-implementable (admin guides, API contracts, copy defaults) vs post-implementable (runbooks, troubleshooting)? For a tracker task: will the requester use what it delivers — and so need a usage guide (Usage guide)? With the `end-user-docs` module in the stamp: does the feature change what end users see or do, and which page of the end-user doc covers it (End-user docs)?
+   - **Documentation** — what is pre-implementable (admin guides, API contracts, copy defaults) vs post-implementable (runbooks, troubleshooting)? For a tracker task: will the requester use what it delivers — and so need a usage guide (Usage guide)? With the `end-user-docs` module in the stamp: does the feature change what end users see or do, and which page of the end-user doc covers it (End-user docs)? When `docs/END-USER-DOCS.md` doesn't name that doc yet, ask where the pages live in the same round (`/adf:end-user-docs settings`): an empty setting is a question, never a reason for Not applicable.
    - **Observability / Deployment** — logs, metrics, alerts; env vars, migrations, rollout, rollback?
 
    **Ask in rounds** (`AGENTS.md` § Working economically). A round holds every question that doesn't
@@ -94,6 +94,11 @@ comes next, in `plan.md`, from `/adf:write-plan` — which also holds the approv
    the shared interface — parameter names, accepted values, field IDs, endpoints — in *Constraints &
    prior decisions* of both specs; the consumer names the provider's folder in `related-specs`, and
    the provider names its consumers (`specs/README.md` § Granularity).
+
+   **A tracker task delivered in parts** (several spec folders, each going live on its own): list
+   every part in `parts:`, in order, with what people can do once it's live. Look for a spec that
+   already has this `tracker:` link: its list is the one to copy and bring up to date. Without it, the
+   first part to go live closes the task (`specs/README.md` § Granularity).
 
 7. **Frontmatter:** `feature-type`, `personal-data`, `tracker:` (a **link** — never copy or quote the
    task's text or its comments into the spec; the tracker and the repository have different audiences
@@ -170,6 +175,7 @@ comes next, in `plan.md`, from `/adf:write-plan` — which also holds the approv
 | "I'll add implementation details to help the developer" | WHAT, not HOW. Design goes in `plan.md`; only reasoned constraints belong in the spec. |
 | "I'll skip Security, it's a simple form" | Every spec gets Security. "Standard applies" is a valid answer; absent isn't. |
 | "I'll mark Accessibility Not applicable for this UI feature" | UI features always have accessibility requirements — at least "WCAG 2.1 AA applies". |
+| "The end-user doc isn't set up, so I'll mark End-user docs Not applicable" | Not applicable means nothing end users see or do changes. The page is needed; where it goes is a question for the developer. |
 | "I'll fill Performance and Deployment in case we need them" | Speculative filling is worse than an absent section. |
 | "The spec looks complete, I'll approve it" | Approval is the developer's, at the gate after the plan — when the change surface is known. |
 
@@ -186,6 +192,7 @@ comes next, in `plan.md`, from `/adf:write-plan` — which also holds the approv
 - [ ] Frontmatter `feature-type`, `personal-data`, `tracker` (a link), and `owners` are set
 - [ ] For a change request: `CR N` section with the Delivered → Change table; new ACs tagged `(CR N)`; before the merge, on the open branch and draft
 - [ ] For a split feature: the shared contract is in both specs, and `related-specs` links them
+- [ ] For a task delivered in parts: `parts:` lists every part in order, this one included, with what people can do once it's live
 - [ ] No conflict with `docs/CONSTITUTION.md`, or the conflict is explicitly resolved
 - [ ] Status is `draft` or `in-review` — `approved` is recorded only at `/adf:write-plan`'s gate, after the developer's explicit sign-off
 

@@ -97,7 +97,7 @@ Tests run in steps and by feature, so a run is as small as the question.
 - **Three cumulative tiers:** `@smoke` ⊂ `@critical` ⊂ regression.
   - `@smoke` — one fast test per critical behavior or flow: the app starts, and its critical flows work. Runs after a phase that changed shared code, configuration, or the stack, and within every wider tier.
   - `@critical` — the critical paths: the acceptance criteria of delivered features, and every smoke test. Runs before the local check, and on every pull request in CI.
-  - **Regression** — every test, tagged or not. Runs before delivering a full-lane change, on a schedule, and before a release.
+  - **Regression** — every test, tagged or not. Runs in the full gate, once before delivery in every lane, on a schedule, and before a release.
 - **A test carries only its lowest tier,** in its title or its `describe`'s (`'rejects an empty email @smoke'`); the commands add the tiers below it. An untagged test is regression only. A bug fix's regression test starts untagged, and is promoted to `@critical` when the bug could cost users the flow.
 - **A feature suite is a feature, and its folder:** `tests/billing/` or `e2e/tests/billing/`, never a folder named for the layer. A path runs one feature suite at any tier. An end-to-end flow across feature suites carries `@suite:<name>` for each.
 - **Pick the feature suite from the project's list** (`docs/TEST-SUITES.md`); add a new one there first.

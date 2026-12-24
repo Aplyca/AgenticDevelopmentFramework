@@ -17,7 +17,7 @@ things behind:
 - its session in the app's sidebar;
 - a base branch in the main checkout that is now behind origin's.
 
-Each costs a little — memory, a port, a stale folder — and over a week of parallel tasks they pile up.
+Each costs memory, a port, or a stale folder, and they pile up.
 
 Wrapping up clears them, **only when nothing is left** — with one yes, or none when the developer's
 own word ended the task and there's nothing to choose. Unfinished work is never cleared: the check
@@ -30,14 +30,16 @@ the close-up only once it resumes and ends.
 
 ## Steps
 
-1. **Check where you are.**
+1. **Check whose task it is and where you are.**
+   - **Another task's:** the developer named it, and its own session is gone. Read
+     `<this skill's base directory>/another-task.md` before step 2: from a worktree you entered, it
+     starts with `ExitWorktree`.
    - **The main checkout, with the parallel-agents module** (`ops/agent/worktree.conf` or
      `scripts/agent/worktree.conf` exists, and `git rev-parse --git-dir` equals
      `git rev-parse --git-common-dir`): this session's task was an **answer**, or it has none of its
      own. Close it up as an answer, from here, as `<this skill's base directory>/main-checkout.md`
-     says — read it with step 2's reads. No pull request, branch, or worktree is this task's: skip
-     step 2's pull request read; the branch checked out here is the base, or the developer's —
-     never switch it, pull it, or delete it, here or on origin. The main checkout is shared.
+     says — read it with step 2's reads. Skip step 2's pull request read, and leave the branch checked
+     out here: never switch it, pull it, or delete it, here or on origin.
      Only what this session made counts as left over, and only what it started is stopped.
    - **Anywhere else** — a task worktree, Claude Code's own worktree, or the main checkout of a
      project without the module — go on.
@@ -81,8 +83,8 @@ the close-up only once it resumes and ends.
    finds.
 
    **Left over: list it and stop the close-up.** Show each item, and what clearing it would take:
-   commit and push, open a follow-up, drop the stash, give the handoff. Offer no close-up until
-   the developer settles them. Nothing is deleted or archived in this case.
+   commit and push, open a follow-up, drop the stash, give the handoff. Offer no close-up, and
+   delete nothing, until the developer settles them.
 
    **A record the merge left short** — a task in `tasks.md` neither ticked nor struck through as a
    follow-up, or `status:` short of `implemented` — is a miss of the task's pull request
@@ -91,23 +93,22 @@ the close-up only once it resumes and ends.
 
    **The delivered step,** for a tracker task — a ClickUp task, a GitHub or GitLab issue — once
    the check finds the answer delivered, or the pull request merged **and the change live**, no
-   manual step open. It runs whether or not something is left over: it needs no worktree. With the
-   `end-user-docs` module, the page's publish offer comes first (`modules.md` § End-user docs).
-   Delivered means the requester can use it: `docs/TRACKER-INTEGRATION.md` § Stakeholder updates ›
-   *Live when* says whether that's on the merge, on a release, or when the developer says (no line:
-   ask once). Verify it — the live site shows the change, or the release's deploy finished.
+   manual step open. With the `end-user-docs` module, the page's publish offer comes first
+   (`modules.md` § End-user docs). Delivered means the requester can use it:
+   `docs/TRACKER-INTEGRATION.md` § Stakeholder updates › *Live when* says whether that's on the
+   merge, on a release, or when the developer says (no line: ask once). Verify it — the live site shows the change, or the release's deploy finished.
    - **Live, or an answer delivered:** run `/adf:stakeholder-update delivered` — the outcome update,
-     posted on its own and shown in your report, with the usage guide brought up to date when the
-     task has one; an answer that isn't on the task yet is a draft, for the developer's yes. Then
-     move the task to the project's delivered status on your own — no yes needed, and
-     no skill to load — as `docs/TRACKER-INTEGRATION.md` § Rules for agents says: the status
+     posted on its own and shown in your report, with any usage guide brought up to date; an answer
+     that isn't on the task yet is a draft, for the developer's yes. Then move the task to the
+     project's delivered status on your own — no yes needed, and no skill to load — as `docs/TRACKER-INTEGRATION.md` § Rules for agents says: the status
      § Stakeholder updates maps to `delivered` (an issue is closed), through the project's tracker
      tool, read back, forward only; the status alone, in a call of its own. The task the developer
      handed this session is theirs to move, assigned to them or not. One line says so.
-   - **Merged, not live yet:** post nothing and move nothing. Quality control, acceptance testing,
-     and release are the developer's statuses. Say once, in one line, that the delivered step waits
-     for the release, and that `/adf:stakeholder-update delivered <task>` runs it then, from any
-     session.
+   - **Live, while another part of the task isn't** (`parts:` in the spec): run the same command,
+     which posts this part's update, and leave the status.
+   - **Merged, not live yet:** post nothing and move nothing. Say once, in one line, that the
+     delivered step waits for the release, and that `/adf:stakeholder-update delivered <task>` runs
+     it then, from any session.
    - **Can't write** — no tracker tool, or only one built into the host app: open your report with
      the status to set and the update's text to paste.
    - **Abandoned:** the task keeps its status, and gets no update.
@@ -149,10 +150,10 @@ the close-up only once it resumes and ends.
 
 6. **On the yes, close up in this order.** Removing the worktree takes away this session's folder,
    and a session without its folder can't start another: the follow-ups start before it, and after
-   it, run nothing but the archive. A session that moved to its worktree with `EnterWorktree`
-   (`/adf:dispatch`) leaves it once step 6.1 is done: Claude Code refuses that session's git commands
-   in the main checkout, which steps 6.2 and 6.5 run. `ExitWorktree` with `keep` brings it back to the
-   folder it started in, and leaves the worktree for step 6.5.
+   it, run nothing but the archive. A session that entered its worktree with `EnterWorktree`
+   (`/adf:dispatch`) leaves it once step 6.1 is done: Claude Code refuses its git commands in the
+   main checkout, which steps 6.2 and 6.5 run. `ExitWorktree` with `keep` takes it back to the folder
+   it started in, and leaves the worktree for step 6.5.
    1. **Stop what the task started.**
       - The background commands this session started.
       - The environment — stopped since the pull request was ready, or still running: `make down`
@@ -206,9 +207,9 @@ the close-up only once it resumes and ends.
 | "The developer said 'merged', so I'll skip the check" | "Merged" starts the check. Anything left stops the close-up, whoever said it ended. |
 | "I'll remove the worktree first, then stop its containers" | The stop command runs from the worktree, and Compose names the project after its folder. Stop first, then remove. |
 | "I'll remove the worktree, then start the follow-ups" | A session whose folder is gone can't start another. Update the base branch, start the follow-ups, then remove the worktree. |
-| "I'll wrap up the other finished worktrees while I'm at it" | Each task's session wraps up its own. Another worktree may hold work its session hasn't pushed. From the main checkout, the developer asks for each one. |
+| "I'll wrap up the other finished worktrees while I'm at it" | Another may hold work its session hasn't pushed. Close up only one the developer names (step 1). |
 | "The pull request closed, so the task is abandoned" | Closed can mean replaced, paused, or closed by mistake. Only the developer says it's dropped, and even then origin's branch stays. |
-| "It merged, so the task is delivered" | Delivered means the requester can use it. Merged but not live, post nothing and move nothing: acceptance testing and release are the developer's statuses. Say once that the delivered step waits. |
+| "It merged, so the task is delivered" | Delivered means the requester can use it. Merged but not live, post nothing and move nothing: acceptance testing and release are the developer's statuses. |
 | "It was only an answer, nothing to check" | An answer can leave a stash, a scratch branch, a running environment, or a follow-up you promised. Check, then ask once. |
 
 ## Red flags (stop and reassess)
@@ -224,7 +225,7 @@ the close-up only once it resumes and ends.
 - [ ] No uncommitted changes, stash, or commits after the pull request's last one; nothing open in `tasks.md` and `status: implemented` — or the miss named and kept as a follow-up; no promise left
 - [ ] The developer said yes once to the full list before anything was stopped or removed — or their own word ended a merged task with nothing left or to choose, and the list opened the report
 - [ ] The pull request's `## Follow-ups` were offered in the same yes — with the `github` or `gitlab` module, a finding as an issue — and each kept one was filed, or started in its own session from the updated base branch, before the worktree was removed — never run here
-- [ ] For a tracker task: once the change was live, or the answer delivered, the delivered update was posted and shown, the usage guide brought up to date, and the task moved to the delivered status; merged but not live, nothing was posted or moved, and one line said the delivered step waits
+- [ ] For a tracker task: once the change was live, or the answer delivered, the delivered update was posted and shown, the usage guide brought up to date, and the task moved to the delivered status — with another part still to come, that part's update alone; merged but not live, nothing was posted or moved, and one line said the delivered step waits
 - [ ] What the task started was stopped before its worktree was removed
 - [ ] The report says what happened, including anything that didn't; the archive came last
 

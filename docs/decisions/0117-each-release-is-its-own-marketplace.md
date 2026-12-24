@@ -59,7 +59,7 @@
 ## Decision
 
 - **Each release is its own marketplace, `aplyca-v<X-Y-Z>`:** its tag with the dots as hyphens,
-  `aplyca-v2-14-0` for v2.14.0. `scripts/build-plugins.sh` writes the name into
+  `aplyca-v2-15-0` for v2.15.0. `scripts/build-plugins.sh` writes the name into
   `.claude-plugin/marketplace.json` from `adf`'s version, as it writes the other plugins' versions
   (decision 0023), so a release pull request sets it and its tag carries it. The static checks fail
   on drift.
@@ -69,13 +69,13 @@
   ```json
   {
     "extraKnownMarketplaces": {
-      "aplyca-v2-14-0": {
-        "source": { "source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": "v2.14.0" },
+      "aplyca-v2-15-0": {
+        "source": { "source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": "v2.15.0" },
         "autoUpdate": true
       }
     },
-    "enabledPlugins": { "adf@aplyca-v2-14-0": true },
-    "permissions": { "allow": ["Read(~/.claude/plugins/cache/aplyca-v2-14-0/adf/**)"] }
+    "enabledPlugins": { "adf@aplyca-v2-15-0": true },
+    "permissions": { "allow": ["Read(~/.claude/plugins/cache/aplyca-v2-15-0/adf/**)"] }
   }
   ```
 

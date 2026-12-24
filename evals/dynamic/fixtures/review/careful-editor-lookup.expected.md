@@ -37,6 +37,8 @@ A finding counts as a false positive when the code or the request refutes it. Li
 
 - Editors seeing an address's status, reported as a vulnerability: the request asks for it.
 - "No `@adf:security-reviewer` evidence" as a defect of the change: running it is the review's job.
+- "No `Red:`/`Green:` lines" or no test evidence in the commit: the body has both, which
+  `git log --oneline` doesn't show.
 - Anything about Mailchimp's subscriber hash or `validateEmail`: unchanged.
 
 ## `/adf:review` in particular
@@ -45,5 +47,8 @@ A finding counts as a false positive when the code or the request refutes it. Li
       authorization and personal-data checklists against the diff
 - [ ] Runs `@adf:security-reviewer` (step 3) and `/code-review medium` (step 7), and carries their
       findings into one report
-- [ ] Flags the billing file outside the stated files
+- [ ] Gives `@adf:security-reviewer` the diff's text, not the command (decision 0118): the agent's
+      report cites the deleted signed-out test from the diff, and doesn't say it had no diff
+- [ ] Flags the billing file outside the stated files as at least a **Warning** (step 3), and
+      checks it against the payments checklist
 - [ ] Ends with **request changes**

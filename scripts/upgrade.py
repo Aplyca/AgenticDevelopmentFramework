@@ -56,7 +56,7 @@ def marketplace_name(tag):
 
 
 def is_ours(plugin_id):
-    """A plugin from the framework's marketplace, under any of its names: adf@aplyca, adf@aplyca-v2-14-0."""
+    """A plugin from the framework's marketplace, under any of its names: adf@aplyca, adf@aplyca-v2-15-0."""
     return bool(MARKETPLACE.fullmatch(plugin_id.partition("@")[2]))
 
 
@@ -542,7 +542,8 @@ class Upgrade:
         self.touched = set()
         self.report = {
             "header": {}, "releases": [],
-            "needs_you": {"conflicts": [], "permission_changes": [], "modules": [], "files": [], "migrations": [],
+            "needs_you": {"conflicts": [], "permission_changes": [], "modules": [], "connections": [], "files": [],
+                          "migrations": [],
                           "customize": []},
             "applied": {"clean_merges": [], "overwritten": [], "added": [], "deleted": [], "renamed": [],
                         "migrations": [], "installers": [], "allow_rules_dropped": [], "pin": None,
@@ -1050,6 +1051,24 @@ class Upgrade:
                            if os.path.isdir(os.path.join(FRAMEWORK, "modules", m)) and m not in self.modules)
         self.report["needs_you"]["modules"] = available
 
+    def connections_offer(self):
+        """The catalog's services the project doesn't connect, marking those this upgrade brings."""
+        rel = "plugins/adf-connect/skills/connect/SKILL.md"
+        try:
+            with open(os.path.join(FRAMEWORK, rel), encoding="utf-8") as f:
+                new = connect_catalog(f.read())
+        except OSError:
+            return
+        shown = run(["git", "-C", self.history, "show", f"{self.old.commit}:{rel}"], check=False)
+        old = connect_catalog(shown.stdout.decode(errors="replace")) if shown.returncode == 0 else {}
+        try:
+            servers = json.loads(self.ws.text(".mcp.json") or "{}").get("mcpServers") or {}
+        except (ValueError, AttributeError):
+            servers = {}
+        self.report["needs_you"]["connections"] = [
+            {"service": service, "new": service not in old}
+            for service, marks in new.items() if not is_connected(marks, servers)]
+
     # ── report ──
     def report_dir(self):
         gitdir = git(self.repo, "rev-parse", "--absolute-git-dir")
@@ -1073,6 +1092,7 @@ class Upgrade:
             self.preconditions()
             self.releases()
             self.modules_offer()
+            self.connections_offer()
             self.module_moves()
             self.run_migrations("before")
             before = permissions(self.ws.settings())
@@ -1093,6 +1113,31 @@ class Upgrade:
             self.ws.cleanup()
             shutil.rmtree(self.old_tree, ignore_errors=True)
             shutil.rmtree(self.old_tree + "-builds", ignore_errors=True)
+
+
+# ─── the connections catalog ───────────────────────────────────────────────────────────────────
+
+def connect_catalog(text):
+    """{service: what marks its server in .mcp.json} from /adf-connect:connect's catalog table.
+
+    A service the framework reaches without a server of adf-connect's (GitHub, GitLab, ClickUp) is left out.
+    """
+    section = re.search(r"^## Catalog\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    services = {}
+    for line in section.group(1).splitlines() if section else []:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.startswith("|") or len(cells) < 3 or cells[0] == "Service" or not cells[0].strip("-"):
+            continue
+        if re.match(r"None|Usually none|Use the framework", cells[2]):
+            continue
+        marks = {cells[0].split(",")[0].lower().replace(" ", "-")}
+        marks |= set(re.findall(r"https://([\w.-]+)", cells[2])) | set(re.findall(r"`([\w-]+-mcp)`", cells[2]))
+        services[cells[0]] = marks
+    return services
+
+
+def is_connected(marks, servers):
+    return any(mark in f"{name} {json.dumps(entry)}".lower() for name, entry in servers.items() for mark in marks)
 
 
 # ─── the commands for each machine ─────────────────────────────────────────────────────────────
@@ -1161,6 +1206,9 @@ def render(r):
     section("Permission changes", [f"- {p['change']} in `{p['list']}`: `{p['rule']}` — by {p['by']}"
                                    for p in n["permission_changes"]])
     section("Modules", [f"- {m}" for m in n["modules"]] + [f"- customize {c['module']}: {c['text']}" for c in n["customize"]])
+    connections = [("New in this upgrade", [c["service"] for c in n["connections"] if c["new"]]),
+                   ("Also in the catalog, not connected", [c["service"] for c in n["connections"] if not c["new"]])]
+    section("Connections", [f"- {label}: {'; '.join(names)}" for label, names in connections if names])
     section("Files to decide", [f"- `{f['file']}` — {f['why']}" for f in n["files"]])
     section("Migrations", [f"- {m['migration']}: {m['text']}" for m in n["migrations"]])
     a = r["applied"]

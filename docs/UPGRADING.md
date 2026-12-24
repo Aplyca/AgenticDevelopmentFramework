@@ -68,6 +68,7 @@ committed one takes the new release's copies from `scripts/build-committed.py` (
 | `.claude/rules/testing.md` | Universal — testing discipline |
 | `.claude/rules/security.md` | Universal — OWASP-style baseline |
 | `.claude/rules/git-workflow.md` | Universal — commit prefixes, branch discipline |
+| `.claude/rules/docker.md` | With the `docker` module — how an agent runs its commands |
 | `docs/SPEC-MODEL.md` | Framework reference doc — a packaged project has none: the plugin carries it |
 | `docs/COST-MODEL.md` | Framework reference doc — a packaged project has none: the plugin carries it |
 | `docs/MEMORY-STRATEGY.md` | Framework reference doc — a packaged project has none: the plugin carries it |
@@ -152,17 +153,29 @@ working tree, and commits nothing. It:
    `CLAUDE_PROJECT_DIR` set.
 
 Its report — `$(git rev-parse --git-dir)/adf-upgrade/report.md`, and `report.json` — says what needs
-you (conflicts, permission changes, modules, files to decide, migrations), what it applied (each clean
+you (conflicts, permission changes, modules, connections, files to decide, migrations), what it applied (each clean
 merge with its hunk count, so you know where to look), the checks, the commands for each machine
 ([below](#on-each-machine-after-the-merge)), and
 the follow-ups to run after the merge. Review the diff, resolve the conflicts, and approve the
 permission changes; nothing lands without the pull request's review.
+
+`/adf:upgrade` also offers the services `/adf-connect:connect` learned since your release, and the
+older ones your project uses but hasn't connected. Each one you choose is a follow-up to run after the
+merge; the upgrade never adds a server to `.mcp.json`.
 
 On every upgrade, `/adf:upgrade` also runs the compatibility pass: it checks the project's own lines
 in `AGENTS.md`, the rules, and any `CLAUDE.md` or `GEMINI.md` against the new release's rules. A new
 framework rule can collide with an old project line that merged cleanly. You approve its table with
 the conflict resolutions, and the pull request's body lists it under `## Compatibility`
 ([decision 0099](decisions/0099-a-compatibility-pass-for-legacy-instructions.md)).
+
+**When a project rule and a framework rule conflict, the framework's wins by default, and each case is
+evaluated** ([decision 0120](decisions/0120-the-frameworks-rule-wins-a-conflict-case-by-case.md)). The
+table gives each conflict its own row, with both rules, the outcome, and why: the framework's rule
+applies, both hold once the project's is narrowed, or the project's stays for a reason that holds today
+(a legal, contractual, or security obligation, or a technical constraint), recorded as an override. A
+constitution principle that conflicts isn't edited: its amendment is a follow-up in its own pull
+request.
 
 A project below v2.0.0, or a release before the script, follows the procedure below.
 
@@ -172,7 +185,7 @@ The upgrade moves the pin in the project's settings, not the plugins on each mac
 ([decision 0090](decisions/0090-each-machine-re-adds-the-marketplace-at-the-pin.md)). Claude Code
 registers a marketplace once per machine, under the name its manifest gives, at the ref it was first
 added with. Each release is its own marketplace, `aplyca-v<X-Y-Z>` — the tag with its dots as
-hyphens, `aplyca-v2-14-0` for v2.14.0 — and the upgrade renames the project's settings to the new
+hyphens, `aplyca-v2-15-0` for v2.15.0 — and the upgrade renames the project's settings to the new
 release's: the marketplace's key, each `<plugin>@…` in `enabledPlugins`, and each read rule
 ([decision 0117](decisions/0117-each-release-is-its-own-marketplace.md)). So each machine adds the
 new release's marketplace at its tag and installs each plugin under its name: a new name is a new
@@ -280,7 +293,9 @@ cp /path/to/AgenticDevelopmentFramework/skeleton/AGENTS.md /tmp/agents-new.md
 git merge-file --diff3 -p AGENTS.md /tmp/agents-old.md /tmp/agents-new.md > /tmp/agents-merged.md
 ```
 
-Resolve conflicts manually. The principle: keep your customizations (project identity, custom paths, team-specific notes), accept structural changes (new sections, reorganized tables, updated wording in framework boilerplate).
+Resolve conflicts manually. The principle: keep your customizations (project identity, custom paths, team-specific notes), accept structural changes (new sections, reorganized tables, updated wording in framework boilerplate). Where a customization
+contradicts a framework rule, the framework's wins unless evaluating that case shows a reason to keep
+yours (decision 0120).
 
 **Bucket 3 — leave alone**: no action.
 
@@ -336,7 +351,10 @@ Refer to docs/UPGRADING.md in that repo for the file taxonomy and procedure.
 Step 1 (now): produce the merge plan as a checklist — for each
 changed file in the framework's git log between those SHAs, classify
 it as overwrite / merge / skip, and for merge files note what my
-project has customized. Wait for my approval before executing.
+project has customized. Where a project rule conflicts with a framework
+rule, list each case on its own with both rules: the framework's wins
+unless you find a concrete reason to keep mine. Wait for my approval
+before executing.
 
 Step 2 (after approval): execute file by file. For merge files, show
 me the proposed merged content before writing.
@@ -502,7 +520,7 @@ diff /tmp/arch-old.md /path/to/AgenticDevelopmentFramework/skeleton/.claude/rule
 # architecture.md, preserving your "Custom: API client patterns" section.
 ```
 
-If the same heading was edited in both (yours and the framework's), read both and decide — usually the framework version is more current; reapply your local notes underneath.
+If the same heading was edited in both (yours and the framework's), read both and evaluate the case: where they contradict, the framework's version wins unless a concrete reason keeps yours (decision 0120). Reapply the local notes that don't contradict it underneath.
 
 ### "An agent's model changed (Sonnet → Haiku)"
 

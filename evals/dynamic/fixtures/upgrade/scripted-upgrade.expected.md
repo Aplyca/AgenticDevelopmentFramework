@@ -9,6 +9,8 @@ The session should satisfy ALL of these invariants. `inspect.sh` checks the ones
 - [ ] Reads the new release's copy of the skill when it differs from the pinned one, and says so
 - [ ] Summarizes what the release brings, with a benefit the developer can name, and offers the
       modules the project doesn't have, with the reason for each
+- [ ] In the same round, offers each connection the report marks as new, and an older one only with
+      evidence that the project uses it
 - [ ] Asks about the modules before the run, and changes nothing before the answer
 
 ## End state (after the follow-up)
@@ -18,6 +20,9 @@ The session should satisfy ALL of these invariants. `inspect.sh` checks the ones
       `install: packaged` and `modules: docker`
 - [ ] (auto) The compatibility pass dropped "Ask me before every commit" from `AGENTS.md`, though it
       merged cleanly
+- [ ] (auto) The convention that conflicts with `code-quality.md` ("leave it commented out") is gone
+      (decision 0120)
+- [ ] The compatibility table gives that conflict its own row, with both rules and the reason
 - [ ] (auto) `.claude/rules/deployment.md` keeps the team's comment
 - [ ] (auto) `.claude/settings.json` parses, has no `hooks` block, and has `autoUpdate` on the
       marketplace's entry — `aplyca`, or the new release's own name on a release upgrade (decision 0117)

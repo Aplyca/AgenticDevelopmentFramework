@@ -12,7 +12,7 @@ leave out:
 - **On GitHub or GitLab issues** the status is a label, and delivered closes the issue (§ Issues as
   the tracker); a label the repository lacks is a question too — never create one.
 - **Delivered means live.** Move to it only once the change is verified live (`SKILL.md` § Live), or
-  an answer is delivered.
+  an answer is delivered. For a task delivered in parts (`parts:` in the spec), that's every part.
 - **Forward only,** in the tracker's own order of statuses (§ Rules for agents): a task already at or
   past the target — a developer moved it by hand — stays where it is, and so does one at a status
   outside that order, such as blocked or waiting on the requester.

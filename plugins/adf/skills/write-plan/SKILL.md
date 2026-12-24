@@ -165,7 +165,7 @@ outside the table, is recorded in `plan.md` and the pull request, and work goes 
 
 - The change surface touches shared code with consumers the spec never mentions, or changes a contract a consumer spec in `related-specs` relies on.
 - An AC has no test you can name, or a test has no AC — the spec or the plan is ambiguous.
-- More than ~15 tasks, or several unrelated layers — the spec may be more than one PR; consider splitting.
+- More than ~15 tasks, or several unrelated layers — the spec may be more than one PR; consider splitting, with each part of the task listed in `parts:` (`specs/README.md` § Granularity).
 - A new dependency, service, or migration appears that the spec didn't ask for.
 - You catch yourself writing implementation code "to check the plan works" — that's a spike; say so.
 

@@ -14,8 +14,9 @@ data, migrations, more than a few hundred lines), the user can run the `/adf:dee
 instead: separate reviewers per dimension, each finding independently verified. Where workflows are
 off — on Pro until turned on in `/config`, or where a setting turns them off — the nearest thing is
 `@adf:code-reviewer` and `@adf:security-reviewer` in parallel, with `@adf:ux-reviewer` for a UI
-change, when the user asks: report what they find together, a disagreement with both views, and
-name every agent, the ones that found nothing too.
+change, when the user asks. None of them can run git: give each the text of `git diff <base>...HEAD`
+and `git log --format='%h %s%n%b' <base>..HEAD` in its prompt, not the commands. Report what they
+find together, a disagreement with both views, and name every agent, the ones that found nothing too.
 
 ## Steps
 
@@ -27,35 +28,47 @@ name every agent, the ones that found nothing too.
    light `CR N` entry on delivered work, and the docs for any risk area touched.
 
 2. **See what changed, and start the reviewers the lane requires before you read the diff
-   yourself.** `git log --oneline <base>..HEAD` and `git diff --stat <base>...HEAD` give the commits
-   and the files; the lane comes from the triage, the commit bodies, or the pull request body. Then,
-   before anything else:
+   yourself.** `git log --format='%h %s%n%b' <base>..HEAD` and `git diff --stat <base>...HEAD` give
+   the commits with their bodies, and the files; the lane comes from the triage, the commit bodies,
+   or the pull request body. `--oneline` drops the bodies, and with them the `Lane`, `Done when`,
+   `Files`, `Red`, and `Green` lines (`/adf:commit`) the later steps check. Then, before anything
+   else:
    - **Authorization, personal data, or payments in the diff** (careful lane, or a careful trigger
      in the full lane): start `@adf:security-reviewer` itself, not a general agent asked to look at
-     security, with the diff and the changed files (step 3), in the background where the tool
-     allows.
+     security, in the background where the tool allows (step 3). It can't run git, so its prompt
+     holds the diff's text: run `git diff <base>...HEAD` and, in your next call, start the agent
+     with that output pasted verbatim, every hunk, the changed files, and the request and its "done
+     when" from step 1. A summary of the diff keeps only what you noticed, and a command or a file
+     list alone leaves it auditing the current files, blind to what the change removed. The output
+     is the agent's: review nothing in it until the agent has started.
+     A diff too long to come back whole goes as the risk area's files
+     (`git diff <base>...HEAD -- <files>`), with the rest named.
    - **Every lane, in Claude Code:** run `/code-review` at the lane's level (step 7). Its report is
      an input to this one: when it finishes, carry on from step 3.
 
-   Only then read the full diff, `git diff <base>...HEAD`, for the steps below. Having read it
-   isn't a reason to skip one: one read misses what they catch. If one fails, or this tool has none,
-   do its part yourself and say so under what you did not review. A required reviewer you didn't
-   run means the verdict can't be **approve** or **approve with nits**.
+   Only then read the full diff, `git diff <base>...HEAD` or the output you gave the agent, for the
+   steps below. Having read it isn't a reason to skip one: one read misses what they catch. If one
+   fails, or this tool has none, do its part yourself and say so under what you did not review.
+   A required reviewer you didn't run means the verdict can't be **approve** or **approve with
+   nits**.
 
 3. **Check the lane** (from the triage or the pull request body) against the diff:
    - **Fast** — the diff touches no escalation trigger or sensitive area (`specs/README.md` § Lanes,
      `AGENTS.md` § Sensitive areas), a test proves the change, and delivered work has its light
-     `CR N` entry. Files beyond the ones stated, with no trigger among them, are a **Warning** until
-     a commit body or the triage states them (decision 0079).
+     `CR N` entry.
    - **Careful** — the area's checklist (`specs/README.md` § Careful-lane checklists) shows in the
      diff and the tests, and the risky part is clear enough for the developer's test to start there.
-     For authorization, personal data, or payments, `@adf:security-reviewer`, started at step 2,
-     reviews the diff and the changed files; carry its findings into this report. A lane lowered by
-     the developer is stated in the pull request.
+     A risk or sensitive area the triage didn't name — a billing file in an authorization change —
+     gets the checklist that fits it here too. For authorization, personal data, or payments,
+     `@adf:security-reviewer`, started at step 2, reviews the diff and the changed files; carry its
+     findings into this report. A lane lowered by the developer is stated in the pull request.
    - **Full** — a spec folder with an `approvals:` line covering this scope. A careful trigger in
      the diff gets that area's checklist and reviewer too, as in the careful lane.
 
-   A trigger the lane doesn't cover is a **Critical** finding: name the trigger and the lane it needs.
+   In the fast and careful lanes, files beyond the ones stated are a **Warning** until a commit body
+   or the triage states them (decisions 0079, 0095), however small the edit — one in a sensitive
+   area too. A trigger the lane doesn't cover is a **Critical** finding, stated or not: name the
+   trigger and the lane it needs.
 
 4. **Scope and traceability:**
    - Every changed file is inside the approved change surface — or the extension is recorded in
@@ -106,8 +119,8 @@ name every agent, the ones that found nothing too.
 11. **Test evidence:** every AC and testable requirement has a test; `tasks.md` § Gate results shows
    red-then-green per task, the commands that ran, and what didn't run and why — in the fast and
    careful lanes, the commit body's `Red:` and `Green:` lines (`/adf:commit`), which show the test
-   failing before the change and passing after it. Claims without
-   evidence are findings.
+   failing before the change and passing after it, read from the bodies step 2 printed. Claims
+   without evidence are findings; a body you didn't read is not one without evidence.
 
 12. **Doc accuracy:** committed docs match what was built; divergences were reconciled in `docs:`
     commits or called out in a task commit's body.
@@ -133,6 +146,7 @@ name every agent, the ones that found nothing too.
 | "It's a small change, a quick look is enough" | Small changes cause big bugs. An injection is one line. Review every changed line. |
 | "It doesn't touch user input, so I'll skip security" | Data flows through layers; trace it. A component that renders data can be the injection point. |
 | "I've read the diff; `/code-review` or `@adf:security-reviewer` would only repeat me" | One read misses things the others catch: a caller the diff doesn't touch, a `null` that passes a check. The lane requires them, so they start before your read (step 2), and one you skip means the verdict can't be approve. |
+| "`@adf:security-reviewer` can read the files; naming `git diff <base>...HEAD` is enough" | It can't run git. Given a command and a file list, it audits the current files and can't see a check or a test the change deleted. Its prompt holds the diff's text (step 2). |
 | "`/code-review` came back clean, so the review is done" | It looks for bugs. The lane, the spec or request, the change surface, the constitution, and the evidence are this review's own steps; its result is step 7, nothing more. |
 | "The tests pass, so it's correct" | Tests verify behavior, not conventions, security, scope, or missing edge cases. Green is necessary, not sufficient. |
 | "These extra files are harmless" | Files outside the approved change surface are a finding until the plan records them — and, where they grow the change into risk, until the developer re-confirms. |
@@ -150,9 +164,9 @@ name every agent, the ones that found nothing too.
 ## Verification
 
 - [ ] Every finding has `file:line`, severity, and a suggested fix
-- [ ] The lane was checked against the diff — a trigger the lane doesn't cover is a Critical finding
+- [ ] The lane was checked against the diff — a trigger the lane doesn't cover is a Critical finding, and a file beyond the stated ones in the fast or careful lane a Warning, in a sensitive area too
 - [ ] The reviewers the lane requires started before your own read of the diff; one that failed or that this tool lacks is named, and none was skipped
-- [ ] Careful lane, or a careful trigger in the full lane: the area's checklist checked, and `@adf:security-reviewer` run for authorization, personal data, or payments
+- [ ] Careful lane, or a careful trigger in the full lane: the area's checklist checked, and `@adf:security-reviewer` run, with the diff's text in its prompt, for authorization, personal data, or payments
 - [ ] Change-surface compliance stated explicitly
 - [ ] Each AC and each filled-section requirement checked against the code
 - [ ] Constitution principles walked against the diff
@@ -164,5 +178,5 @@ name every agent, the ones that found nothing too.
 ## Principles
 
 - Review against the spec, the plan, and the constitution — not preference.
-- Flag real issues, with fixes; theoretical ones only when the scenario is realistic.
+- Report every issue that could cause wrong behavior, a failing test, a security hole, or a misleading result, with a fix and how sure you are; style and naming go under Nit.
 - Evidence over claims; scope over enthusiasm.

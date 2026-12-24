@@ -30,7 +30,7 @@ Use light variants for backgrounds, full-strength for text and borders.
 - **Loading states** — show skeleton placeholders or spinners while data loads. Never show a blank screen.
 - **Empty states** — clear message when a list has no items. Tell the user what to do next.
 - **Error states** — user-friendly message explaining what happened and what action to take.
-- **Form validation** — inline errors below the relevant field. Disable submit until valid.
+- **Form validation** — inline errors below the relevant field. Keep submit enabled: submitting an invalid form shows every error and moves focus to the first invalid field.
 - **Destructive actions** — confirm before delete, reject, or cancel operations.
 
 ## Accessibility baseline

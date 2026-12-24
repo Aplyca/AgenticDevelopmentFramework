@@ -30,7 +30,7 @@ Most of what's here was proven in real client projects first — some built on t
 - **9 engineering standards** — code quality (including "write almost no comments"), testing (with test tiers — `@smoke` ⊂ `@critical` ⊂ regression — and feature suites), security, git workflow, plus customizable architecture, UI/UX, deployment, performance, observability.
 - **Process records** — a constitution that gates every spec and review, Process Decision Records for how the team works, ADRs for the application, and on-demand code-level reference pages.
 - **Optional modules** — `github` (PR template with the lane, traceability, and constitution gates; issue forms, secret scan, base-branch policy), `gitlab` (the same for GitLab: a merge request template, issue templates, and the gates as a CI include), `git-hooks` (tool-agnostic `pre-push`), `clickup` (ClickUp's MCP server, so `/triage` reads tasks directly; a read-only allowlist, and each developer signs in with OAuth), `parallel-agents` (one worktree, branch, and session per task — plus its own port when the app runs locally; the main checkout takes no edits), `docker` (`/dev-env` writes or migrates a Docker Compose local environment — `compose.yaml` and a `Makefile` at the root, operational code in `ops/`, ports Docker picks — runs it natively or one stack per worktree, diagnoses it, and safely resets it; docker and make commands run without a prompt), `e2e` (`/e2e` sets up Playwright end-to-end tests to a specification — `make e2e` and `make smoke` against the checkout's own stack, one smoke test per critical flow, written test first), `unit` (`/unit` sets up Vitest unit and integration tests to a specification, run by tier — `@smoke`, `@critical`, regression — and by feature suite), `time-tracking` (`/track-time` logs each outcome of a task in the tracker — a milestone, a completed task, value delivered — in whole hours: the AI-assisted time, a senior developer's estimate without AI, or a midpoint set by the activities, as the developer picks, each entry saying what the outcome delivered in business terms), `end-user-docs` (`/end-user-docs` writes a feature's user, editorial, or administrative guide in the doc tool its readers use — ClickUp Docs, Confluence, Notion — drafted before implementation where they can't see it, published once the feature ships). ([Modules](modules/README.md))
-- **The `adf` plugin** — `/adf:adopt` and `/adf:upgrade` for Claude Code. ([Plugin](plugins/adf/README.md)) It is the source of the framework's machinery: a packaged project loads the skills, agents, workflows, hooks, and reference docs from it, pinned to a release, along with the skills and worktree commands of the `parallel-agents`, `time-tracking`, and `end-user-docs` modules. Beside it, `adf-dev` carries the development modules' skills — `/adf-dev:dev-env` with `docker`, `/adf-dev:e2e` with `e2e`, `/adf-dev:unit` with `unit`; and `adf-connect` connects a project to its tracker, a stack service, or the team's chat — Supabase, Vercel, Contentful, Algolia, Ahrefs, GitLab, Linear, Jira, Slack — through the service's official MCP server, with read-only, non-production defaults, only its read tools pre-approved, reads that return secrets denied, and fixed profiles for Vercel, Contentful, Algolia, and Slack ([why](docs/decisions/0023-plugins-by-concern.md)).
+- **The `adf` plugin** — `/adf:adopt` and `/adf:upgrade` for Claude Code. ([Plugin](plugins/adf/README.md)) It is the source of the framework's machinery: a packaged project loads the skills, agents, workflows, hooks, and reference docs from it, pinned to a release, along with the skills and worktree commands of the `parallel-agents`, `time-tracking`, and `end-user-docs` modules. Beside it, `adf-dev` carries the development modules' skills — `/adf-dev:dev-env` with `docker`, `/adf-dev:e2e` with `e2e`, `/adf-dev:unit` with `unit`; and `adf-connect` connects a project to its tracker, a stack service, or the team's chat — Supabase, Vercel, Contentful, Algolia, Ahrefs, Google Analytics, Sentry, GitLab, Linear, Jira, Slack — through the service's official MCP server, with read-only, non-production defaults, only its read tools pre-approved, reads that return secrets denied, and fixed profiles for Vercel, Contentful, Algolia, and Slack ([why](docs/decisions/0023-plugins-by-concern.md)).
 - **Evals** — structural checks plus functional tests of the hooks, module scripts, plugin, and scripted upgrade, run in CI on every pull request at zero token cost; session evals that run the skills in real Claude Code sessions — `/triage` routing on Sonnet and Opus, `/diagnose`, `/adopt`, `/upgrade`, `/open-pr`, and the plugin's hooks and docs — with graded reports. ([Evals](evals/README.md) · [triage routing report](evals/dynamic/reports/2026-10-01-triage-routing.md))
 - **Onboarding, worked examples, scenario playbooks** — see [Team onboarding](#team-onboarding).
 
@@ -97,7 +97,7 @@ any code exists. Step by step:
       claude plugin marketplace add aplyca/AgenticDevelopmentFramework#<tag> --scope project
       claude plugin install adf@<marketplace> --scope project
       with the marketplace's name the first command printed in place of <marketplace>: each release
-      is its own, aplyca-v2-14-0 for v2.14.0, and a bare adf takes whichever marketplace lists it.
+      is its own, aplyca-v2-15-0 for v2.15.0, and a bare adf takes whichever marketplace lists it.
       Never add it without the tag: this machine's copy of the marketplace stays at the ref it was
       first added with, and with none, it follows the default branch and its unreleased changes.
    4. Show me the diff of .claude/settings.json: it should add only that marketplace, with
@@ -122,7 +122,7 @@ any code exists. Step by step:
    because Claude Code keeps one copy of it per machine, at the ref it was first added with: added
    without one, it follows the default branch, unreleased changes included, and the pin doesn't
    move it ([decision 0091](docs/decisions/0091-the-install-adds-the-marketplace-at-the-newest-release.md)).
-   Each release is its own marketplace, named for its tag — `aplyca-v2-14-0` for v2.14.0 — so
+   Each release is its own marketplace, named for its tag — `aplyca-v2-15-0` for v2.15.0 — so
    projects on one machine that pin different releases don't share one copy
    ([decision 0117](docs/decisions/0117-each-release-is-its-own-marketplace.md)).
    The commands write to the project's `.claude/settings.json` and nowhere else: the plugin is on in
@@ -172,7 +172,7 @@ python3 AgenticDevelopmentFramework/scripts/build-committed.py your-project     
 cp -Rn AgenticDevelopmentFramework/modules/github/files/. your-project/             # each optional module you want (gitlab on GitLab)
 python3 AgenticDevelopmentFramework/scripts/build-committed.py your-project --modules parallel-agents  # a module's skills
 AgenticDevelopmentFramework/modules/clickup/install.sh your-project                  # clickup merges instead of copying
-AgenticDevelopmentFramework/modules/docker/install.sh your-project                   # docker merges its permissions; /dev-env writes the stack
+AgenticDevelopmentFramework/modules/docker/install.sh your-project                   # docker adds its rule and permissions; /dev-env writes the stack
 AgenticDevelopmentFramework/modules/e2e/install.sh your-project                      # e2e merges its permissions; /e2e writes the suite
 AgenticDevelopmentFramework/modules/unit/install.sh your-project                     # unit merges its permissions; /unit writes the setup
 ```
@@ -186,14 +186,13 @@ Updates are deliberate: `/adf:upgrade` moves a project from one release to the n
 pull request and keeps its customizations. Read the **Upgrade impact** of each release in
 [CHANGELOG.md](CHANGELOG.md) first. From v1.0.0, releases follow semantic versioning ([decision
 0017](docs/decisions/0017-semantic-versioning.md)), so a major release asks something of your team.
-The latest, **v2.13.1** (2026-12-02), is a patch release: `/adf:upgrade` asks about permission
-changes once, in its first round. **v2.13.0** (2026-12-02), a minor release: after the approval gate
-the agent runs to a pull request ready for review, stopping only for a decision, and a compaction
-keeps it on course; adoption and every upgrade sort the project's own instructions against the
-framework's process; and a tracker task's followers hear at triage and, in the full lane, at the
-gate, each update adding only what's new. This README describes `main`: what has landed
-since the latest release is under **Unreleased** in the changelog, and reaches projects with the next
-one.
+The latest, **v2.14.0** (2026-12-23), is a minor release: `/adf:review` checks correctness with Claude
+Code's `/code-review` in every lane; `/adf:debug` is now `/adf:diagnose`; `/adf:orchestrate`,
+`/adf:cost-report`, and the Cursor rules are gone; the ticket's review update waits for the
+developer's review; and the unit module can test components in a real browser. **v2.13.1**
+(2026-12-02), a patch release: `/adf:upgrade` asks about permission changes once, in its first round.
+This README describes `main`: what has landed since the latest release is under **Unreleased** in the
+changelog, and reaches projects with the next one.
 
 Two releases set the order of an upgrade that crosses them. **v2.0.0** (2026-10-09), a major release,
 renamed the plugin `adf`, with `adf-dev` and `adf-connect` beside it; a project keeps no `CLAUDE.md`
