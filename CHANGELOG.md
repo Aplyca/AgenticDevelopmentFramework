@@ -11,6 +11,35 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **A task delivered in parts tells its followers as each part goes live** ([decision 0121](docs/decisions/0121-a-task-delivered-in-parts.md), [#233](https://github.com/aplyca/AgenticDevelopmentFramework/issues/233)).
+  - **Why:** one task became two spec folders and two pull requests. The first part went live, and
+    nobody told the editors who could already use it: the delivered step only knew "live, so close the
+    task" and "not live, so do nothing".
+  - **Now:**
+    - **`parts:` in `spec.md`'s frontmatter** lists every part of the task in order, with what people
+      can do once each is live. `/adf:write-spec` fills it in, and `@adf:spec-analyzer` flags a spec
+      that shares its `tracker:` link with a folder the list leaves out.
+    - **A part that goes live while another isn't gets its own update:** what they can do with it now,
+      and what comes next. It posts on its own, and the status stays. No new gate.
+    - **The task is delivered once every part is live:** then the delivered update posts and the status
+      moves.
+    - **`/adf:end-user-docs` publishes a page** once every part it describes is live.
+  - **Where:** `skeleton/specs/README.md` § Granularity, `skeleton/specs/_templates/spec.md`,
+    `skeleton/docs/TRACKER-INTEGRATION.md` § Stakeholder updates; in `plugins/adf/`,
+    `skills/{write-spec,write-plan,wrap-up,end-user-docs}/SKILL.md`, `skills/wrap-up/modules.md`,
+    `skills/stakeholder-update/{SKILL,delivered,planned,status,guide}.md`, `agents/spec-analyzer.md`,
+    `docs/SPEC-MODEL.md`, and the generated `workflows/deep-spec-analysis.js`.
+
+  **Upgrade impact:**
+  - **Merge:** `specs/README.md` (the new paragraph at the end of § Granularity) and
+    `docs/TRACKER-INTEGRATION.md` (the paragraph after the moments table).
+  - **Overwrite:** `specs/_templates/spec.md` (the `parts:` line, under `tracker:`; merge it if your
+    team customized the template). On a committed install, also the skills, agent, workflow, and
+    `docs/SPEC-MODEL.md` above; packaged, they come with the plugin.
+  - **Migration, by hand:** only for a task being delivered in parts now: add the list to the spec of the
+    part still open. A spec without `parts:` is the whole task, as before. A project that wrote its
+    own rule for pages covering several parts in `docs/END-USER-DOCS.md` can drop it.
+
 - **`/adf-connect:connect` knows Sentry.**
   - **What:** the catalog has Sentry's official remote server, for a project's errors, issues, traces,
     and logs:
