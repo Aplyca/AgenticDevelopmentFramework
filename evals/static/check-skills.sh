@@ -1045,6 +1045,14 @@ check_practices() {
     file_contains "$SKILLS_DIR/stakeholder-update/status.md" 'Delivered means live' || missing+=("/stakeholder-update status.md: delivered only once live (0073)")
     file_contains "$SKILLS_DIR/stakeholder-update/status.md" 'never create one' || missing+=("/stakeholder-update status.md: a missing label is a question (0073)")
     file_contains "$SKILLS_DIR/stakeholder-update/review.md" 'For reference, the change is in this' || missing+=("/stakeholder-update review.md: the pull request, for reference (0073)")
+    # A task delivered in parts: the list in each spec, an update as each goes live, delivered with the last (0121).
+    file_contains "$REPO_ROOT/skeleton/specs/_templates/spec.md" '^parts: \[\]' && file_contains "$REPO_ROOT/skeleton/specs/README.md" '\*\*A task delivered in parts\*\*' \
+        || missing+=("specs: the template has \`parts:\` and the README says how a task delivered in parts is listed (0121)")
+    file_contains "$SKILLS_DIR/write-spec/SKILL.md" 'every part in `parts:`' || missing+=("/write-spec: lists the parts of a task delivered in parts (0121)")
+    file_contains "$SKILLS_DIR/stakeholder-update/delivered.md" '^## One part of the task' && file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'delivered once every part' \
+        || missing+=("/stakeholder-update: a part that goes live gets its own update, and the task is delivered with the last one (0121)")
+    file_contains "$SKILLS_DIR/wrap-up/SKILL.md" 'while another part of the task isn' || missing+=("/wrap-up: one part live posts its update and leaves the status (0121)")
+    file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'waits until every part it describes is live' || missing+=("/end-user-docs: a page is published once every part it describes is live (0121)")
     file_contains "$SKILLS_DIR/stakeholder-update/guide.md" 'Usage guide \(draft\)' || missing+=("/stakeholder-update guide.md: the usage guide's draft on the task (0073)")
     file_contains "$SKILLS_DIR/open-pr/SKILL.md" 'Write the review instructions first' || missing+=("/open-pr: the review instructions go in the description before ready (0073)")
     file_contains "$SKILLS_DIR/open-pr/body.md" '^## How to review and test' || missing+=("/open-pr body.md: the description's How to review and test section (0073)")

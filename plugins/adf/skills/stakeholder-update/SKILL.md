@@ -27,8 +27,8 @@ an action, a decision, an assignment — **is a draft in chat,** posted only on 
 the exact text. When `docs/TRACKER-INTEGRATION.md` § Stakeholder updates says **Updates post: on the
 developer's yes**, every message is a draft first.
 
-**The task's status is not a message.** It moves with the work — see § Status moves — so the board
-shows where the task is, without the developer remembering to move it.
+**The task's status is not a message.** It moves with the work (§ Status moves), so the board shows
+where the task is.
 
 ## Moments
 
@@ -50,8 +50,8 @@ retells either only when no earlier one on the task did.
 and release are statuses they set: never move the task to one, or back from one.
 
 An answer-only task has no started or review update, though it moves to in progress: its delivered
-update is the answer, in the client's terms — an analysis, an estimate, a recommendation. It's the
-developer's to send: a draft, posted on their yes.
+update is the answer, in the client's terms — an analysis, an estimate, a recommendation. It's a
+draft, posted on the developer's yes.
 
 ## Live
 
@@ -65,6 +65,10 @@ Merged but not live: post nothing and move nothing. Say once, in one line, that 
 waits for the release, and that `/adf:stakeholder-update delivered <task>` runs it then, from any
 session.
 
+**One part of a task** (`parts:` in the spec) live while another isn't: post that part's update
+(`delivered.md` § One part of the task), and leave the status. The task is delivered once every part
+is live.
+
 ## Status moves
 
 The status follows the work, on its own, by `docs/TRACKER-INTEGRATION.md` § Rules for agents. The
@@ -77,7 +81,7 @@ delivered update. For a move made here, read `<this skill's base directory>/stat
 
 ## Project settings
 
-Read these before writing; they hold what this skill doesn't hardcode:
+Read these before writing:
 
 - **Status words** — `CONTRIBUTING.md` § Status words for requesters (mapped to the branching model).
 - **Links and the tracker's conventions** — `docs/TRACKER-INTEGRATION.md` § Stakeholder updates:
@@ -139,7 +143,7 @@ moves) — no draft, no message — and stop.
      into the host app. Before the session's first post, ask the tool who is signed in, and
      say which account will post.
    - **Can't post** — no tracker tool, or only a built-in connector: open your report with that, the
-     text ready to paste and the status to set. Don't leave it for the end.
+     text ready to paste and the status to set.
    - **Assign** a comment only when it asks a question or needs an action or a decision — to the one
      person who must answer, never one that posts on its own.
    - **Mentions, links to other tasks or comments, and images** depend on the tracker: when the
@@ -187,8 +191,7 @@ moves) — no draft, no message — and stop.
 - **Include only findings that matter to the client and are verified** — content gaps, content
   shared between pages or sites, branding or SEO issues, known limitations — saying whether we're
   handling each one.
-- **Keep it short.** Don't over-explain, and leave out anything obvious, such as asking the client
-  to click the links to check them.
+- **Keep it short.** Leave out anything obvious, such as asking the client to check the links.
 - **Run the prose pass** on every message before it's shown or posted: `${CLAUDE_PLUGIN_ROOT}/docs/PROSE-PATTERNS.md`.
 
 ## Rationalizations (do not accept these)
@@ -199,7 +202,7 @@ moves) — no draft, no message — and stop.
 | "I'll also put it on the pull request, so the team has it" | The pull request is for the developer: review instructions and tests. A second copy of the client's text drifts from the one they read. |
 | "The developer isn't assigned to the task, so I'll leave it alone" | The task they handed this session is theirs to move and update. Only another task asks first. |
 | "The tracker isn't connected — I'll mention it at the end" | Then the ticket stays empty and nobody notices. Open the report with what to set and the text to paste. |
-| "It posted without an error, so it's right" | Read it back. Mentions, links, and formatting can come out differently from what you wrote. |
+| "It posted without an error, so it's right" | Read it back. Mentions, links, and formatting can come out different. |
 | "The tracker connector in the app is already signed in, so I'll post through it" | It may be signed in to someone else's account. Post through the project's tracker tool, once you've said which account posts. |
 
 ## Red flags (stop and reassess)
@@ -209,7 +212,7 @@ moves) — no draft, no message — and stop.
 - A question to the client that the spec or the tracker thread already answers.
 - You're about to post, on your own, a message that asks the requester something or assigns it to them.
 - You're about to change an assignee, priority, due date, or time entry without the developer's explicit yes.
-- You're about to post the delivered update, or move the task to delivered, for a change that merged but isn't live.
+- You're about to post the delivered update, or move the task to delivered, for a change that merged but isn't live, or while another part of the task isn't.
 - You're about to move the task to, or back from, a quality-control, acceptance, or release status.
 - You're about to post the update anywhere but the tracker task — the pull request included.
 - You're about to post through a tool other than the project's, or before saying which account posts.
@@ -233,6 +236,6 @@ moves) — no draft, no message — and stop.
 ## Principles
 
 - The ticket is for the people who asked, in their terms and their language; the pull request is for the developer.
-- Keep the followers informed as the work moves — started, planned, in review, delivered — each update adding only what's new.
+- Keep the followers informed as the work moves, each update adding only what's new.
 - Verified claims only; state the real status. Delivered means live.
 - Outcomes post on their own, and the developer reads what went out; the requester tries only what the developer reviewed; anything that asks the requester for something is the developer's to send.
