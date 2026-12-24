@@ -70,7 +70,7 @@ Build a facts table (`fact → evidence file:line`):
   merge, tag ships) from the skeleton's `CONTRIBUTING.md` — or note a third shape
 - **History that must stay append-only** — migrations directories; **generated files** — lockfiles, generated types
 - **Requirements source** — ask: which tracker (ClickUp, GitHub issues, GitLab issues, Jira, Linear, none)? Its MCP endpoint, if any; on issues, the labels that mean in progress and in review; and when a merged change is live — on the merge, on a release, or when someone says? Recommend the answer the branching model suggests (Model A deploying `main`: on the merge; a tag that ships: on a release)
-- **Connected services** — ask: which services does the stack use that agents should read — a database, hosting, a CMS (Supabase, Vercel, Contentful…)? Each one with an official MCP server is a later `/adf-connect:connect`
+- **Connected services** — note those connected (`.mcp.json`; plugins and connectors in `.claude/settings.json`), then ask: which others should agents read (a database, hosting, a CMS)? Each with an official MCP server is a later `/adf-connect:connect`
 - **Git host** — GitHub, GitLab, other (from `git remote -v`)
 - **Containers** — `Dockerfile*`, Compose files (`compose.yaml`, `compose.yml`, `docker-compose.y*ml`), a `Makefile`, `ops/`, `.devcontainer/`; what the local stack runs, and how
 - **Ways of working** — ask: several agent sessions in parallel, each needing a running app? A requester who gets status updates?
@@ -123,8 +123,8 @@ Present the table before going further. Wrong facts here poison every file downs
   each chosen one, and turn on the plugin that carries it, as
   `<this skill's base directory>/modules.md` § Installing says.
 - **Offer `adf-connect`** (decision 0023) for a tracker other than ClickUp or GitHub or GitLab issues
-  (Jira, Linear), or connected services: `"adf-connect@aplyca": true` in `enabledPlugins`, in either
-  install. Each `/adf-connect:connect <service>`, after the merge, is a follow-up.
+  (Jira, Linear), or services to read, not yet connected: `"adf-connect@aplyca": true` in
+  `enabledPlugins`, in either install. Each `/adf-connect:connect <service>`, after the merge, is a follow-up.
 - Make sure `.gitignore` covers `.env` files, `.claude/settings.local.json`, `CLAUDE.local.md`, and
   `.claude/worktrees/`.
 

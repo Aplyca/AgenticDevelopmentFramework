@@ -108,9 +108,12 @@ by `<framework-root>/modules/README.md` § Recommending a module, at NEW_SHA.
 Say why each recommendation fits, and what each one costs. The chosen ones join this upgrade.
 
 **Offer the connections the project doesn't have** (decision 0023), in the same round. The report's
-Needs you → Connections lists the services `/adf-connect:connect` knows that `.mcp.json` doesn't connect:
+Needs you → Connections lists the services `/adf-connect:connect` knows that neither `.mcp.json` nor
+`.claude/settings.json` (a vendor's plugin, an allowed connector) shows connected. Before offering, drop
+each one the project already reaches another way: one under **Connected services** in `DEV-SETUP.md`, or
+the tracker `docs/TRACKER-INTEGRATION.md` says is connected. Don't offer to reconnect or reconfigure one.
 
-- **New in this upgrade:** offer every one, each in a line that says what agents could read with it.
+- **New in this upgrade:** offer every one left, each in a line that says what agents could read with it.
   Recommend those the project already uses: a dependency, a variable in `.env.example`, a link in the
   docs, or the tracker. Say which evidence you found.
 - **Also in the catalog:** offer only those with that evidence.

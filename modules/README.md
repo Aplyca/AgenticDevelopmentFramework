@@ -45,8 +45,8 @@ one the repository's facts support, saying why it fits and what it costs. The de
   Confluence, Notion). The doc tool needs its MCP server — `clickup` for ClickUp Docs.
 
 The `adf-connect` plugin is offered the same way when the project works with a tracker other than
-ClickUp or GitHub or GitLab issues (Jira, Linear), or with services agents should read. `/upgrade` also offers each service the release adds to its
-catalog.
+ClickUp or GitHub or GitLab issues (Jira, Linear), or with services agents should read, and
+doesn't connect them already. `/upgrade` also offers each service the release adds to its catalog that the project doesn't connect.
 
 ## Installing a module
 

@@ -51,8 +51,9 @@ files the project customized. Summarize for the user what the upgrade brings bef
 **Offer the modules and the connections the project doesn't have, the other install, and the plugin
 setting** as `SKILL.md` § *What to offer* says. There's no report here: the new connections are the
 catalog rows that `git -C <framework-root> diff OLD_SHA NEW_SHA --
-plugins/adf-connect/skills/connect/SKILL.md` adds, or every row when OLD_SHA has no such file. When the developer chooses `parallel-agents`, the whole upgrade
-runs in a worktree of its own, as that section says.
+plugins/adf-connect/skills/connect/SKILL.md` adds, or every row when OLD_SHA has no such file. Leave out each service that
+`.mcp.json`, or a plugin or connector in `.claude/settings.json`, already connects. When the developer
+chooses `parallel-agents`, the whole upgrade runs in a worktree of its own, as that section says.
 
 **Below v2.0.0,** the moves in `<this skill's base directory>/before-v2.md` join this upgrade: the
 plugin's old names, `CLAUDE.md` to `AGENTS.md`, and no `GEMINI.md`.

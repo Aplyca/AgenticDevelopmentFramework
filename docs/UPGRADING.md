@@ -160,8 +160,9 @@ the follow-ups to run after the merge. Review the diff, resolve the conflicts, a
 permission changes; nothing lands without the pull request's review.
 
 `/adf:upgrade` also offers the services `/adf-connect:connect` learned since your release, and the
-older ones your project uses but hasn't connected. Each one you choose is a follow-up to run after the
-merge; the upgrade never adds a server to `.mcp.json`.
+older ones your project uses. It leaves out what the project already connects: a server in `.mcp.json`,
+or a vendor's plugin or an allowed connector in `.claude/settings.json`. Each one you
+choose is a follow-up to run after the merge; the upgrade never adds a server to `.mcp.json`.
 
 On every upgrade, `/adf:upgrade` also runs the compatibility pass: it checks the project's own lines
 in `AGENTS.md`, the rules, and any `CLAUDE.md` or `GEMINI.md` against the new release's rules. A new
