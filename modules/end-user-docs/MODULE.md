@@ -4,7 +4,7 @@ For teams whose stakeholders read the system's guides in a doc tool — ClickUp 
 Notion — rather than in the repository. Stakeholders are the people who use the system: visitors, the
 client's **editorial** team, and its **administrators**; the guides say how to use it — create and
 publish content, manage users and settings — not how it's built. Adds `/end-user-docs`, which writes
-a feature's guide page there: drafted before implementation where end users can't see it, updated as the build changes it,
+a feature's guide page there: drafted before implementation in the drafts location, updated as the build changes it,
 and published to the end-user doc once the feature ships, each page written only on the developer's
 yes to its exact text
 ([decision 0048](https://github.com/aplyca/AgenticDevelopmentFramework/blob/main/docs/decisions/0048-end-user-docs-in-the-doc-tool.md)).
@@ -41,9 +41,14 @@ The agent reaches the doc tool through its MCP server: the `clickup` module for 
 
 In `docs/END-USER-DOCS.md`:
 
-1. **End-user doc and drafts** — the doc end users read, and a place for drafts they can't see. In
-   ClickUp, make the drafts a private Doc in the same space, which end users aren't shared on: a
-   draft page inside the end-user doc would be shared with them along with the rest of it.
+1. **End-user doc and drafts — asked when the module is added,** not at the first draft: `/adopt` and
+   `/upgrade` list the docs the team already has and ask for both
+   (`/end-user-docs settings` asks again when they were left open).
+   - **The end-user doc** is the one its readers already use. Each guide is a page or subpage of it.
+   - **The drafts** go in a private doc end users aren't shared on — in ClickUp, in the same space — or
+     in the end-user doc itself, as `[Draft]` pages. Those are shared with its readers along with the
+     rest of it, so the team has to accept that they see them.
+   - **A new doc** is created only when the developer names it: its name, its place, and who can see it.
 2. **Read and write** — the tool's page tools. With the `clickup` module, listing and reading pages
    fall under its read-only allowlist, and creating or updating a page prompts.
 3. **End users, language, and voice** — who reads the pages, and in which language: it may differ
@@ -71,6 +76,7 @@ In each spec, § Documentation › End-user docs names the page a feature needs,
 
 - `head -1 AGENTS.md` names `end-user-docs` in its `modules:` list, and `docs/END-USER-DOCS.md` has
   no placeholders left.
+- The end-user doc and the drafts location it names open in the tool, and the right people can see each.
 - In a feature's session after the approval gate, `/end-user-docs` (packaged: `/adf:end-user-docs`)
   shows the draft page and writes nothing until you approve it — and then only to the drafts
   location.

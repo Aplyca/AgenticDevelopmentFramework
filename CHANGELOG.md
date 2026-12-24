@@ -30,6 +30,32 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     line. `.claude/rules/claude-code.md`'s lanes table has an Effort column in place of Model.
   - **Overwrite (committed install):** the skills, the hook, and `docs/COST-MODEL.md`.
 
+- **Where end-user pages live is settled when the module is added** ([decision 0122](docs/decisions/0122-where-end-user-pages-live-is-settled-first.md), [#232](https://github.com/aplyca/AgenticDevelopmentFramework/issues/232)).
+  - **Why:** an upgrade added the `end-user-docs` module and left the end-user doc and the drafts
+    location as placeholders. The first feature's page was then marked Not applicable while the
+    settings were empty, and its draft went into a new Doc away from the guides the team already had.
+  - **Now:**
+    - **`/adf:adopt` and `/adf:upgrade` ask for both** when they add the module, after listing the docs
+      the team already has. `/adf:end-user-docs settings` asks them in a project that never answered.
+    - **A guide is a page or subpage of the end-user doc.** A new doc is created only when the
+      developer names it.
+    - **Drafts can be `[Draft]` pages in the end-user doc,** when the team accepts that its readers see
+      them. A private doc is still recommended when that doc is shared outside the team.
+    - **`/adf:write-spec` asks about an empty setting** instead of marking the page Not applicable.
+  - **Where:** `plugins/adf/skills/end-user-docs/{SKILL,settings}.md` (`settings.md` is new),
+    `plugins/adf/skills/write-spec/SKILL.md`, `plugins/adf/skills/adopt/modules.md`,
+    `plugins/adf/skills/upgrade/SKILL.md`, `modules/end-user-docs/{MODULE.md,files/docs/END-USER-DOCS.md}`,
+    `modules/clickup/MODULE.md`, `docs/SKILLS-REFERENCE.md`.
+
+  **Upgrade impact:**
+  - **Merge:** `docs/END-USER-DOCS.md`, with the `end-user-docs` module: the comments and the examples
+    changed, so keep your settings.
+  - **Overwrite:** `.claude/skills/{end-user-docs,write-spec}/SKILL.md` on a committed install;
+    packaged, they come with the plugin.
+  - **Additive:** `.claude/skills/end-user-docs/settings.md` on a committed install with the module.
+  - **Migration, by hand:** only when `docs/END-USER-DOCS.md` doesn't name the end-user doc or the
+    drafts location: run `/adf:end-user-docs settings`.
+
 - **A task delivered in parts tells its followers as each part goes live** ([decision 0121](docs/decisions/0121-a-task-delivered-in-parts.md), [#233](https://github.com/aplyca/AgenticDevelopmentFramework/issues/233)).
   - **Why:** one task became two spec folders and two pull requests. The first part went live, and
     nobody told the editors who could already use it: the delivered step only knew "live, so close the

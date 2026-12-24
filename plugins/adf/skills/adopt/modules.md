@@ -55,9 +55,11 @@ Their `set up` runs are follow-ups (Step 7).
   `docs/TEST-SUITES.md`.
 - **`time-tracking`:** fill `docs/TIME-TRACKING.md` — the tracker's time-entry tools, the labels —
   from the tracker's real tools, or leave a `TODO(team)` for each.
-- **`end-user-docs`:** fill `docs/END-USER-DOCS.md` — the doc tool, the end-user doc, the drafts
-  location, its page tools, the end users and their language — from what the team says and the
-  tool's real tools, or leave a `TODO(team)` for each.
+- **`end-user-docs`:** ask for the end-user doc and the drafts location now, listing the docs the team
+  already has, as `<this skill's base directory>/../end-user-docs/settings.md` says: left for the
+  first feature, they're answered in the middle of it. Fill the rest of `docs/END-USER-DOCS.md` — the
+  doc tool, its page tools, the end users and their language — from what the team says and the tool's
+  real tools, or leave a `TODO(team)` for each.
 
 ## Checking them (Step 6)
 

@@ -922,6 +922,13 @@ check_practices() {
     done
     file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'names `end-user-docs`' || missing+=("/end-user-docs: acts only where the stamp names the end-user-docs module (0048)")
     file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'The doc tool is their only home' || missing+=("/end-user-docs: the doc tool is the end-user docs' only home (0048)")
+    # Where the pages live is asked when the module is added; a guide is a page, never a doc of its own (0122).
+    file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'A guide is a page, never a doc of its own' && file_contains "$SKILLS_DIR/end-user-docs/settings.md" 'Create a doc only when the developer names it' \
+        || missing+=("/end-user-docs: a guide is a page of the end-user doc; a new doc only when the developer names it (0122)")
+    for f in adopt/modules.md upgrade/SKILL.md; do
+        file_contains "$REPO_ROOT/plugins/adf/skills/$f" 'end-user-docs/settings\.md' || missing+=("/adf:${f%%/*}: asks where the end-user pages live when it adds the module (0122)")
+    done
+    file_contains "$SKILLS_DIR/write-spec/SKILL.md" 'an empty setting is a question, never a reason for Not applicable' || missing+=("/write-spec: empty end-user-docs settings are a question, not Not applicable (0122)")
     file_contains "$SKILLS_DIR/end-user-docs/SKILL.md" 'Read the live page first' || missing+=("/end-user-docs: reads the live page before replacing it (0048)")
     file_contains "$SKILLS_DIR/stakeholder-update/SKILL.md" 'the published end-user page' || missing+=("/stakeholder-update: the delivered update links the published end-user page (0048, 0053)")
     file_contains "$MODULES_DIR/end-user-docs/files/docs/END-USER-DOCS.md" '^## Page structure' || missing+=("end-user-docs module: docs/END-USER-DOCS.md has the page structure (0048)")
