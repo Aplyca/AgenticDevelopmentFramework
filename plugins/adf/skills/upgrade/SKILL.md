@@ -50,8 +50,8 @@ manual procedure (Steps 1–6) is for what it refuses.
    `${XDG_CACHE_HOME:-~/.cache}/adf/trees/<NEW commit>/` — and if it differs from this file, follow
    that copy from here on.
 3. **What it brings, and the modules.** Summarize the report's Releases for the developer, with a
-   nameable benefit (the ground rules). Offer the modules under Needs you → Modules by the rules in
-   *What to offer*, and the other install or the plugin setting when they fit. Show the report's
+   nameable benefit (the ground rules). Offer the modules under Needs you → Modules, and the
+   services under Needs you → Connections, by the rules in *What to offer*, and the other install or the plugin setting when they fit. Show the report's
    **Permission changes** with them, in plain words — what stops prompting, what starts — and the
    rules each offered module would add (its `MODULE.md`). The developer chooses: the first approval,
    which covers those rules too, so the delivery needn't stop for them again.
@@ -96,18 +96,26 @@ manual procedure (Steps 1–6) is for what it refuses.
      `- none`. The merged PR is what survives the upgrade branch, and `/adf:wrap-up` reads it from there
      after the merge to offer each one in its own session. Don't rename the heading or reword the lines,
      and don't run the commands during the upgrade. Add a line in the same form for each
-     constitution amendment the compatibility table proposes.
+     connection the developer chose and each constitution amendment the compatibility table proposes.
 
 ## What to offer
 
 **Offer the modules the project doesn't have** — a project adopted before modules existed has none —
 by `<framework-root>/modules/README.md` § Recommending a module, at NEW_SHA.
 
-Say why each recommendation fits, and what each one costs. The chosen ones join this upgrade. Offer
-`adf-connect` (decision 0023) the same way when the project works with a
-tracker other than ClickUp or GitHub or GitLab issues, or with services agents should read: turn on
-`"adf-connect@aplyca": true` in `enabledPlugins`, and list `/adf-connect:connect <service>` as a
-follow-up.
+Say why each recommendation fits, and what each one costs. The chosen ones join this upgrade.
+
+**Offer the connections the project doesn't have** (decision 0023), in the same round. The report's
+Needs you → Connections lists the services `/adf-connect:connect` knows that `.mcp.json` doesn't connect:
+
+- **New in this upgrade:** offer every one, each in a line that says what agents could read with it.
+  Recommend those the project already uses: a dependency, a variable in `.env.example`, a link in the
+  docs, or the tracker. Say which evidence you found.
+- **Also in the catalog:** offer only those with that evidence.
+
+For each one chosen, turn on `"adf-connect@aplyca": true` in `enabledPlugins` if it's off, and add
+`/adf-connect:connect <service>` to the follow-ups. The upgrade itself never adds a server to
+`.mcp.json`: the follow-up agrees on the scope and the sign-in after the merge.
 
 **If the developer chooses `parallel-agents`,** do the whole upgrade in a worktree of its own, created
 with plain git since the module's script isn't there yet:
