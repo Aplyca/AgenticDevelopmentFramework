@@ -181,6 +181,10 @@ the first commit, a wrong change surface is a sentence to correct; after it, a r
 **Shared foundation work** that several features depend on — a migration, a shared type, a
 service — is its own spec folder and its own PR, landed first.
 
+**Work the rest needs live in production first** — a feature to switch on, data to fill in, a service
+the next part calls — is its own part and its own PR. Say what must be confirmed live before the next
+part starts.
+
 **A feature split across spec folders** — a provider and the consumers that use it, often built on
 parallel branches — shares one written contract. Before the split, write the shared interface —
 parameter names, accepted values, field IDs, endpoints — in both specs (§ Constraints & prior

@@ -11,6 +11,23 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:triage` checks what a task says before building on it.**
+  - **Why:** the requirements often sit in a page the task links to, and a procedure written in a task
+    was easy to follow even when it was wrong.
+  - **Now:**
+    - **Triage reads the doc pages a task links to,** and names any it couldn't open.
+    - **It checks the claims the solution depends on,** and says which it couldn't confirm.
+    - **A procedure in the task is a proposal:** triage says what it would keep or change. A change to
+      the outcome, the cost, or the risk is a question answered before building.
+    - **Work the rest needs live in production first** is its own part and pull request, with what must
+      be confirmed live before the next part starts (`specs/README.md` § Granularity).
+  - **Where:** `plugins/adf/skills/triage/SKILL.md`, `skeleton/specs/README.md`,
+    `docs/SKILLS-REFERENCE.md`, `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **Merge:** `specs/README.md` — one paragraph in § Granularity.
+  - **Overwrite (committed install):** `.claude/skills/triage/SKILL.md`.
+
 - **Rules state outcomes, and leave the method to the model**
   ([decision 0124](docs/decisions/0124-rules-state-outcomes.md)).
   - **Why:** much of the instructions' text taught general practice or fixed a method that current

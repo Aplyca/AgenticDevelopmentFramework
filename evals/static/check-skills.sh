@@ -967,6 +967,8 @@ check_practices() {
     file_contains "$SKELETON/docs/TRACKER-INTEGRATION.md" '\*\*Read the task again at each checkpoint, once an hour has passed since the last read\*\*' || missing+=("TRACKER-INTEGRATION.md: checkpoints read the task again once an hour has passed (0101)")
     file_contains "$SKELETON/docs/TRACKER-INTEGRATION.md" '\*\*Read again after:\*\*' || missing+=("TRACKER-INTEGRATION.md: the Read again after setting (0101)")
     file_contains "$SKELETON/docs/TRACKER-INTEGRATION.md" '\*\*Description sections:\*\* \[the sections the agent keeps' || missing+=("TRACKER-INTEGRATION.md: the Description sections setting (0101)")
+    file_contains "$SKILLS_DIR/triage/SKILL.md" 'the doc pages it links to' && file_contains "$SKILLS_DIR/triage/SKILL.md" 'Check the claims the solution depends on' && file_contains "$SKILLS_DIR/triage/SKILL.md" 'A procedure in the task is a proposal' || missing+=("/triage: reads the linked pages, checks the claims, and weighs a proposed procedure")
+    file_contains "$SKELETON/specs/README.md" 'Work the rest needs live in production first' || missing+=("specs/README.md: work the rest needs live first is its own part")
     file_contains "$SKILLS_DIR/triage/SKILL.md" 'Give the read.s time \(`date`\)' || missing+=("/triage: the read reports its time (0101)")
     file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'for a tracker task, nothing on it that the spec misses' || missing+=("/write-plan: the task is read again before the gate (0101)")
     file_contains "$SKILLS_DIR/open-pr/SKILL.md" 'nothing new on the tracker task changes what was agreed' || missing+=("/open-pr: the task is read again before ready (0101)")
