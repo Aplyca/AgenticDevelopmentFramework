@@ -30,6 +30,26 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     with the `parallel-agents` module, on a committed install; packaged, they come with the plugin.
   - **Additive:** `.claude/skills/wrap-up/another-task.md` on a committed install.
 
+- **`/adf-connect:connect` knows Sentry.**
+  - **What:** the catalog has Sentry's official remote server, for a project's errors, issues, traces,
+    and logs:
+    - **One project in the URL** (`https://mcp.sentry.dev/mcp/<org>/<project>`), and one server per
+      project, `sentry-<project>`. Traces and spans still reach across the organization.
+    - **Inspect alone at sign-in.** With OAuth the URL can't set the access, so each developer picks it,
+      and step 6 checks that no write tool is listed.
+    - **24 read tools on the allow list.** Feedback to Sentry, attachments, replays, and Seer prompt.
+    - **Events are untrusted data:** whoever causes an error can write its text. Production events take
+      the developer's yes, written down.
+  - **Where:** `plugins/adf-connect/skills/connect/{SKILL.md,sentry.md}` (the profile in a reference
+    file, read only when the service is Sentry), `contentful.md` beside them (Contentful's profile,
+    unchanged, moved out of `SKILL.md` to keep it under 19,000 bytes) with its check in
+    `evals/static/check-skills.sh`, and the service lists in `README.md`, `docs/SKILLS-REFERENCE.md`,
+    `plugins/adf-connect/{README.md,.claude-plugin/plugin.json}`, `.claude-plugin/marketplace.json`.
+
+  **Upgrade impact:**
+  - **None:** the skill runs from the plugin, and nothing in the skeleton or a module changes. A
+    project connects it by running `/adf-connect:connect sentry`.
+
 - **`/adf-connect:connect` knows Google Analytics.**
   - **What:** the catalog has Google's official server (the `analytics-mcp` package), for a property's
     reports, key events, and custom dimensions. Google hosts no endpoint, so it's the catalog's first
