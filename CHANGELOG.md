@@ -30,6 +30,25 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     line. `.claude/rules/claude-code.md`'s lanes table has an Effort column in place of Model.
   - **Overwrite (committed install):** the skills, the hook, and `docs/COST-MODEL.md`.
 
+- **`/adf:wrap-up` closes up another task from a session in its own worktree** ([#227](https://github.com/aplyca/AgenticDevelopmentFramework/issues/227)).
+  - **Why:** asked to close up a merged task whose session was gone, a session that `/adf:dispatch` had
+    moved into a different task's worktree ran the steps from there. Claude Code refuses such a
+    session's git commands in any other checkout, so it learned the way out from four refusals.
+  - **Now:** step 1 asks whose task it is. For one the developer named, whose own session is gone, a
+    new `another-task.md` says how to close it up:
+    - The session leaves the worktree it entered (`ExitWorktree` with `keep`) before any git command,
+      and goes back to it at the end.
+    - It reads the named task's pull request, worktree, branch, and stashes, not its own, and leaves
+      its own environment and commands running.
+    - It isn't archived: it still has its own task.
+  - **Where:** `plugins/adf/skills/wrap-up/{SKILL.md,another-task.md,main-checkout.md}`,
+    `plugins/adf/docs/PARALLEL-AGENTS.md`, `docs/SKILLS-REFERENCE.md`.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/skills/wrap-up/{SKILL.md,main-checkout.md}`, and `docs/PARALLEL-AGENTS.md`
+    with the `parallel-agents` module, on a committed install; packaged, they come with the plugin.
+  - **Additive:** `.claude/skills/wrap-up/another-task.md` on a committed install.
+
 - **Where end-user pages live is settled when the module is added** ([decision 0122](docs/decisions/0122-where-end-user-pages-live-is-settled-first.md), [#232](https://github.com/aplyca/AgenticDevelopmentFramework/issues/232)).
   - **Why:** an upgrade added the `end-user-docs` module and left the end-user doc and the drafts
     location as placeholders. The first feature's page was then marked Not applicable while the
