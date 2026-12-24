@@ -11,13 +11,72 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+## v2.15.0 — 2026-12-24 — Rules state outcomes, and a merge brings the session back
+
+A minor release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): nothing stops working
+until a team acts, and `/adf:upgrade` carries out the removals. Two agents, a hook, and a setting are
+gone:
+- **`@adf:spec-writer` and `@adf:test-runner` are gone:** `/adf:write-spec` and `/adf:write-tests` do
+  that work, and any subagent can follow them.
+- **The `pr-state.sh` hook is gone,** with `PR_STATE` and `PR_WATCH_HOURS`.
+- **`"model": "sonnet"` is gone from the project's settings.**
+
+Some behaviors change on upgrade:
+- Sessions start on each developer's own default model. Claude Code's is Opus, at twice Sonnet's price
+  per token: a team that wants Sonnet for everyone puts the line back.
+- `/adf:triage` suggests an effort, and the developer sets it.
+- When a project's rule conflicts with the framework's, the upgrade proposes the framework's, case by
+  case. The developer still approves the table.
+- A session resumed after its pull request merged isn't told: say "merged".
+
+- **Rules state outcomes, and leave the method to the model** (0124). The rules are shorter. The lanes,
+  the approval gate, red then green, draft pull requests, and the human merge don't change.
+- **A merge brings the session back** (0125). Once `/adf:open-pr` marks a pull request ready, one
+  background command waits for the merge or the close. Nothing runs on a prompt or a reply.
+- **`/adf:triage` checks what a task says** before building on it: the pages it links to, the claims the
+  solution depends on, and any procedure it proposes.
+- **A task delivered in parts** (0121) tells its followers as each part goes live.
+- **End-user pages have a settled home** (0122): `/adf:adopt` and `/adf:upgrade` ask for the doc and the
+  drafts location when they add the module.
+- **`/adf:wrap-up` closes up another task** from a session in its own worktree.
+- **`/adf-connect:connect` knows Google Analytics and Sentry,** and `/adf:upgrade` offers the
+  connections a release adds.
+
+**Upgrading from v2.14.0:**
+
+1. **Run `/adf:upgrade`.** One draft pull request moves the pin to `v2.15.0` and updates the files the
+   entries below list:
+   - `.claude/rules/` — `claude-code.md`, `code-quality.md`, `git-workflow.md`, `observability.md`,
+     `performance.md`, `security.md`, `testing.md`, and `ui-ux.md`;
+   - `.claude/settings.json`, without `"model": "sonnet"`, and `.claude/hooks/config.sh`, without the
+     hook's two settings;
+   - `docs/TRACKER-INTEGRATION.md`, keeping the project's filled-in values, `specs/README.md`, and the
+     `spec.md` template;
+   - with `end-user-docs`, `docs/END-USER-DOCS.md`, keeping its settings.
+
+   In a committed install, it also writes the skills, agents, hook scripts, and reference docs, and
+   deletes the unedited copies of `spec-writer`, `test-runner`, and `pr-state.sh`, with the hook's
+   entries in `.claude/settings.json`. An edited copy is listed under *needs you*. If you keep an edited
+   `pr-state.sh`, keep its entries too.
+2. **Search the project's own files for `spec-writer` and `test-runner`,** model overrides included, and
+   drop the names.
+3. **With the `end-user-docs` module, run `/adf:end-user-docs settings`** when `docs/END-USER-DOCS.md`
+   doesn't name the end-user doc or the drafts location.
+4. **For a task being delivered in parts now,** add the `parts:` list to the spec of the part still open.
+5. **After the merge, run the upgrade report's commands on each machine,** from the project's folder.
+   They add the marketplace at `v2.15.0`, update each plugin, restore `.claude/settings.json`, and list
+   the plugins' versions.
+
+From v2.13.1 or earlier, one upgrade takes every release since, and each release's own upgrade steps
+still apply.
+
 - **`/adf:open-pr` watches its pull request for the merge, and the `pr-state.sh` hook goes**
   ([decision 0125](docs/decisions/0125-one-watch-per-pull-request.md)).
   - **Why:** the hook ran at every session start, prompt, and reply, with or without a pull request, and
     could still miss a merge made just after its last check.
-  - **Now:** marking a pull request ready for review starts one background command, which asks the host every two minutes
-    and ends at the merge or the close. Its end tells the session which,
-    and the agent decides what's next. Nothing runs on a prompt or a reply.
+  - **Now:** marking a pull request ready for review starts one background command, which asks the host
+    every two minutes and ends at the merge or the close. Its end tells the session which, and the agent
+    decides what's next. Nothing runs on a prompt or a reply.
   - **Where:** `plugins/adf/skills/open-pr/{SKILL.md,merge-watch.md}` (`merge-watch.md` is new),
     `plugins/adf/skills/wrap-up/SKILL.md`, `plugins/adf/hooks/{hooks.json,_lib.sh,README.md}`,
     `plugins/adf/hooks/pr-state.sh` (removed), `skeleton/.claude/{settings.json,hooks/config.sh}`,

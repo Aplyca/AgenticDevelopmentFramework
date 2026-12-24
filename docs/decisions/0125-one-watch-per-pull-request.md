@@ -34,7 +34,9 @@ relies on that to wait for CI (0070).
 
 ## Consequences
 
-- **Positive:** nothing runs unless a pull request is ready and waiting, and a merge is noticed within two minutes.
+- **Positive:** nothing runs unless a pull request is ready and waiting, and a merge is noticed within two
+  minutes. Tried on this change's own pull request on 2026-12-24: the watch woke the idle session about 35
+  seconds after the merge.
 - **Negative / cost:**
   - **It rests on the agent following the step,** where the hook didn't.
   - **A pull request a person marks ready has none,** in a project whose rules leave that to them,
@@ -43,7 +45,6 @@ relies on that to wait for CI (0070).
     "merged", as before 0047.
   - **Outside auto mode, Claude Code may ask before it runs the command,** once a pull request: no allow
     rule matches a loop.
-  - **On trial.** The wake at a merge is being tried on this change's own pull request.
 
 ## Alternatives considered
 
@@ -52,4 +53,4 @@ relies on that to wait for CI (0070).
 - **Keep only the hook's check at session start.** It covers a resumed session, but still runs in every
   one. It can come back if merges are missed there.
 - **A script with its own allow rule.** It avoids the prompt outside auto mode, at the price of one more
-  file and rule. Worth it if the trial holds and the prompt bothers people.
+  file and rule. Worth it if the prompt bothers people.
