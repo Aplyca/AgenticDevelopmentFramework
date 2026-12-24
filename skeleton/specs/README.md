@@ -189,6 +189,21 @@ its consumers. A change to the contract on either side is recorded in the consum
 request; after each sync with the base branch, the consumer re-checks the contract against the
 provider's spec. A contract that lives only in two sessions' conversations breaks silently.
 
+**A task delivered in parts** — one tracker task, several spec folders, each going live on its own —
+lists them in `parts:` of every part's spec: all the parts in order, that one included, each with
+its folder (`to come` until it has one) and what people can do once it's live:
+
+```yaml
+parts:
+  - "007-newsletter-signup · readers sign up from any article"
+  - "to come · readers pick the topics they get"
+```
+
+A later part's spec copies the list and brings it up to date — its own folder, a part added or
+dropped — and the newest part's list is the one that counts. Each part that goes live gets its own
+update on the task; the task is delivered, and its status moves, once every part is live. `parts:`
+is the order of delivery; `related-specs` is a contract two folders share. A feature can need both.
+
 ## Folder convention
 
 ```

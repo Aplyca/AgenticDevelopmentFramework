@@ -1,6 +1,6 @@
 # 0048: End-user docs live in the doc tool end users read, drafted before the code and published once it ships (end-user-docs module)
 
-- **Status:** accepted; scope clarified in [0059](0059-task-status-follows-the-work-and-stakeholder-guides.md) — the pages are stakeholder guides (user, editorial, and administrative), not only public help; amended by [0064](0064-tracker-writes-through-the-projects-server.md) (its writes name the server and the account)
+- **Status:** accepted; scope clarified in [0059](0059-task-status-follows-the-work-and-stakeholder-guides.md) — the pages are stakeholder guides (user, editorial, and administrative), not only public help; amended by [0064](0064-tracker-writes-through-the-projects-server.md) (its writes name the server and the account); amended by [0121](0121-a-task-delivered-in-parts.md) (a page is published once every part of the task it describes is live)
 - **Date:** 2026-10-22
 
 ## Context

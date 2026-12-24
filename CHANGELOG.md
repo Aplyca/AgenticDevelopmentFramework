@@ -30,6 +30,48 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
     with the `parallel-agents` module, on a committed install; packaged, they come with the plugin.
   - **Additive:** `.claude/skills/wrap-up/another-task.md` on a committed install.
 
+- **A task delivered in parts tells its followers as each part goes live** ([decision 0121](docs/decisions/0121-a-task-delivered-in-parts.md), [#233](https://github.com/aplyca/AgenticDevelopmentFramework/issues/233)).
+  - **Why:** one task became two spec folders and two pull requests. The first part went live, and
+    nobody told the editors who could already use it: the delivered step only knew "live, so close the
+    task" and "not live, so do nothing".
+  - **Now:**
+    - **`parts:` in `spec.md`'s frontmatter** lists every part of the task in order, with what people
+      can do once each is live. `/adf:write-spec` fills it in, and `@adf:spec-analyzer` flags a spec
+      that shares its `tracker:` link with a folder the list leaves out.
+    - **A part that goes live while another isn't gets its own update:** what they can do with it now,
+      and what comes next. It posts on its own, and the status stays. No new gate.
+    - **The task is delivered once every part is live:** then the delivered update posts and the status
+      moves.
+    - **`/adf:end-user-docs` publishes a page** once every part it describes is live.
+  - **Where:** `skeleton/specs/README.md` § Granularity, `skeleton/specs/_templates/spec.md`,
+    `skeleton/docs/TRACKER-INTEGRATION.md` § Stakeholder updates; in `plugins/adf/`,
+    `skills/{write-spec,write-plan,wrap-up,end-user-docs}/SKILL.md`, `skills/wrap-up/modules.md`,
+    `skills/stakeholder-update/{SKILL,delivered,planned,status,guide}.md`, `agents/spec-analyzer.md`,
+    `docs/SPEC-MODEL.md`, and the generated `workflows/deep-spec-analysis.js`.
+
+  **Upgrade impact:**
+  - **Merge:** `specs/README.md` (the new paragraph at the end of § Granularity) and
+    `docs/TRACKER-INTEGRATION.md` (the paragraph after the moments table).
+  - **Overwrite:** `specs/_templates/spec.md` (the `parts:` line, under `tracker:`; merge it if your
+    team customized the template). On a committed install, also the skills, agent, workflow, and
+    `docs/SPEC-MODEL.md` above; packaged, they come with the plugin.
+  - **Migration, by hand:** only for a task being delivered in parts now: add the list to the spec of the
+    part still open. A spec without `parts:` is the whole task, as before. A project that wrote its
+    own rule for pages covering several parts in `docs/END-USER-DOCS.md` can drop it.
+
+- **`/adf:upgrade` offers the connections a release adds.**
+  - **What:** the upgrade's report lists the services `/adf-connect:connect` knows that the project's
+    `.mcp.json` doesn't connect, and marks the ones new since the project's release. The skill offers
+    every new one, and an older one when the project shows it uses the service. Each one chosen turns
+    on `adf-connect` and becomes a follow-up, `/adf-connect:connect <service>`.
+  - **Where:** `scripts/upgrade.py` (Needs you → Connections), `plugins/adf/skills/upgrade/{SKILL,manual}.md`,
+    `modules/README.md`, `docs/UPGRADING.md`, `evals/static/{test-upgrade,check-skills}.sh`, and the
+    `scripted-upgrade` eval case.
+
+  **Upgrade impact:**
+  - **None to files:** the skill and the script come from the release. The upgrade asks one more thing in
+    its first round.
+
 - **On an upgrade, a framework rule wins over a project rule it conflicts with, and each case is
   evaluated** ([decision 0120](docs/decisions/0120-the-frameworks-rule-wins-a-conflict-case-by-case.md)).
   - **What:** the compatibility pass checks every project line for conflicts, coding and testing
