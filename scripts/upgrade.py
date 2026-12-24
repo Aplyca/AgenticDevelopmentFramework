@@ -1008,13 +1008,16 @@ class Upgrade:
             return
         shown = run(["git", "-C", self.history, "show", f"{self.old.commit}:{rel}"], check=False)
         old = connect_catalog(shown.stdout.decode(errors="replace")) if shown.returncode == 0 else {}
+        text = self.ws.text(".mcp.json") or "{}"
         try:
-            servers = json.loads(self.ws.text(".mcp.json") or "{}").get("mcpServers") or {}
+            servers = json.loads(text).get("mcpServers") or {}
         except (ValueError, AttributeError):
-            servers = {}
+            servers = {".mcp.json": text}  # it doesn't parse: what it names still counts as connected
+        settings = self.ws.settings() or {}
         self.report["needs_you"]["connections"] = [
             {"service": service, "new": service not in old}
-            for service, marks in new.items() if not is_connected(marks, servers)]
+            for service, marks in new.items()
+            if not is_connected(marks, servers) and not is_in_settings(marks, settings)]
 
     # ── report ──
     def report_dir(self):
@@ -1077,14 +1080,26 @@ def connect_catalog(text):
             continue
         if re.match(r"None|Usually none|Use the framework", cells[2]):
             continue
-        marks = {cells[0].split(",")[0].lower().replace(" ", "-")}
-        marks |= set(re.findall(r"https://([\w.-]+)", cells[2])) | set(re.findall(r"`([\w-]+-mcp)`", cells[2]))
+        marks = {name.strip().lower().replace(" ", "-") for name in cells[0].split(",")}
+        hosts = set(re.findall(r"https://([\w.-]+)", cells[2]))
+        # The vendor's name too (mcp.atlassian.com → atlassian): its plugin or connector often carries that one.
+        marks |= hosts | {host.split(".")[-2] for host in hosts if "." in host}
+        marks |= set(re.findall(r"`([\w-]+-mcp)`", cells[2]))
         services[cells[0]] = marks
     return services
 
 
 def is_connected(marks, servers):
     return any(mark in f"{name} {json.dumps(entry)}".lower() for name, entry in servers.items() for mark in marks)
+
+
+def is_in_settings(marks, settings):
+    """Whether .claude/settings.json shows the service connected without a server in .mcp.json: the
+    vendor's plugin turned on, or a tool of its connector allowed (mcp__claude_ai_Google_Analytics__…)."""
+    plugins = {name.split("@")[0].lower() for name, on in (settings.get("enabledPlugins") or {}).items() if on}
+    allow = (settings.get("permissions") or {}).get("allow") or []
+    servers = [rule.split("__")[1].lower().replace("_", "-") for rule in allow if rule.startswith("mcp__")]
+    return bool(marks & plugins) or any(mark in server for server in servers for mark in marks)
 
 
 # ─── the commands for each machine ─────────────────────────────────────────────────────────────

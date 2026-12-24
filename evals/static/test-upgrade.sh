@@ -95,13 +95,19 @@ spec = importlib.util.spec_from_file_location("upgrade", sys.argv[1] + "/scripts
 u = importlib.util.module_from_spec(spec); spec.loader.exec_module(u)
 c = u.connect_catalog(open(sys.argv[1] + "/plugins/adf-connect/skills/connect/SKILL.md").read())
 servers = {"analytics": {"command": "pipx", "args": ["run", "analytics-mcp==1.0.0"]}, "errors": {"url": "https://mcp.sentry.dev/mcp/a/b"}}
-print(json.dumps({"services": list(c), "on": [s for s, m in c.items() if u.is_connected(m, servers)]}))
+settings = {"enabledPlugins": {"supabase@claude-plugins-official": True, "slack@claude-plugins-official": False, "atlassian@claude-plugins-official": True, "adf-connect@aplyca": True},
+            "permissions": {"allow": ["mcp__claude_ai_Google_Analytics__run_report", "Bash(vercel logs *)"], "deny": ["mcp__linear__save_issue"]}}
+print(json.dumps({"services": list(c), "on": [s for s, m in c.items() if u.is_connected(m, servers)],
+                  "settings": [s for s, m in c.items() if u.is_in_settings(m, settings)],
+                  "none": [s for s, m in c.items() if u.is_in_settings(m, {})]}))
 PY
 )
 check "connections: reads the catalog's table, and only it" \
     "has x '\"Supabase\" in d[\"services\"] and \"Jira, Confluence\" in d[\"services\"] and not any(\"Agent says\" in s for s in d[\"services\"])'"
 check "connections: a local server is found by its package, a remote one by its host" \
     "has x 'sorted(d[\"on\"]) == [\"Google Analytics\", \"Sentry\"]'"
+check "connections: a vendor's plugin turned on, or a connector's tool allowed, counts as connected; one off, denied, or a CLI's doesn't" \
+    "has x 'sorted(d[\"settings\"]) == [\"Google Analytics\", \"Jira, Confluence\", \"Supabase\"] and d[\"none\"] == []'"
 
 # ─── a project adopted at $FROM ─────────────────────────────────────────────
 FW="$WORK/fw-$FROM"
@@ -188,6 +194,12 @@ check "dry run: exits 0" "[ $rc -eq 0 ]"
 check "dry run: changes nothing in the project" "[ -z \"\$(git -C '$P' status --porcelain)\" ]"
 check "dry run: the report says it's a dry run" "grep -q 'dry run: nothing changed' '$WORK/dry.md'"
 check "dry run: a clean branch has nothing before the real run" "! grep -q 'Before the real run' '$WORK/dry.md'"
+cp "$P/.mcp.json" "$WORK/mcp.json"
+printf '{"mcpServers":{"sentry":{"type":"http","url":"https://mcp.sentry.dev/mcp/acme/newsletter"},}}\n' > "$P/.mcp.json"
+upgrade "$P" --dry-run > "$WORK/dry-broken.md"
+check "dry run: a service in an .mcp.json that doesn't parse isn't offered, and the others are" \
+    "grep -q '^- New in this upgrade: .*Slack' '$WORK/dry-broken.md' && ! grep -q '^- New in this upgrade: .*Sentry' '$WORK/dry-broken.md'"
+cp "$WORK/mcp.json" "$P/.mcp.json"
 touch "$P/scratch.txt"
 upgrade "$P" --dry-run > "$WORK/dry-dirty.md"; rc=$?
 check "dry run: lists what the real run would refuse" \

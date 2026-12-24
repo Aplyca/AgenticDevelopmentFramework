@@ -11,6 +11,19 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **`/adf:upgrade` and `/adf:adopt` offer only the connections the project doesn't have.**
+  - **What:** the upgrade looked for connected services in `.mcp.json` alone, so it offered one the
+    project reaches through its vendor's plugin or a claude.ai connector, and every service when
+    `.mcp.json` didn't parse. Now a plugin turned on or a connector's tool allowed in
+    `.claude/settings.json` counts too, and the skill drops what the project's docs say is connected.
+    `/adf:adopt` lists what's connected before it asks about services, and offers only the rest.
+  - **Where:** `scripts/upgrade.py`, `plugins/adf/skills/upgrade/{SKILL,manual}.md`,
+    `plugins/adf/skills/adopt/SKILL.md`, `modules/README.md`, `docs/UPGRADING.md`, and
+    `evals/static/test-upgrade.sh`.
+
+  **Upgrade impact:**
+  - **None to files:** both skills and the script come from the release.
+
 ## v2.15.0 — 2026-12-24 — Rules state outcomes, and a merge brings the session back
 
 A minor release ([decision 0017](docs/decisions/0017-semantic-versioning.md)): nothing stops working
