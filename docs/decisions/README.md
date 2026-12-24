@@ -134,7 +134,7 @@ projects.
 | [0122](0122-where-end-user-pages-live-is-settled-first.md) | Where end-user pages live is settled when the `end-user-docs` module is added: a guide is a page of the doc its readers already use, a draft goes where the team chose, and a new doc is created only when the developer names it | accepted |
 | [0123](0123-the-sessions-model-is-the-developers.md) | The session's model is the developer's: the skeleton sets none, and no skill names, switches, or suggests one; triage still fits the effort to the lane; the agents' and `/deep-*` workflows' models stay until an eval shows Claude chooses well without them | accepted; amended by 0124 |
 | [0124](0124-rules-state-outcomes.md) | Rules state outcomes and the project's own facts, and leave the method to the model: general practice, limits with no reason, and two wrapper agents go; triage suggests an effort and never sets it; the workflow doesn't change | accepted |
-| [0125](0125-one-watch-per-pull-request.md) | `/adf:open-pr` starts one background command per pull request, whose end at the merge or the close brings the session back; the pr-state hook goes, so nothing runs on a prompt or a reply | accepted |
+| [0125](0125-one-watch-per-pull-request.md) | `/adf:open-pr` starts one background command once a pull request is ready for review, whose end at the merge or the close brings the session back; the pr-state hook goes, so nothing runs on a prompt or a reply | accepted |
 
 Changes that follow from these records are listed, with their upgrade impact, in
 [`CHANGELOG.md`](../../CHANGELOG.md).

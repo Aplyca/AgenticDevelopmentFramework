@@ -114,7 +114,7 @@ are configuration ([decision 0006](decisions/0006-guardrails-as-configuration.md
 | Rule | Enforced by |
 |---|---|
 | Claude Code loads `AGENTS.md` — a `CLAUDE.md` or `CLAUDE.local.md` would replace it | The session-context hook warns when one is in the project or above it |
-| A session hears when its pull request merged (it runs the wrap-up's check) or closed (it asks whether the task is dropped) | `/open-pr` starts one background command that asks `gh`, or `glab` on GitLab, every two minutes, and ends at the merge or the close; nothing runs on a prompt or a reply |
+| A session hears when its pull request merged (it runs the wrap-up's check) or closed (it asks whether the task is dropped) | `/open-pr` starts one background command once the pull request is ready for review, which asks `gh`, or `glab` on GitLab, every two minutes, and ends at the merge or the close; nothing runs on a prompt or a reply |
 | A session is named after its task once the triage is stated, as `/triage` does in the desktop app — in a terminal, and in the desktop app when the triage was made without `/triage`; a title you set stays | `session-title.sh` hook |
 | No `--no-verify`; no commits on protected branches; no pushes, force-pushes, or deletes targeting them; a tag push or a `git config` change asks first | `guard-git.sh` hook |
 | No hand-edits of lockfiles or generated files; existing migrations never modified | `protect-paths.sh` hook |

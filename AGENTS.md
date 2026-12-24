@@ -22,7 +22,7 @@ The repo slug is `AgenticDevelopmentFramework` (renamed from `ai-dev-starter-kit
 - `ADOPT.md` — the adoption procedure for AI agents, which the top of `README.md` points to; keep it in step with `/adopt`
 - `docs/` — framework guides (setup, upgrading, onboarding, catalogs, examples, scenarios) and `docs/decisions/` (why the framework works the way it does)
 - `evals/` — static checks, hook and module functional tests, dynamic fixtures
-- `.claude/` — configuration for working on **this framework repo** (not for target projects). After opening a pull request here, start the background command in `plugins/adf/skills/open-pr/merge-watch.md`; when it merges, say so and offer to remove the task's worktree and branch, since `/adf:wrap-up` runs only in an adopted project
+- `.claude/` — configuration for working on **this framework repo** (not for target projects). Once a pull request here is marked ready for review, start the background command in `plugins/adf/skills/open-pr/merge-watch.md`; when it merges, say so and offer to remove the task's worktree and branch, since `/adf:wrap-up` runs only in an adopted project
 - This file is `AGENTS.md`, read natively by Claude Code and other tools; don't add a `CLAUDE.md` or `CLAUDE.local.md`, which Claude Code would read instead
 
 ## When editing this repo

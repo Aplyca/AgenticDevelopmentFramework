@@ -120,9 +120,6 @@ the run stood, not these steps.
    pull request URL to `pull-requests:` in `spec.md` (`· CR N` for a change request) and commit it
    (`spec: link <slug> pull request`), and push it to the same branch.
 
-   **Watch for the merge:** start the one background command in
-   `<this skill's base directory>/merge-watch.md`; its end wakes you.
-
 7. **Check the preview — test and review it** when the project has previews (`AGENTS.md` § Quick
    reference), you can reach them, and the change alters something a person sees or uses: read
    `<this skill's base directory>/preview.md` and follow it — the deploy awaited in the background,
@@ -164,6 +161,9 @@ the run stood, not these steps.
    `gh pr ready`, without asking. Never the author — the developer who runs this session opened it under their own name, and a self-review decides nothing. `CODEOWNERS`:
    GitHub requested them when it turned ready, so add no one. `none`, or no line: request no one, and
    the report says so. A draft requests no one.
+
+   **Once it's ready, watch for the merge:** start the one background command in
+   `<this skill's base directory>/merge-watch.md`.
 
    **Once it's ready, stop the local environment you started,** to free this machine's memory and
    CPU — stop, never down, kill, or remove:

@@ -15,7 +15,7 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
   ([decision 0125](docs/decisions/0125-one-watch-per-pull-request.md)).
   - **Why:** the hook ran at every session start, prompt, and reply, with or without a pull request, and
     could still miss a merge made just after its last check.
-  - **Now:** opening a pull request starts one background command, which asks the host every two minutes
+  - **Now:** marking a pull request ready for review starts one background command, which asks the host every two minutes
     and ends at the merge or the close. Its end brings the session back, to `/adf:wrap-up`'s check or to
     ask whether the task is dropped. Nothing runs on a prompt or a reply.
   - **Where:** `plugins/adf/skills/open-pr/{SKILL.md,merge-watch.md}` (`merge-watch.md` is new),

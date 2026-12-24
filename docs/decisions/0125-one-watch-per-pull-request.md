@@ -23,8 +23,9 @@ relies on that to wait for CI (0070).
 
 ## Decision
 
-- **`/adf:open-pr` starts one background command when it opens a pull request** (`merge-watch.md`). It
-  asks the host every two minutes and ends when the pull request merges or closes.
+- **`/adf:open-pr` starts one background command when it marks a pull request ready for review**
+  (`merge-watch.md`). It asks the host every two minutes and ends when the pull request merges or
+  closes. A draft can't merge, so it has none.
 - **Its end brings the session back:** merged, to `/adf:wrap-up`'s check and its one yes; closed, to ask
   whether the task is dropped.
 - **The hook goes,** with its settings `PR_STATE` and `PR_WATCH_HOURS`. No hook asks the host about a
@@ -32,9 +33,11 @@ relies on that to wait for CI (0070).
 
 ## Consequences
 
-- **Positive:** nothing runs unless a pull request is open, and a merge is noticed within two minutes.
+- **Positive:** nothing runs unless a pull request is ready and waiting, and a merge is noticed within two minutes.
 - **Negative / cost:**
   - **It rests on the agent following the step,** where the hook didn't.
+  - **A pull request a person marks ready has none,** in a project whose rules leave that to them,
+    until the session next works on it.
   - **It ends with the session.** One closed and resumed after the merge isn't told: the developer says
     "merged", as before 0047.
   - **Outside auto mode, Claude Code may ask before it runs the command,** once a pull request: no allow
