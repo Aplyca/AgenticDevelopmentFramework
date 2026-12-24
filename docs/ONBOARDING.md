@@ -425,13 +425,11 @@ Full catalog: [SKILLS-REFERENCE.md](SKILLS-REFERENCE.md).
 
 | Agent | For | Access |
 |---|---|---|
-| `@spec-writer` | Drafting or amending `spec.md` | Writes files |
 | `@spec-analyzer` | An adversarial check of a spec folder before the gate | Read-only |
 | `@architect` | A plan's design, boundaries, and data flow | Read-only |
 | `@code-reviewer` | Quality, conventions, scope, evidence | Read-only |
 | `@security-reviewer` | Injection, secrets, authorization, data handling | Read-only |
 | `@ux-reviewer` | UI against the spec and UX standards | Read-only |
-| `@test-runner` | Writing and running the tests that tasks name | Edits, runs commands |
 | `@debugger` | Root-cause analysis | Runs commands, no edits |
 
 Full catalog: [AGENTS-REFERENCE.md](AGENTS-REFERENCE.md).

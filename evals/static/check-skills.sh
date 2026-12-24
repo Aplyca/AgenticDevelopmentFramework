@@ -552,16 +552,6 @@ check_git_workflow_prefixes() {
     fi
 }
 
-check_agent_descriptions_not_misleading() {
-    local file="$AGENTS_DIR/test-runner/agent.md"
-    [ -f "$file" ] || return
-    if grep -E '^description:.*[Uu]se after implementation' "$file" >/dev/null 2>&1; then
-        fail "agent test-runner: description says 'use after implementation' (wrong for TDD)"
-    else
-        pass "agent test-runner: description positions tests before implementation"
-    fi
-}
-
 # ─── Workflow integrity ────────────────────────────────────────────────────
 
 check_workflow_integrity() {
@@ -860,7 +850,7 @@ PY
 check_practices() {
     local missing=()
     file_contains "$SKILLS_DIR/diagnose/SKILL.md" 'Get a failing signal' || missing+=("/diagnose: failing signal first")
-    file_contains "$SKILLS_DIR/diagnose/SKILL.md" 'Rank 3–5 hypotheses' || missing+=("/diagnose: ranked hypotheses")
+    file_contains "$SKILLS_DIR/diagnose/SKILL.md" 'Rank the hypotheses before testing any' || missing+=("/diagnose: ranked hypotheses")
     file_contains "$SKILLS_DIR/diagnose/SKILL.md" 'DEBUG-' || missing+=("/diagnose: tagged debug logs")
     file_contains "$AGENTS_MD" 'Ask questions in rounds' || missing+=("AGENTS.md: question rounds")
     file_contains "$SKILLS_DIR/write-spec/SKILL.md" 'Ask in rounds' || missing+=("/write-spec: question rounds")
@@ -876,7 +866,7 @@ check_practices() {
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" '^5\. \*\*Ask once' || missing+=("/wrap-up: one yes for the whole close-up (0036)")
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" "unless the developer's own word ended the task" || missing+=("/wrap-up: the developer's own word closes up a merged task with nothing left or to choose (0055)")
     file_contains "$SKILLS_DIR/open-pr/sync.md" '^# Sync — bring the base branch in' || missing+=("/open-pr: the sync procedure lives in the skill (0055)")
-    file_contains "$SKILLS_DIR/triage/SKILL.md" "fit the session's effort to the lane" || missing+=("/triage: fits the session's effort to the lane (0055, 0123)")
+    file_contains "$SKILLS_DIR/triage/SKILL.md" 'The developer sets it' && ! grep -rq 'set_session_effort' "$REPO_ROOT"/plugins/*/skills || missing+=("/triage: suggests an effort and never sets it (0124)")
     for file in "$REPO_ROOT"/plugins/adf/skills/*/*.md "$REPO_ROOT"/plugins/adf/hooks/*.sh "$SKELETON/AGENTS.md" "$SKELETON/README.md" "$SKELETON"/.claude/rules/*.md; do
         ! grep -vE '^model: ' "$file" | grep -qiE 'set_session_model|/model (sonnet|opus|haiku|fable)|`(sonnet|opus|fable)`|model: *(<?sonnet|<?opus|<?fable)' || missing+=("${file#"$REPO_ROOT"/}: names or switches the session's model, the developer's choice (0123)")
     done
@@ -916,7 +906,6 @@ check_practices() {
     python3 -c 'import json,sys; sys.exit("autoCompactWindow" in json.load(open(sys.argv[1])))' "$SETTINGS" || missing+=("settings.json: sets no autoCompactWindow, so the developer's /autocompact holds (0104)")
     file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'When the compaction can.t pay back' || missing+=("/write-plan: leaves the compaction out when it can't pay back (0062, 0097, 0123)")
     file_contains "$REPO_ROOT/plugins/adf/docs/COST-MODEL.md" '^\*\*A phase never moves to another session\*\*' || missing+=("COST-MODEL.md: a phase never moves to another session (0062)")
-    file_contains "$SKILLS_DIR/triage/SKILL.md" 'refuses a session.s change to itself' || missing+=("/triage: names the effort menu where the desktop app refuses the change (0062)")
     for file in "$REPO_ROOT"/plugins/adf/skills/*/SKILL.md "$REPO_ROOT"/plugins/adf/docs/*.md "$SKELETON/AGENTS.md" "$SKELETON/.claude/rules/claude-code.md" "$REPO_ROOT/README.md"; do
         ! grep -qiE 'fresh `?sonnet`? session|fresh session (on|after|from)' "$file" || missing+=("${file#"$REPO_ROOT"/}: no fresh session for a task's next phase (0062)")
     done
@@ -2098,7 +2087,6 @@ echo ""
 for agent_file in "$AGENTS_DIR"/*/agent.md; do
     check_agent "$agent_file"
 done
-check_agent_descriptions_not_misleading
 
 echo ""
 for workflow in "$WORKFLOWS_DIR"/*.js "$REPO_ROOT"/plugins/*/workflows/*.js; do

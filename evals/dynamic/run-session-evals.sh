@@ -123,6 +123,7 @@ if [ -f "$FIXTURES/project.sh" ]; then
 bash "$FIXTURES/project.sh" "$REPO" "$FW" || exit 1
 else
 cp -R "$FW/skeleton/." "$REPO/"
+python3 "$FW/scripts/build-committed.py" "$REPO" >/dev/null || exit 1 # the skills live in the plugins (0028)
 git init -q -b main && git config user.email dev@example.com && git config user.name dev
 mkdir -p specs/007-newsletter-signup components/__tests__ lib/newsletter/__tests__ app/api/newsletter db/migrations src/billing/emails
 cp "$FW"/docs/examples/newsletter-signup/{spec,plan,tasks}.md specs/007-newsletter-signup/

@@ -23,7 +23,7 @@ specification. `/adf:diagnose`'s order, applied to the environment.
    - another project's stack answering (a top-level `name:`, or the wrong `COMPOSE_PROJECT_NAME`);
    - a platform mismatch on Apple silicon;
    - a full disk (`docker system df`).
-3. **Rank 3–5 hypotheses** when the simple things don't explain it, each with what would prove it
+3. **Rank the hypotheses** when the simple things don't explain it, each with what would prove it
    wrong, and test them one at a time.
 4. **The cause is in the application, not the environment?** Hand over to `/adf:diagnose` with the signal.
 5. **Fix:** a local step that touches only this project — start the daemon, restart this stack — just

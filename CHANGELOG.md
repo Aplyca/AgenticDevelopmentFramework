@@ -11,6 +11,41 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **Rules state outcomes, and leave the method to the model**
+  ([decision 0124](docs/decisions/0124-rules-state-outcomes.md)).
+  - **Why:** much of the instructions' text taught general practice or fixed a method that current
+    models don't need. The workflow — lanes, approval gate, red then green, draft pull requests, the
+    human merge — and the hooks and permissions don't change.
+  - **Now:**
+    - **Shorter rules.** `performance.md`, `observability.md`, `ui-ux.md`, `security.md`, and
+      `code-quality.md` keep the project's slots, the non-negotiables, the glossary, and the comments
+      rule. `performance.md` gains a slot for budgets and known slow paths.
+    - **Outcomes in place of methods.** `claude-code.md` says what makes Claude Code ask for permission
+      instead of banning loops and scripts. "Never `git add .`" becomes "commit only what belongs to
+      this change". File, task, mock, document, and hypothesis counts become the reason behind them.
+    - **`/adf:triage` suggests an effort and never sets it.**
+    - **`/adf:evaluate` is a short brief,** and `MCP-INTEGRATION.md` and `MEMORY-STRATEGY.md` lose the
+      starter server and what the tools document themselves.
+    - **`@adf:spec-writer` and `@adf:test-runner` are gone.** Ask any subagent to follow
+      `/adf:write-spec` or `/adf:write-tests`.
+    - **The triage and diagnose session evals install the skills again:** since the plugins became the
+      source (0028), their project had none.
+  - **Where:** `skeleton/.claude/rules/{claude-code,code-quality,git-workflow,observability,performance,security,testing,ui-ux}.md`,
+    `plugins/adf/skills/{commit,diagnose,evaluate,implement,triage,write-docs,write-plan,write-tests}/SKILL.md`,
+    `plugins/adf-dev/skills/dev-env/diagnose.md`, `plugins/adf/agents/{spec-writer,test-runner}.md`
+    (removed), `plugins/adf/docs/{COST-MODEL,MCP-INTEGRATION,MEMORY-STRATEGY}.md`, the guides, and
+    `evals/`.
+
+  **Upgrade impact:**
+  - **Overwrite:** `.claude/rules/{code-quality,security,testing,git-workflow}.md`, keeping the
+    project's own `paths:`; on a committed install, the skills and reference docs above.
+  - **Merge:** `.claude/rules/{claude-code,ui-ux,performance,observability}.md`. Keep every line the
+    project wrote; the framework's own that went away can go.
+  - **Removed (committed install):** `.claude/agents/{spec-writer,test-runner}/`. A project that names
+    either, in a model override or its own docs, drops the name or keeps the agent as its own.
+  - **Behavior on upgrade:** a careful or full task no longer raises the session's effort by itself: the
+    triage suggests it, and the developer sets it.
+
 - **The session's model is the developer's choice**
   ([decision 0123](docs/decisions/0123-the-sessions-model-is-the-developers.md)).
   - **What:** the skeleton's settings no longer set `"model": "sonnet"`, and no skill names a session

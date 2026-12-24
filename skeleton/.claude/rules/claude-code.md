@@ -21,14 +21,14 @@ Hooks and permissions hold whatever the instructions say; their values live in `
 
 ## Commands that run without a prompt
 
-An allow rule matches a command as written; Claude Code asks about anything it can't check.
+An allow rule matches a command as written; Claude Code asks about anything it can't check: a path
+held in a variable, a loop or an inline script (`python3 - <<EOF`, `node -e`), `git -C <path>` or a
+`cd` outside this checkout, a redirect outside the project. Work as the task needs; between two ways
+that serve it equally, take the one that runs without a prompt.
+
 - **Use the project's tasks as `AGENTS.md` § Quick reference writes them,** for one test or file
   too: `make` ignores a variable a task doesn't take, so the whole suite runs. Where it names none,
   read the task.
-- **Write paths out** — no `S=/path; … $S/…` — and **stay in this checkout:** `git` from the
-  session's folder, not `git -C <path>`; `cd` only inside the project.
-- **Read and edit with the tools,** not `for` loops or `python3 - <<EOF` / `node -e` scripts.
-- **Keep output short with a pipe** (`2>&1 | tail -n 40`), not a redirect outside the project.
 
 A read-only command that prompts every time is a gap in `.claude/settings.json`: name it to the
 developer.
@@ -37,7 +37,7 @@ developer.
 
 Lane definitions are in `AGENTS.md` § How work flows; in Claude Code:
 
-| Lane | Workflow | Effort |
+| Lane | Workflow | Suggested effort |
 |---|---|---|
 | Fast | `/triage` (one line) → the test first, seen failing → edit → green → `/commit` → local check → `/open-pr` (runs `/review`) | default |
 | Careful | Fast, plus the area's checklist; `@security-reviewer` for authorization, personal data, or payments | high |
@@ -49,7 +49,7 @@ Lane definitions are in `AGENTS.md` § How work flows; in Claude Code:
 ## Cost model
 
 A session costs roughly *calls × context* (`AGENTS.md` § Working economically). The session's model is
-the developer's choice: keep it, and don't suggest a switch. Agents carry their own model; the
+the developer's choice: keep it, and don't suggest a switch. So is the effort: the lanes table only suggests one. Agents carry their own model; the
 `/deep-…` workflows pin theirs. Before approving at the gate, the developer can `/compact`
 (`/write-plan` offers it). Keep this file, `AGENTS.md`, and the rules stable — an edit busts the
 cache. Details: `docs/COST-MODEL.md`.

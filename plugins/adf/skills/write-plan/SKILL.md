@@ -59,7 +59,7 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
      for contract-first acceptance tests, move them ahead of Phase 3; they'll be committed red.
    - Phase 5 — reconcile docs, post-implementable docs, record gate results.
    Mark independent tasks `[P]`. **Sizing:** one task is one red → green cycle and one commit. A task
-   that touches more than ~5 files or needs several test files is probably two tasks.
+   that needs more than one cycle is two tasks.
 
    **For a change request** — after the merge, or on the open pull request — don't edit the earlier
    parts: append a `# CR N — <title>` part to `plan.md` and to `tasks.md`, with the templates'
@@ -160,7 +160,7 @@ outside the table, is recorded in `plan.md` and the pull request, and work goes 
 
 - The change surface touches shared code with consumers the spec never mentions, or changes a contract a consumer spec in `related-specs` relies on.
 - An AC has no test you can name, or a test has no AC — the spec or the plan is ambiguous.
-- More than ~15 tasks, or several unrelated layers — the spec may be more than one PR; consider splitting, with each part of the task listed in `parts:` (`specs/README.md` § Granularity).
+- The tasks span several unrelated layers, or one person couldn't review them as one change — the spec may be more than one PR; consider splitting, with each part of the task listed in `parts:` (`specs/README.md` § Granularity).
 - A new dependency, service, or migration appears that the spec didn't ask for.
 - You catch yourself writing implementation code "to check the plan works" — that's a spike; say so.
 

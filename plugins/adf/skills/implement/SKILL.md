@@ -175,7 +175,7 @@ adjustment — updating the doc is a normal part of this phase, not an exception
 
 ## Red flags (stop and reassess)
 
-- A task needs more than ~5 files — the task, or the plan, is too coarse.
+- A task needs more than one red → green cycle — the task, or the plan, is too coarse.
 - A new test passes before any code exists, outside a test-only task.
 - You're editing a test to make it pass.
 - Existing tests break in an area the spec didn't touch.

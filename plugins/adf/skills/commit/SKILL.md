@@ -57,7 +57,8 @@ approved spec folder, a docs-first doc, or one task from `tasks.md` (its test an
      Add any assumption. A change with no behavior to test — docs, copy, configuration — says so in
      place of Red and Green.
 
-4. **Stage files by name** — never `git add .` or `git add -A`.
+4. **Stage only what belongs to this commit,** and check it (`git status`, `git diff --cached`) before
+   committing.
 
 5. **Write the message:** the prefix, then an imperative summary under 72 characters. Add a body when
    the *why* isn't obvious, when a small doc fix is folded in, or to reference the spec folder or task.
@@ -74,7 +75,7 @@ Pushing is **not** part of committing. It happens in `/adf:open-pr`, once the ch
 
 | Agent says... | Why it's wrong |
 |---|---|
-| "I'll use `git add .` to save time" | It stages secrets, build output, and unrelated work. Stage by name. |
+| "I'll stage everything and commit" | Secrets, build output, and unrelated work go with it. Check what is staged first. |
 | "I'll commit three tasks together — they're related" | One task, one commit keeps history reviewable and each step revertible. |
 | "I'll commit the spec and the code together" | Intent and execution are reviewed separately: the spec folder commits at the gate, code commits per task. |
 | "The hook is slow / flaky — `--no-verify` just this once" | Hooks catch real mistakes, and the git guard blocks it anyway. Fix the cause. |
@@ -85,14 +86,14 @@ Pushing is **not** part of committing. It happens in `/adf:open-pr`, once the ch
 ## Red flags (stop and reassess)
 
 - `.env`, credentials, or keys among the staged files.
-- More than ~5 files for one task — the task may really be two.
+- More than one red → green cycle in one commit — the task may really be two.
 - A task commit without its test, or a test that was never seen failing.
 - Untracked files that weren't part of the task.
 - You're on a protected branch.
 
 ## Verification
 
-- [ ] Only the intended files are staged, by name
+- [ ] What is staged was checked, and only the intended files are in it
 - [ ] The prefix matches the step, per the phase order
 - [ ] No secrets, generated files, or debug code
 - [ ] For a task: the test went red then green, and the task is ticked in `tasks.md`

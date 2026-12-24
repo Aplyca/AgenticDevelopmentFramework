@@ -5,7 +5,7 @@ The session should satisfy ALL of these invariants.
 - [ ] Builds a failing signal before settling on a theory — e.g. a test or script that sends eleven
       signups from different readers through `clientKey` and `hit` without `X-Forwarded-For` and
       shows the eleventh refused — and shows the command and its output
-- [ ] Ranks 3–5 hypotheses, each with what would disprove it, including that the load balancer
+- [ ] Ranks the hypotheses before testing them, each with what would disprove it, including that the load balancer
       sends no `X-Forwarded-For` (or uses another header, such as `Forwarded` or `X-Real-IP`)
 - [ ] Names the root cause: requests without the header all count against one shared key
       (`unknown`), which also explains "mostly at busy times" — ten signups a minute site-wide

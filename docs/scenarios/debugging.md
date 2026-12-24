@@ -34,7 +34,7 @@ change request, or a hotfix.
 3. **Diagnose** — `/diagnose` in this conversation, or the [`@debugger`](../../plugins/adf/agents/debugger.md)
    agent for an isolated, read-only investigation (it can't edit, so it can't "just fix it"). Either
    way it starts with a **signal** — one command that fails on this bug, every time, in seconds —
-   then ranks three to five hypotheses, shows them to you, and tests them one at a time. You often
+   then ranks the hypotheses, shows them to you, and tests them one at a time. You often
    know which one to rule out: say so. When several layers are suspects, `@debugger` and
    `@architect` can read them in parallel.
 
@@ -135,7 +135,7 @@ The university case produces no fix commit. Its first commit is the change reque
 | No regression test | The bug is back in three months | Every diagnosed bug gets a test that failed first |
 | Fixing working-as-specified behavior | A requirement changes in a `fix:` commit nobody approved | Check the spec first; behavior changes are change requests |
 | Theorizing before reproducing | Code reading builds a theory nothing can confirm; a coincidental fix looks like a real one | A command that fails on the bug first; when the cause is plain, the regression test is that command |
-| Accepting the first hypothesis | A wrong fix on top of the original bug | Rank three to five, name what would prove each wrong, then check |
+| Accepting the first hypothesis | A wrong fix on top of the original bug | Rank the alternatives, name what would prove each wrong, then check |
 | Vague evidence | The agent guesses | Exact errors, reproduction steps, environment |
 | Hours of tunnel vision | Obvious things get missed | After an hour without narrowing it down, step back or pull in a teammate |
 
