@@ -123,7 +123,7 @@ Present the table before going further. Wrong facts here poison every file downs
   each chosen one, and turn on the plugin that carries it, as
   `<this skill's base directory>/modules.md` § Installing says.
 - **Offer `adf-connect`** (decision 0023) for a tracker other than ClickUp or GitHub or GitLab issues
-  (Jira, Linear), or connected services: `"adf-connect@aplyca": true` in `enabledPlugins`, in either
+  (Jira, Linear), or connected services: `adf-connect` on in `enabledPlugins`, in either
   install. Each `/adf-connect:connect <service>`, after the merge, is a follow-up.
 - Make sure `.gitignore` covers `.env` files, `.claude/settings.local.json`, `CLAUDE.local.md`, and
   `.claude/worktrees/`.
@@ -151,7 +151,7 @@ Present the table before going further. Wrong facts here poison every file downs
 - **`.claude/settings.json`** — extend `permissions.allow` with the repo's routine read-only commands;
   keep the `ask` rules for outward actions, the `glab` ones beside the `gh` ones on either host.
   Packaged: no `hooks` block, since the plugin wires them, and
-  `Read(~/.claude/plugins/cache/aplyca/adf/**)` in `permissions.allow`, so the plugin's skills
+  `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf/**)` in `permissions.allow`, so the plugin's skills
   and agents open its reference docs without asking.
 - **`.claude/rules/*`** — `<!-- CUSTOMIZE -->` sections and `paths:` frontmatter to the real
   structure; delete rules that can't apply.
@@ -181,10 +181,10 @@ Present the table before going further. Wrong facts here poison every file downs
   override the compatibility pass kept. Ask who the deciders are. Add it to the index in
   `docs/process/README.md`.
 - **The plugin setting.** The documented install (`--scope project`, at the newest release) already wrote
-  `"extraKnownMarketplaces": {"aplyca": {"source": {"source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": "v<X.Y.Z>"}}}`
-  and `"enabledPlugins": {"adf@aplyca": true}` into `.claude/settings.json`: keep both when merging
+  `"extraKnownMarketplaces": {"aplyca-v<X-Y-Z>": {"source": {"source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": "v<X.Y.Z>"}}}`
+  and `"enabledPlugins": {"adf@aplyca-v<X-Y-Z>": true}` (the tag, dots as hyphens; 0117) into `.claude/settings.json`: keep both when merging
   the skeleton's settings, so they're committed with the adoption and teammates get the plugin and
-  `/adf:upgrade`. If they're missing — a user- or local-scope install — read
+  `/adf:upgrade`. If they're missing — a user- or local-scope install — or name `aplyca`, read
   `<this skill's base directory>/plugin-scope.md`. **Pin the release** the skeleton came from in the
   marketplace entry, `"ref": "v<X.Y.Z>"`, in either install: a committed project then gets the
   plugin's copies at the same release as its own files, and a packaged one gets its machinery from
@@ -195,9 +195,9 @@ Present the table before going further. Wrong facts here poison every file downs
 Run these checks and report each as PASS / GAP with one line of evidence:
 
 - [ ] `.claude/settings.json` is valid JSON (`python3 -m json.tool .claude/settings.json`) and every hook entry uses the nested `hooks` array
-- [ ] `.claude/settings.json` turns the plugin on for the project (`enabledPlugins` and the `aplyca` marketplace) — unless the team chose the local-only fallback
-- [ ] This machine's copy of the marketplace is at the pin: `aplyca`'s `ref` in `claude plugin marketplace list --json` equals the settings' `"ref"`. A GAP when it differs or is missing, fixed as `plugin-scope.md` says: `claude plugin update` isn't enough (decision 0091)
-- [ ] Packaged: in a new session, `/adf:triage` is offered, and the hook samples below pass against the plugin's scripts — `CLAUDE_PROJECT_DIR="$PWD" CLAUDE_PLUGIN_ROOT=<marketplace>/plugins/adf <marketplace>/plugins/adf/hooks/guard-git.sh`, `<marketplace>` being `aplyca`'s `installLocation` in `claude plugin marketplace list --json`
+- [ ] `.claude/settings.json` turns the plugin on for the project (`enabledPlugins` and the release's marketplace) — unless the team chose the local-only fallback
+- [ ] This machine's copy of the marketplace is at the pin: its `ref` in `claude plugin marketplace list --json` equals the settings' `"ref"`. A GAP when it differs or is missing, fixed as `plugin-scope.md` says: `claude plugin update` isn't enough (decision 0091)
+- [ ] Packaged: in a new session, `/adf:triage` is offered, and the hook samples below pass against the plugin's scripts — `CLAUDE_PROJECT_DIR="$PWD" CLAUDE_PLUGIN_ROOT=<marketplace>/plugins/adf <marketplace>/plugins/adf/hooks/guard-git.sh`, `<marketplace>` being its `installLocation` in `claude plugin marketplace list --json`
 - [ ] Packaged: none of the reference docs is in `docs/`, `link-reference-docs.py` run again rewrites nothing, and `permissions.allow` has the plugin's read rule
 - [ ] Each installed module passes the checks in `modules.md` § Checking them
 - [ ] Hook scripts are executable and behave: pipe a sample event to each — e.g. `printf '{"cwd":".","tool_input":{"command":"git push origin main"}}' | .claude/hooks/guard-git.sh` exits 2; a `git status` event exits 0

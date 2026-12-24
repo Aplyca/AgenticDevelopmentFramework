@@ -1437,12 +1437,13 @@ check_packaged_plugin() {
     local tmp report
     tmp="$(mktemp -d)"
     cp -R "$REPO_ROOT/plugins" "$tmp/plugins"
+    cp -R "$REPO_ROOT/.claude-plugin" "$tmp/.claude-plugin"
     if ! "$REPO_ROOT/scripts/build-plugins.sh" "$tmp" >/dev/null 2>&1; then
         fail "plugins: scripts/build-plugins.sh failed" "$("$REPO_ROOT/scripts/build-plugins.sh" "$tmp" 2>&1 | tail -1)"
-    elif diff -r "$tmp/plugins" "$REPO_ROOT/plugins" >/dev/null 2>&1; then
-        pass "plugins/: the generated parts match the modules' scripts, the spec model, the agents' checklists, the skills' steps, and adf's version"
+    elif diff -r "$tmp/plugins" "$REPO_ROOT/plugins" >/dev/null 2>&1 && diff -r "$tmp/.claude-plugin" "$REPO_ROOT/.claude-plugin" >/dev/null 2>&1; then
+        pass "plugins/: the generated parts match the modules' scripts, the spec model, the agents' checklists, the skills' steps, and adf's version, and the marketplace is named for it (0117)"
     else
-        fail "plugins/ is out of date with a module's scripts, the spec model, an agent's checklist, a skill's steps, or adf's version — run scripts/build-plugins.sh"
+        fail "plugins/ or the marketplace's name is out of date with a module's scripts, the spec model, an agent's checklist, a skill's steps, or adf's version — run scripts/build-plugins.sh"
     fi
     # Every file a committed install carries comes back unchanged from its committed form, so the two
     # forms can't drift apart: a bare /triage, a local docs/ path, or a stale Step 0 fails here.
@@ -1667,7 +1668,7 @@ check_marketplace_auto_update() {
     grep -qE '^[[:space:]]+"autoUpdate": true$' "$REPO_ROOT/plugins/adf/README.md" || missing+=("adf README's team snippet")
     file_contains "$REPO_ROOT/plugins/adf/skills/adopt/SKILL.md" '"autoUpdate": true' || missing+=("/adopt's plugin setting")
     file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/manual.md" '"autoUpdate": true' || missing+=("/upgrade's pin step")
-    file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" 'claude plugin install <plugin>@aplyca --scope project' \
+    file_contains "$REPO_ROOT/plugins/adf/skills/upgrade/SKILL.md" 'claude plugin install <plugin>@aplyca-v<X-Y-Z> --scope project' \
         || missing+=("/upgrade's commands for each machine")
     file_contains "$REPO_ROOT/docs/SETUP.md" 'claude plugin update adf-dev@aplyca' || missing+=("SETUP.md § Updating updates adf-dev")
     # A machine keeps the marketplace at the ref it was first added with: each one adds it again at the
@@ -1708,6 +1709,17 @@ check_install_scope() {
         pass "install commands pass --scope project or local"
     else
         fail "install commands without --scope project/local install for every project: $hits"
+    fi
+    # Each release is its own marketplace, and a bare plugin name takes whichever marketplace on the
+    # machine lists it (decision 0117): every install names its marketplace, outside the decision that
+    # records the test.
+    hits=$(grep -rnE 'claude plugin install "?(adf|adf-dev|adf-connect) ' "$REPO_ROOT/plugins" "$REPO_ROOT/docs" \
+        "$SKELETON" "$MODULES_DIR" "$REPO_ROOT/README.md" "$REPO_ROOT/ADOPT.md" 2>/dev/null \
+        | grep -v '/docs/decisions/0117-')
+    if [ -z "$hits" ]; then
+        pass "install commands name the plugin's marketplace, never a bare plugin (0117)"
+    else
+        fail "install commands with a bare plugin name take any marketplace that lists it (0117): $hits"
     fi
 }
 

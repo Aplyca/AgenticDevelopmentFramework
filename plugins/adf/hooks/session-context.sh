@@ -175,43 +175,70 @@ if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -d "${CLAUDE_PLUGIN_ROOT}/docs" ] && [ 
 fi
 
 # Claude Code keeps one copy of a marketplace's plugins per machine, at one ref. A session in another
-# project or worktree that pins another release moves it, and every project on the machine follows: the
-# skills, agents, and hooks come from that release, the project's own files from its pin, and nothing
-# else says so (decision 0116). A release pin the loaded plugin doesn't match is reported, with the
-# commands that bring this machine back (decision 0090). Only a plugin with this check can report: until
-# every pin on the machine has it, an older release that moved the copy stays silent.
+# project or worktree that pins another release under the same marketplace moves it, and every project
+# on the machine that shares the name follows: the skills, agents, and hooks come from that release, the
+# project's own files from its pin, and nothing else says so (decision 0116). Each release is its own
+# marketplace, aplyca-v<X-Y-Z>, so a project past decision 0117 shares its copy with no other release;
+# a project still on `aplyca` does. A release pin the loaded plugin doesn't match is reported, with the
+# commands that bring this machine back (decision 0090), and so is a copy from another release's
+# marketplace (a user- or local-scope install), which runs beside the project's. Only a plugin with
+# this check can report: until every pin on the machine has it, an older release stays silent.
 settings="$root/.claude/settings.json"
 if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -f "$settings" ]; then
   loaded="$(json_file_get .version "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json")"
-  pin="$(json_file_get .extraKnownMarketplaces.aplyca.source.ref "$settings")"
-  if [ -n "$loaded" ] && [[ $pin =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] && [ "v$loaded" != "$pin" ]; then
-    source_arg="$(json_file_get .extraKnownMarketplaces.aplyca.source.repo "$settings")"
-    [ -n "$source_arg" ] || source_arg="$(json_file_get .extraKnownMarketplaces.aplyca.source.url "$settings")"
+  market="$(grep -oE '"aplyca(-v[0-9]+-[0-9]+-[0-9]+)?"[[:space:]]*:[[:space:]]*\{' "$settings" | head -1 | cut -d'"' -f2)"
+  pin=""
+  [ -n "$market" ] && pin="$(json_file_get ".extraKnownMarketplaces.$market.source.ref" "$settings")"
+  # This copy's marketplace, from its folder in Claude Code's cache: …/plugins/cache/<marketplace>/adf/<version>.
+  here=""
+  case "${CLAUDE_PLUGIN_ROOT%/}" in
+    */plugins/cache/*) here="${CLAUDE_PLUGIN_ROOT#*/plugins/cache/}" && here="${here%%/*}" ;;
+  esac
+  [[ $here =~ ^aplyca(-v[0-9]+-[0-9]+-[0-9]+)?$ ]] || here=""
+  if [ -n "$market" ] && [ -n "$here" ] && [ "$here" != "$market" ]; then
+    echo "- These adf plugins, $loaded, come from the marketplace $here, not from this checkout's $market (${pin:-no pin}): they're turned on at user scope or in .claude/settings.local.json, and run beside this checkout's own copy, if it's installed — every hook twice. Tell the developer before the first step. To remove them, from this folder:"
+    echo "  claude plugin uninstall <plugin>@$here --scope user   # each one on: adf, and adf-dev or adf-connect; --scope local for .claude/settings.local.json"
+    echo "  claude plugin install adf@$market --scope project   # if /plugin doesn't list it"
+    echo "  git restore .claude/settings.json   # the commands above rewrite it"
+  elif [ -n "$loaded" ] && [[ $pin =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] && [ "v$loaded" != "$pin" ]; then
+    source_arg="$(json_file_get ".extraKnownMarketplaces.$market.source.repo" "$settings")"
+    [ -n "$source_arg" ] || source_arg="$(json_file_get ".extraKnownMarketplaces.$market.source.url" "$settings")"
     [ -n "$source_arg" ] || source_arg="aplyca/AgenticDevelopmentFramework"
-    plugins="$(grep -oE '"[a-z0-9-]+@aplyca"[[:space:]]*:[[:space:]]*true' "$settings" | grep -oE '[a-z0-9-]+@aplyca' | tr '\n' ' ')"
+    plugins="$(grep -oE "\"[a-z0-9-]+@$market\"[[:space:]]*:[[:space:]]*true" "$settings" | grep -oE "[a-z0-9-]+@$market" | tr '\n' ' ')"
     plugins="${plugins% }"
-    echo "- The adf plugins running here are $loaded, but this checkout pins $pin in .claude/settings.json. Claude Code keeps one copy of them per machine, and a session in a project or worktree that pins another release moved it: the skills, agents, and hooks are $loaded's, this checkout's files $pin's. Tell the developer before the first step."
+    if [ "$market" = aplyca ]; then
+      why="Claude Code keeps one copy of them per machine, and a session in a project or worktree that pins another release moved it"
+      everyone="every project on this machine on the marketplace aplyca follows"
+    else
+      why="this machine registered the marketplace $market at another ref"
+      everyone="every checkout that names $market follows"
+    fi
+    echo "- The adf plugins running here are $loaded, but this checkout pins $pin in .claude/settings.json. $why: the skills, agents, and hooks are $loaded's, this checkout's files $pin's. Tell the developer before the first step."
     IFS=. read -r pin_major pin_minor pin_patch <<<"${pin#v}"
     IFS=. read -r run_major run_minor run_patch <<<"$loaded"
     if [ "$((pin_major * 1000000 + pin_minor * 1000 + pin_patch))" -lt "$((${run_major:-0} * 1000000 + ${run_minor:-0} * 1000 + ${run_patch:-0}))" ] 2>/dev/null; then
-      # The older pin is likely a branch cut before an upgrade: moving the machine back moves every project.
-      echo "  This checkout's pin is the older one: if its branch is behind the base branch, bring it up to date, which moves the pin. To run $pin anyway — every project on this machine follows — run from this folder:"
+      # The older pin is likely a branch cut before an upgrade: moving the machine back moves the others.
+      echo "  This checkout's pin is the older one: if its branch is behind the base branch, bring it up to date, which moves the pin. To run $pin anyway — $everyone — run from this folder:"
     else
       echo "  To bring this machine to $pin, run from this folder:"
     fi
     echo "  claude plugin marketplace add $source_arg#$pin --scope project"
-    echo "  claude plugin update <plugin>   # each one: ${plugins:-adf@aplyca}"
+    echo "  claude plugin update <plugin>   # each one: ${plugins:-adf@$market}"
     echo "  git restore .claude/settings.json   # the commands above rewrite it"
     echo "  Then /reload-plugins, or a new session."
+    if [ "$market" = aplyca ]; then
+      echo "  For good: an upgrade to a release with decision 0117 gives this project a marketplace of its own release, aplyca-v<X-Y-Z>, which no other checkout moves."
+    fi
+    # Only a checkout under the same marketplace name shares this copy, and moves it.
     others=""
     while IFS= read -r line; do
       tree="${line#worktree }"
       [ "$line" != "$tree" ] && [ "$tree" != "$root" ] || continue
-      other="$(json_file_get .extraKnownMarketplaces.aplyca.source.ref "$tree/.claude/settings.json")"
+      other="$(json_file_get ".extraKnownMarketplaces.$market.source.ref" "$tree/.claude/settings.json")"
       [ -n "$other" ] && [ "$other" != "$pin" ] && others="${others:+$others, }$tree ($other)"
     done < <(git -C "$root" worktree list --porcelain 2>/dev/null)
     if [ -n "$others" ]; then
-      echo "- Checkouts of this repository that pin another release, and move the copy again when a session starts there: $others. Bring their branches up to date with the base branch, or remove the worktrees that are done."
+      echo "- Checkouts of this repository that pin another release under the same marketplace, $market, and move the copy again when a session starts there: $others. Bring their branches up to date with the base branch, or remove the worktrees that are done."
     fi
   fi
 fi

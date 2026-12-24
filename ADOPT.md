@@ -15,7 +15,7 @@ branch, delivered as a draft pull request — and wait for their go-ahead.
   A new project with no code yet is fine: `/adopt` has a mode for it.
 - **Already adopted?** If the first line of `AGENTS.md` — or of `CLAUDE.md`, before v2.0.0 — is a
   `Skeleton source:` stamp, the framework is already here.
-  When `.claude/settings.json` enables `adf@aplyca`, a developer joining the project has
+  When `.claude/settings.json` enables `adf@aplyca-v<…>` or `adf@aplyca`, a developer joining the project has
   nothing to install: they start a new session and accept the prompt to trust the folder. Ask
   whether they want an upgrade instead; if so, follow steps 2 and 3 with `/upgrade` in place of
   `/adopt`.
@@ -25,15 +25,20 @@ branch, delivered as a draft pull request — and wait for their go-ahead.
 
 ## 2. Install the plugin for this project only
 
-Skip this step when `.claude/settings.json` already enables `adf@aplyca`, or `aplyca-adf@aplyca`, its
-name before v2.0.0. Otherwise find the newest release, the first tag
+Skip this step when `.claude/settings.json` already enables `adf@aplyca-v<…>`, `adf@aplyca`, or
+`aplyca-adf@aplyca`, its name before v2.0.0. Otherwise find the newest release, the first tag
 `git ls-remote --tags --refs --sort=-v:refname https://github.com/aplyca/AgenticDevelopmentFramework 'v*'`
 prints, and run, from the project's root, with that tag in place of `<tag>`:
 
 ```bash
 claude plugin marketplace add aplyca/AgenticDevelopmentFramework#<tag> --scope project
-claude plugin install adf@aplyca --scope project
+claude plugin install adf@<marketplace> --scope project
 ```
+
+`<marketplace>` is the name the first command prints: each release is its own marketplace,
+`aplyca-v2-15-0` for v2.15.0
+([decision 0117](docs/decisions/0117-each-release-is-its-own-marketplace.md)). Never a bare `adf`:
+Claude Code takes whichever marketplace on the machine lists it.
 
 Always at the tag, the release `/adopt` pins: Claude Code keeps one copy of the marketplace per
 machine, at the ref it was first added with. Added without one, it follows the default branch,
@@ -54,7 +59,7 @@ The plugin's skills load when a session starts, so this session doesn't have `/a
 - **Hand over:** tell the developer to start a new session in the project and run
   `/adf:adopt` (`/adf:upgrade` for an adopted project; `/aplyca-adf:upgrade` in one adopted before
   v2.0.0, whose settings still enable `aplyca-adf@aplyca` — it renames the plugin as it upgrades).
-- **Continue here:** find the marketplace's folder — the `installLocation` of `aplyca` in
+- **Continue here:** find the marketplace's folder — the `installLocation` of that marketplace in
   `claude plugin marketplace list --json` — then read
   `plugins/adf/skills/adopt/SKILL.md` (or `upgrade/SKILL.md`) inside it and follow it step
   by step. It is the same procedure `/adopt` runs.

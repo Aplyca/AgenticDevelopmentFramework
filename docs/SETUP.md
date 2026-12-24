@@ -10,7 +10,7 @@ Code session, or with these commands:
 cd your-project
 tag=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/aplyca/AgenticDevelopmentFramework 'v*' | head -1 | cut -d/ -f3)
 claude plugin marketplace add "aplyca/AgenticDevelopmentFramework#$tag" --scope project
-claude plugin install adf@aplyca --scope project
+claude plugin install "adf@aplyca-${tag//./-}" --scope project
 # then, in the repository:  /adf:adopt
 ```
 
@@ -18,6 +18,10 @@ The marketplace is added at the newest release, the one the project will pin: Cl
 copy of it per machine, at the ref it was first added with, and a copy added without one follows the
 default branch, unreleased changes included, after the pin too
 ([decision 0091](decisions/0091-the-install-adds-the-marketplace-at-the-newest-release.md)).
+Each release is its own marketplace, named for its tag — `aplyca-v2-15-0` for v2.15.0 — so projects
+on one machine that pin different releases don't share one copy
+([decision 0117](decisions/0117-each-release-is-its-own-marketplace.md)): the third line derives the
+name from the tag. Never install a bare `adf`, which takes whichever marketplace lists it.
 `--scope project` turns the plugin on in this project only, through its committed
 `.claude/settings.json` — teammates get it once they trust the folder, and every worktree of a hub project gets it. Without
 `--scope`, Claude Code installs it for every project on your machine. To try it alone first, use
@@ -97,14 +101,14 @@ The second line adds the module's skills, which its plugin carries — `parallel
 `docker`'s `/dev-env`, `e2e`'s `/e2e`, `unit`'s `/unit`, `time-tracking`'s `/track-time`, `end-user-docs`' `/end-user-docs` — and does nothing for a module without any. Each module's `MODULE.md` says what to customize. See [`modules/README.md`](../modules/README.md).
 
 **Connecting a tracker or a service** — Jira, Linear, GitLab, Supabase, Vercel, Contentful — is a job
-for the `adf-connect` plugin, not a module. Turn it on with `"adf-connect@aplyca": true` in
+for the `adf-connect` plugin, not a module. Turn it on with `"adf-connect@aplyca-v<X-Y-Z>": true` in
 `enabledPlugins`, then run `/adf-connect:connect <service>`. It writes the project's `.mcp.json` entry
 with safe defaults (read-only, never production, no credentials committed) and pre-approves only the
 tools that read ([decision 0023](decisions/0023-plugins-by-concern.md)).
 
 Turning a plugin on is a one-line change to the committed settings: make it on a work branch
 (`/adf:dispatch` with the parallel-agents module) and merge it by pull request.
-`claude plugin install <plugin>@aplyca --scope project` isn't the way to turn one on: for a plugin
+`claude plugin install <plugin>@aplyca-v<X-Y-Z> --scope project` isn't the way to turn one on: for a plugin
 the settings don't enable, it writes the `enabledPlugins` entry itself and can rewrite the whole
 `.claude/settings.json` in the checkout where you ran it. Run it only once the settings already
 enable the plugin.
@@ -198,7 +202,7 @@ Fill the first line of `AGENTS.md`, the stamp:
 
 `<vX.Y.Z>` is the release you copied from, and `<SHA>` its commit: `/adf:upgrade` diffs against it
 later ([decision 0017](decisions/0017-semantic-versioning.md)). With the plugin, pin the same release
-in `.claude/settings.json` — `"ref": "v<X.Y.Z>"` on the `aplyca` marketplace — so the plugin's copies of
+in `.claude/settings.json` — `"ref": "v<X.Y.Z>"` on the release's marketplace, `aplyca-v<X-Y-Z>` — so the plugin's copies of
 the skills match your committed ones.
 
 ```bash
@@ -235,29 +239,32 @@ v1.0.0 or later; its entry in [`CHANGELOG.md`](../CHANGELOG.md) says what it bri
    `python3 <framework>/scripts/link-reference-docs.py . --packaged v<X.Y.Z>`.
 2. **Wire the plugin, not the hooks** (step 5). Drop the `hooks` block from `.claude/settings.json`,
    since the plugin wires the same hooks, pin the marketplace to the release, and add the read rule to
-   `permissions.allow`:
+   `permissions.allow`. The marketplace is the release's own, `aplyca-v<X-Y-Z>` — the tag with its
+   dots as hyphens, `aplyca-v2-15-0` for v2.15.0, the `name` in the framework's
+   `.claude-plugin/marketplace.json` at that tag — in all three places
+   ([decision 0117](decisions/0117-each-release-is-its-own-marketplace.md)):
 
    ```json
    {
      "extraKnownMarketplaces": {
-       "aplyca": {
+       "aplyca-v<X-Y-Z>": {
          "source": { "source": "github", "repo": "aplyca/AgenticDevelopmentFramework", "ref": "v<X.Y.Z>" },
          "autoUpdate": true
        }
      },
-     "enabledPlugins": { "adf@aplyca": true },
-     "permissions": { "allow": ["Read(~/.claude/plugins/cache/aplyca/adf/**)"] }
+     "enabledPlugins": { "adf@aplyca-v<X-Y-Z>": true },
+     "permissions": { "allow": ["Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf/**)"] }
    }
    ```
 
    With a module whose skills `adf-dev` carries, turn that on beside `adf`, with its own read
-   rule: `"adf-dev@aplyca": true` in `enabledPlugins` and
-   `Read(~/.claude/plugins/cache/aplyca/adf-dev/**)` in `permissions.allow`.
+   rule: `"adf-dev@aplyca-v<X-Y-Z>": true` in `enabledPlugins` and
+   `Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf-dev/**)` in `permissions.allow`.
 
    `"autoUpdate": true` lets Claude Code refresh the marketplace and its installed plugins in the
-   background after a session starts. It refreshes at the ref the machine registered the
-   marketplace with, so a pin that later moves reaches each machine through the commands
-   `/adf:upgrade` gives ([UPGRADING.md § On each machine](./UPGRADING.md#on-each-machine-after-the-merge)).
+   background after a session starts. A release's tag doesn't move, so it changes nothing for a
+   release pin; a pin that moves reaches each machine through the commands `/adf:upgrade` gives
+   ([UPGRADING.md § On each machine](./UPGRADING.md#on-each-machine-after-the-merge)).
 
    The hooks read `.claude/hooks/config.sh` from the project, so step 5's settings apply unchanged.
    The read rule lets the plugin's skills and agents open its reference docs: Claude Code asks before
@@ -287,26 +294,25 @@ v1.0.0 or later; its entry in [`CHANGELOG.md`](../CHANGELOG.md) says what it bri
 
 **Verify** as below, with two differences. Pipe the hook samples to the plugin's scripts, with the
 project and the plugin named: `CLAUDE_PROJECT_DIR="$PWD" CLAUDE_PLUGIN_ROOT=<marketplace folder>/plugins/adf <marketplace folder>/plugins/adf/hooks/guard-git.sh`,
-where the marketplace folder is the `installLocation` of `aplyca` in
+where the marketplace folder is the `installLocation` of `aplyca-v<X-Y-Z>` in
 `claude plugin marketplace list --json`. And in a new session, `/adf:triage` is offered — and, with
 the parallel-agents module, `adf-worktree-ls` lists the main checkout.
 
-Each teammate gets the plugin, and the read rule, once they trust the folder — unless their copy of
-the `aplyca` marketplace is older than the project's release; the README's
-[joining note](../README.md#install-in-a-project) has the commands for that. A machine nobody opens a
+Each teammate gets the plugin, and the read rule, once they trust the folder; if it doesn't
+download, the README's [joining note](../README.md#install-in-a-project) has the commands. A machine nobody opens a
 session on — CI — installs it first, from the repository's folder; a headless run (`claude -p`) never
 trusts the folder, so pass the read rule with `--allowedTools` if it uses the plugin's skills:
 
 ```bash
 claude plugin marketplace add aplyca/AgenticDevelopmentFramework#v<X.Y.Z> --scope project
-claude plugin install adf@aplyca --scope project
-claude -p "<the task>" --allowedTools "Read(~/.claude/plugins/cache/aplyca/adf/**)"
+claude plugin install adf@aplyca-v<X-Y-Z> --scope project
+claude -p "<the task>" --allowedTools "Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/adf/**)"
 ```
 
 A job that uses `adf-dev`'s skills installs that plugin too, and passes its read rule:
 
 ```bash
-claude plugin install adf-dev@aplyca --scope project
+claude plugin install adf-dev@aplyca-v<X-Y-Z> --scope project
 ```
 
 ## Verify
@@ -339,12 +345,16 @@ claude plugin update adf-dev@aplyca      # when the project turns it on
 claude plugin update adf-connect@aplyca  # when the project turns it on
 ```
 
-After the upgrade merges, each teammate's machine still has the marketplace at its old ref:
-Claude Code registers it once per machine, and neither `claude plugin update` nor `"autoUpdate": true`
-follows a pin that moved. A plugin the upgrade turned on may not be on their machine yet either —
-`/plugin` lists it under Errors as enabled but not installed. `/adf:upgrade`'s report gives the
-commands for each machine: add the marketplace at the new pin, install or update each plugin,
-restore the settings file they rewrite, and check the versions, then `/reload-plugins`
+An unpinned project was adopted before v1.0.0, so its marketplace is `aplyca`, the one name before
+[decision 0117](decisions/0117-each-release-is-its-own-marketplace.md); the upgrade pins it and
+moves it to the release's own.
+
+After the upgrade merges, each teammate's machine doesn't have the new release's marketplace yet:
+the upgrade moved the settings to it, and Claude Code registers a marketplace only when it's added.
+`/plugin` may list the plugins under Errors as enabled but not installed. `/adf:upgrade`'s report
+gives the commands for each machine: add the new release's marketplace at its tag, install each
+plugin under its name, uninstall the old release's for this checkout, restore the settings file they
+rewrite, and check the versions, then `/reload-plugins`
 ([UPGRADING.md § On each machine](./UPGRADING.md#on-each-machine-after-the-merge)).
 
 By hand, or to cherry-pick one change: [UPGRADING.md](./UPGRADING.md). Read each release's

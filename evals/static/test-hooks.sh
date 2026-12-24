@@ -605,12 +605,16 @@ fi
 # Decision 0116: a packaged session whose plugins come from another release than the project's pin says
 # so, with the commands that bring the machine back, and names the checkouts that pin another release.
 mkdir -p "$PKG_ROOT/.claude-plugin" && printf '{"name":"adf","version":"2.13.1"}\n' > "$PKG_ROOT/.claude-plugin/plugin.json"
-pin_settings() { # pin_settings <dir> <ref>
-    printf '{"extraKnownMarketplaces":{"aplyca":{"source":{"source":"github","repo":"aplyca/AgenticDevelopmentFramework","ref":"%s"},"autoUpdate":true}},"enabledPlugins":{"adf@aplyca":true,"adf-dev@aplyca":true,"adf-connect@aplyca":false}}\n' "$2" > "$1/.claude/settings.json"
+pin_settings() { # pin_settings <dir> <ref> [<marketplace>, default aplyca]
+    local m="${3:-aplyca}"
+    printf '{"extraKnownMarketplaces":{"other":{"source":{"source":"github","repo":"example/tools"}},"%s":{"source":{"source":"github","repo":"aplyca/AgenticDevelopmentFramework","ref":"%s"},"autoUpdate":true}},"enabledPlugins":{"adf@%s":true,"adf-dev@%s":true,"adf-connect@%s":false,"tool@other":true}}\n' "$m" "$2" "$m" "$m" "$m" > "$1/.claude/settings.json"
 }
-check_pin() { # check_pin <description> <must match, or "" for no pin line> [<must match too>]
+check_pin() { # check_pin <description> <must match, or "" for no pin line> [<must match too>] [<must not match>]
     local out; out="$(pkg_context)"
-    if { [ -z "$2" ] && ! echo "$out" | grep -q "pins v"; } ||
+    if [ -n "${4:-}" ] && echo "$out" | grep -q -F -- "$4"; then
+        FAIL=$((FAIL+1)); echo "✘ session-context.sh: $1"; echo "$out" | sed 's/^/    /'; return
+    fi
+    if { [ -z "$2" ] && ! echo "$out" | grep -q "pins v\|come from the marketplace"; } ||
        { [ -n "$2" ] && echo "$out" | grep -q -F -- "$2" && { [ -z "${3:-}" ] || echo "$out" | grep -q -F -- "$3"; }; }; then
         PASS=$((PASS+1)); echo "✓ session-context.sh: $1"
     else
@@ -637,7 +641,44 @@ git -C "$PROJ" -c user.email=t@e -c user.name=t commit -q --allow-empty -m one
 git -C "$PROJ" worktree add -q -b feat/old-pin "$WORK/old-pin"
 mkdir -p "$WORK/old-pin/.claude" && pin_settings "$WORK/old-pin" v2.10.0
 check_pin "a checkout that pins another release is named" "$WORK/old-pin (v2.10.0)"
+check_pin "under aplyca, the report points at a marketplace of the project's own release (0117)" \
+    "  For good: an upgrade to a release with decision 0117 gives this project a marketplace of its own release"
+# Decision 0117: each release is its own marketplace, aplyca-v<X-Y-Z>.
+pin_settings "$PROJ" v2.13.1 aplyca-v2-13-1
+check_pin "a release's own marketplace at its pin: no pin line (0117)" ""
+pin_settings "$PROJ" v2.12.0 aplyca-v2-12-0
+mkdir -p "$WORK/same-name" && git -C "$PROJ" worktree add -q -b feat/same-name "$WORK/same-name" && mkdir -p "$WORK/same-name/.claude"
+pin_settings "$WORK/same-name" v2.10.0 aplyca-v2-12-0
+check_pin "a release's marketplace at another ref: says so, with its own name in the commands (0117)" \
+    "this machine registered the marketplace aplyca-v2-12-0 at another ref" \
+    "  claude plugin update <plugin>   # each one: adf@aplyca-v2-12-0 adf-dev@aplyca-v2-12-0" \
+    "For good:"
+check_pin "only a checkout under the same marketplace is named: it alone moves this copy (0117)" \
+    "$WORK/same-name (v2.10.0)" "under the same marketplace, aplyca-v2-12-0" "$WORK/old-pin (v2.10.0)"
+git -C "$PROJ" worktree remove --force "$WORK/same-name"
 git -C "$PROJ" worktree remove --force "$WORK/old-pin"
+# A copy from another release's marketplace — a user- or local-scope install — runs beside the project's.
+STRAY_ROOT="$WORK/home/.claude/plugins/cache/aplyca-v2-12-0/adf/2.12.0"
+mkdir -p "$STRAY_ROOT/.claude-plugin" && cp -R "$PKG_ROOT/hooks" "$STRAY_ROOT/hooks"
+printf '{"name":"adf","version":"2.12.0"}\n' > "$STRAY_ROOT/.claude-plugin/plugin.json"
+pin_settings "$PROJ" v2.13.1 aplyca-v2-13-1
+stray=$(printf '{"cwd":"%s","hook_event_name":"SessionStart"}' "$PROJ" | CLAUDE_PROJECT_DIR="$PROJ" CLAUDE_PLUGIN_ROOT="$STRAY_ROOT" "$STRAY_ROOT/hooks/session-context.sh")
+if echo "$stray" | grep -q -F -- "- These adf plugins, 2.12.0, come from the marketplace aplyca-v2-12-0, not from this checkout's aplyca-v2-13-1 (v2.13.1)" &&
+   echo "$stray" | grep -q -F -- "  claude plugin uninstall <plugin>@aplyca-v2-12-0 --scope user" &&
+   echo "$stray" | grep -q -F -- "  claude plugin install adf@aplyca-v2-13-1 --scope project" &&
+   ! echo "$stray" | grep -q "pins v"; then
+    PASS=$((PASS+1)); echo "✓ session-context.sh: a copy from another release's marketplace says so, with the commands that remove it (0117)"
+else
+    FAIL=$((FAIL+1)); echo "✘ session-context.sh: a copy from another release's marketplace"; echo "$stray" | sed 's/^/    /'
+fi
+pin_settings "$PROJ" v2.12.0 aplyca-v2-12-0
+own=$(printf '{"cwd":"%s","hook_event_name":"SessionStart"}' "$PROJ" | CLAUDE_PROJECT_DIR="$PROJ" CLAUDE_PLUGIN_ROOT="$STRAY_ROOT" "$STRAY_ROOT/hooks/session-context.sh" | grep -c "come from the marketplace\|pins v")
+if [ "$own" = 0 ]; then
+    PASS=$((PASS+1)); echo "✓ session-context.sh: the project's own copy, in its marketplace's cache folder, says nothing (0117)"
+else
+    FAIL=$((FAIL+1)); echo "✘ session-context.sh: the project's own copy printed a line"
+fi
+pin_settings "$PROJ" v2.12.0
 committed_pin=$(printf '{"cwd":"%s","hook_event_name":"SessionStart"}' "$PROJ" | CLAUDE_PROJECT_DIR="$PROJ" "$H/session-context.sh" | grep -c "pins v")
 if [ "$committed_pin" = 0 ]; then
     PASS=$((PASS+1)); echo "✓ session-context.sh: a committed install's copy says nothing about the pin"

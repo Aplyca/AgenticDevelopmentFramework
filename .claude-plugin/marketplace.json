@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "aplyca",
+  "name": "aplyca-v2-14-0",
   "description": "Aplyca's agentic development tooling — the Agentic Development Framework's plugins: adf for the process, adf-dev for development, and adf-connect for trackers and services",
   "owner": {
     "name": "Aplyca",

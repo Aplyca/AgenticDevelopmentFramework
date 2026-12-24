@@ -1,6 +1,6 @@
 # 0116: A packaged session says when its plugins come from another release than its pin
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0117](0117-each-release-is-its-own-marketplace.md) — each release is its own marketplace; the hook finds the project's by its name, lists only the checkouts under the same name, and names a copy from another release's marketplace
 - **Date:** 2026-12-12
 
 ## Context

@@ -115,9 +115,10 @@ Needs you → Connections lists the services `/adf-connect:connect` knows that `
   docs, or the tracker. Say which evidence you found.
 - **Also in the catalog:** offer only those with that evidence.
 
-For each one chosen, turn on `"adf-connect@aplyca": true` in `enabledPlugins` if it's off, and add
-`/adf-connect:connect <service>` to the follow-ups. The upgrade itself never adds a server to
-`.mcp.json`: the follow-up agrees on the scope and the sign-in after the merge.
+For each one chosen, turn on `"adf-connect@aplyca-v<X-Y-Z>": true` — the new release's marketplace —
+in `enabledPlugins` if it's off, and add `/adf-connect:connect <service>` to the follow-ups. The
+upgrade itself never adds a server to `.mcp.json`: the follow-up agrees on the scope and the sign-in
+after the merge.
 
 **If the developer chooses `parallel-agents`,** do the whole upgrade in a worktree of its own, created
 with plain git since the module's script isn't there yet:
@@ -145,8 +146,9 @@ what goes and what comes back in each direction, and **Record the switch** — a
 same pull request, which amends PDR-0001.
 
 **Check where the plugin is turned on.** The upgrade's pull request must leave
-`"enabledPlugins": {"adf@aplyca": true}`, with its `aplyca` entry in
-`extraKnownMarketplaces`, committed in `.claude/settings.json`:
+`"enabledPlugins": {"adf@aplyca-v<X-Y-Z>": true}`, with its `aplyca-v<X-Y-Z>` entry in
+`extraKnownMarketplaces`, committed in `.claude/settings.json` — the new release's own marketplace,
+which the scripted upgrade renames from the old one with the pin (decision 0117):
 
 - **Already committed:** nothing to do.
 - **Uncommitted, left by the install:** commit it with this upgrade — in the worktree, for a hub.
@@ -178,7 +180,7 @@ project's `Makefile` and mode files for a task that follows or waits for input (
    `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` exported: the hooks use `set -u`); the stamp on `AGENTS.md`'s first line and no `CLAUDE.md`; skill frontmatter
    uses hyphenated keys only. Re-run the target's lint and tests if config files changed. Each newly
    installed module passes its own `<framework-root>/modules/<name>/MODULE.md` § Verify. Packaged, for
-   a module whose skills another plugin carries: `<plugin>@aplyca` is on with its read rule, and
+   a module whose skills another plugin carries: `<plugin>@aplyca-v<X-Y-Z>` is on with its read rule, and
    none of the module's skills is committed.
 2. Commit with a `docs:` or `chore:` prefix, e.g. `chore: upgrade framework skeleton OLD_SHA → NEW_SHA`.
 3. PR body: changelog summary, each file's action with each clean merge's hunk count, migration steps done, customizations
@@ -189,25 +191,26 @@ project's `Makefile` and mode files for a task that follows or waits for input (
    connect), or `- none`.
 4. Push and open the PR **as a draft, only after the user approves** — the standing go-ahead for drafts (`AGENTS.md` § Delivery rules) covers task work, and this pull request changes the rules and guardrails that grant it.
 5. **Give the developer the commands for each machine,** in the report and the PR body. The commit
-   changes settings, not the machines (decision 0090). Claude Code registers the marketplace once per
-   machine, at the ref it was first added with. `marketplace update`, `plugin update`, and
-   `autoUpdate` keep that ref and report the old release as the latest, so each machine adds the
-   marketplace again at the new pin. A plugin this upgrade turned on (`adf-dev`, `adf-connect`) may not
-   be installed anywhere yet, and the session that ran the upgrade still runs the old release. From
-   the project's folder, after the merge — `install` only for a plugin the merged settings turn on,
-   since for one they don't, it writes `.claude/settings.json` itself:
+   changes settings, not the machines (decision 0090). Claude Code registers a marketplace once per
+   machine, under the name its manifest gives, and each release is its own marketplace,
+   `aplyca-v<X-Y-Z>` (decision 0117). So each machine adds the new release's marketplace at its tag,
+   and installs each plugin the merged settings turn on under that name: a new name is a new plugin,
+   with nothing to update. The session that ran the upgrade still runs the old release. From the
+   project's folder, after the merge — `install` only for a plugin the merged settings turn on, since
+   for one they don't, it writes `.claude/settings.json` itself:
 
    ```bash
    claude plugin marketplace add aplyca/AgenticDevelopmentFramework#v<X.Y.Z> --scope project   # the marketplace's source in the settings, at the new pin
-   claude plugin install <plugin>@aplyca --scope project   # each plugin this upgrade turned on
-   claude plugin update <plugin>@aplyca                    # each plugin already on: adf, and adf-dev or adf-connect
-   git restore .claude/settings.json                       # the commands above rewrite it: keep the merged file
-   claude plugin list                                      # each plugin shows Version: <X.Y.Z>
+   claude plugin install <plugin>@aplyca-v<X-Y-Z> --scope project    # each plugin the merged settings turn on
+   claude plugin uninstall <plugin>@<old name> --scope project       # each one under the old release's name: this checkout's copy only
+   git restore .claude/settings.json                                 # the commands above rewrite it: keep the merged file
+   claude plugin list                                                # each plugin shows Version: <X.Y.Z>
    ```
 
    Then `/reload-plugins` in an open session, or a new session. Never `marketplace remove` to re-add:
    it uninstalls the plugins and rewrites the committed settings. A pin that didn't move (an
-   unreleased head) needs only `claude plugin marketplace update aplyca` in place of the add.
+   unreleased head) keeps its name, and needs only `claude plugin marketplace update <name>` in place
+   of the add, and `claude plugin update` for each plugin already on.
 
 ## The manual procedure
 

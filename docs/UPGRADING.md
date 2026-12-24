@@ -183,44 +183,58 @@ A project below v2.0.0, or a release before the script, follows the procedure be
 
 The upgrade moves the pin in the project's settings, not the plugins on each machine
 ([decision 0090](decisions/0090-each-machine-re-adds-the-marketplace-at-the-pin.md)). Claude Code
-registers the `aplyca` marketplace once per machine, at the ref it was first added with.
-`claude plugin marketplace update`, `claude plugin update`, and `"autoUpdate": true` all refresh
-that ref, so they keep the old release and report it as the latest. Adding the marketplace again at the new
-pin re-points the registration, and leaves the plugins installed. From the project's folder, once
-the upgrade merges:
+registers a marketplace once per machine, under the name its manifest gives, at the ref it was first
+added with. Each release is its own marketplace, `aplyca-v<X-Y-Z>` — the tag with its dots as
+hyphens, `aplyca-v2-15-0` for v2.15.0 — and the upgrade renames the project's settings to the new
+release's: the marketplace's key, each `<plugin>@…` in `enabledPlugins`, and each read rule
+([decision 0117](decisions/0117-each-release-is-its-own-marketplace.md)). So each machine adds the
+new release's marketplace at its tag and installs each plugin under its name: a new name is a new
+plugin, with nothing to update. From the project's folder, once the upgrade merges:
 
 ```bash
 claude plugin marketplace add aplyca/AgenticDevelopmentFramework#v<X.Y.Z> --scope project   # the pin the upgrade moved to
-claude plugin install <plugin>@aplyca --scope project   # each plugin the upgrade turned on
-claude plugin update <plugin>@aplyca                    # each plugin already on: adf, and adf-dev or adf-connect
-git restore .claude/settings.json                       # the commands above rewrite it: keep the merged file
-claude plugin list                                      # each plugin shows Version: <X.Y.Z>
+claude plugin install <plugin>@aplyca-v<X-Y-Z> --scope project    # each plugin the merged settings turn on
+claude plugin uninstall <plugin>@<old name> --scope project       # each one under the old release's name: this checkout's copy only
+git restore .claude/settings.json                                 # the commands above rewrite it: keep the merged file
+claude plugin list                                                # each plugin shows Version: <X.Y.Z>
 ```
 
 Then `/reload-plugins` in an open session, or start a new one. The upgrade's report lists these
-commands with the release and the plugins filled in. A project whose marketplace comes from a fork
-adds it by the source in its settings: the `repo`, or the `url` of a `git` source.
+commands with the release, the names, and the plugins filled in. A project whose marketplace comes
+from a fork adds it by the source in its settings: the `repo`, or the `url` of a `git` source. The
+uninstall drops this checkout's record of the old release, and only that one: a worktree that still
+pins it keeps its own. An upgrade to an unreleased commit keeps the pin and the name, and refreshes
+instead: `claude plugin marketplace update <name>`, then `claude plugin update` for each plugin.
 
 - **Always pass `--scope project`.** Without it, the add also declares the marketplace in your user
   settings, at that ref. To drop a declaration left that way, first `cd` into a project whose
-  `.claude/settings.json` declares `aplyca`. Run anywhere else, the remove finds no other
+  `.claude/settings.json` declares that marketplace. Run anywhere else, the remove finds no other
   declaration and uninstalls every plugin from the marketplace, in every project. The guard runs it
-  only where the project declares it:
+  only where the project declares it — here for `aplyca`, the name before decision 0117; put a
+  release's name in both places for one of those:
 
   ```bash
   grep -q '"aplyca"' .claude/settings.json && claude plugin marketplace remove aplyca --scope user
   ```
 
-  If the plugins were uninstalled anyway, run the commands above from each project's folder, with
-  `claude plugin install` in place of `update`.
-- **Don't remove the marketplace to re-add it.** `claude plugin marketplace remove aplyca` without
+  If the plugins were uninstalled anyway, run the commands above from each project's folder.
+- **Don't remove the marketplace to re-add it.** `claude plugin marketplace remove <name>` without
   `--scope` uninstalls every plugin from it, and rewrites the project's committed settings.
-- **One registration per machine.** A machine with two projects pinned to different releases follows
-  whichever one ran the add last ([decision 0016](decisions/0016-packaged-install.md)), and a session
-  that starts in a checkout with another pin can move it too. The session-context hook says when the
-  plugins running differ from the checkout's pin, gives these commands, and names the checkouts of
-  the repository that pin another release: a feature branch cut before an upgrade keeps the old pin
-  until it's brought up to date ([decision 0116](decisions/0116-a-session-says-when-its-plugins-arent-the-pin.md)).
+- **One registration per marketplace, per machine.** Each release is its own marketplace, so a project
+  runs the release it pins whatever the machine's other projects and worktrees pin
+  ([decision 0117](decisions/0117-each-release-is-its-own-marketplace.md)). A project still on
+  `aplyca`, the one name before that decision, shares it with every other project on it: the machine
+  follows whichever one ran the add last ([decision 0016](decisions/0016-packaged-install.md)), and a
+  session that starts in a checkout with another pin can move it too. The session-context hook says
+  when the plugins running differ from the checkout's pin, gives these commands, and names the
+  checkouts of the repository that pin another release under the same name
+  ([decision 0116](decisions/0116-a-session-says-when-its-plugins-arent-the-pin.md)). It also names a
+  copy from another release's marketplace — a user- or local-scope install — which runs beside the
+  project's, every hook twice.
+- **A release nobody on the machine pins any more** keeps its clone and cache, about 8 MB. Once no
+  checkout on the machine names it, drop it from a folder whose settings don't:
+  `claude plugin marketplace remove aplyca-v<X-Y-Z>`. It uninstalls every plugin from that
+  marketplace, in every project.
 
 ## Upgrade procedure
 
@@ -452,7 +466,7 @@ plugin, pinned to a release tag in `.claude/settings.json`. Upgrading it means t
   (never adding a `hooks` block), `config.sh`, the rules, the docs, and the modules — and skip every
   path the plugin carries.
 - **Turn on the plugin that carries an installed module's skills** when it isn't `adf`
-  ([decision 0023](decisions/0023-plugins-by-concern.md)) — `adf-dev` for `docker`, `e2e`, and `unit`: `"adf-dev@aplyca": true` in
+  ([decision 0023](decisions/0023-plugins-by-concern.md)) — `adf-dev` for `docker`, `e2e`, and `unit`: `"adf-dev@aplyca-v<X-Y-Z>": true` in
   `enabledPlugins`, its read rule, and no committed copy of the module's skills. The same pin covers
   it.
 

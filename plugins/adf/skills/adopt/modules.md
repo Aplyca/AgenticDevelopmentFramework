@@ -20,8 +20,9 @@ then merge by hand each of the module's files that already existed; `clickup` by
 first.
 
 **Turn on the plugin that carries a module** in a packaged install when it isn't `adf` — its
-`module.json` names it (§ Modules and plugins): `"<plugin>@aplyca": true` in `enabledPlugins` and
-`Read(~/.claude/plugins/cache/aplyca/<plugin>/**)` in `permissions.allow`, once however many of its
+`module.json` names it (§ Modules and plugins): `"<plugin>@aplyca-v<X-Y-Z>": true` in `enabledPlugins` and
+`Read(~/.claude/plugins/cache/aplyca-v<X-Y-Z>/<plugin>/**)` in `permissions.allow`, under the pinned
+release's marketplace (SKILL.md Step 1), once however many of its
 modules the project has; and leave out the scripts it carries as commands — for `parallel-agents`,
 every file in `ops/agent/` but `worktree.conf`, the project's settings. A committed install writes
 the skills with `build-committed.py` (Step 3) and leaves that plugin off.

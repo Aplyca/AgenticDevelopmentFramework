@@ -9,14 +9,16 @@ v2.0.0 (decision 0023). When the new release is v2.0.0 or later and the project 
 one, rename it in this upgrade — everywhere the project names it:
 
 - **`enabledPlugins`:** `adf@aplyca` replaces the old key. Claude Code may already have rewritten it,
-  from the marketplace's `renames` map, as an uncommitted change: commit that.
-- **The read rule:** `Read(~/.claude/plugins/cache/aplyca/adf/**)` replaces the old folder's rule.
+  from the marketplace's `renames` map, as an uncommitted change: commit that. The manual
+  procedure's pin then renames `aplyca` to the new release's marketplace (decision 0117).
+- **The read rule:** `Read(~/.claude/plugins/cache/aplyca/adf/**)` replaces the old folder's rule, and
+  takes the new release's marketplace with the pin.
 - **The names people type:** `/aplyca-adf:triage` becomes `/adf:triage` and `@aplyca-adf:code-reviewer`
   becomes `@adf:code-reviewer` — in the names note, `DEV-SETUP.md`'s key commands, and any
   other doc of the project's that names them (search for `aplyca-adf:`).
 
-Give the developer the commands for each machine after the merge: `/plugin install adf@aplyca` once
-in a session (a marketplace from GitHub doesn't fetch a renamed plugin on its own), then
+Give the developer the commands for each machine after the merge: those `SKILL.md` § Verify and
+deliver (item 5) gives, which install `adf` under the new release's marketplace, then
 `claude plugin uninstall aplyca-adf@aplyca --scope project`. Until the change merges, teammates still
 on the old name have the old `/upgrade`.
 

@@ -39,18 +39,18 @@ Most of what's here was proven in real client projects first — some built on t
 **Joining a project that already uses it?** Usually there's nothing to install. Open the project in
 Claude Code and accept the prompt to trust the folder: its committed `.claude/settings.json` turns
 the plugin on, at the release the project pins. If typing `/adf:` then offers nothing, the plugin
-didn't download. That happens on a machine whose copy of the `aplyca` marketplace is older than the
-project's release: Claude Code keeps one copy for every project, at the release it was first added
-with, and refreshing it doesn't move it. From the project's folder, add it again at the project's
-release, the `"ref"` in `.claude/settings.json`, and install each plugin the project turns on, then
-start a new session:
+didn't download. From the project's folder, add the marketplace at the project's release, the
+`"ref"` in `.claude/settings.json`, and install each plugin the project turns on under the
+marketplace's name there — `aplyca-v<X-Y-Z>`, the release's own, or `aplyca` in a project pinned
+before [decision 0117](docs/decisions/0117-each-release-is-its-own-marketplace.md) — then start a
+new session:
 
 ```bash
 cd your-project
 claude plugin marketplace add aplyca/AgenticDevelopmentFramework#v<X.Y.Z> --scope project
-claude plugin install adf@aplyca --scope project
-claude plugin install adf-dev@aplyca --scope project      # only if the settings already turn it on
-claude plugin install adf-connect@aplyca --scope project  # only if the settings already turn it on
+claude plugin install adf@aplyca-v<X-Y-Z> --scope project
+claude plugin install adf-dev@aplyca-v<X-Y-Z> --scope project      # only if the settings already turn it on
+claude plugin install adf-connect@aplyca-v<X-Y-Z> --scope project  # only if the settings already turn it on
 git restore .claude/settings.json
 ```
 
@@ -84,7 +84,7 @@ any code exists. Step by step:
    at user scope.
 
    1. Check that this folder is the root of a git repository. If .claude/settings.json already enables
-      adf@aplyca, or aplyca-adf@aplyca (its name before v2.0.0), there is nothing to install: tell me
+      adf@aplyca-v<…>, adf@aplyca, or aplyca-adf@aplyca (its name before v2.0.0), there is nothing to install: tell me
       to start a new session here and accept the prompt to trust the folder, which turns the plugin
       on, then to run /adf:upgrade — /aplyca-adf:upgrade under the old name, which renames it — and
       stop.
@@ -95,10 +95,12 @@ any code exists. Step by step:
       git ls-remote --tags --refs --sort=-v:refname https://github.com/aplyca/AgenticDevelopmentFramework 'v*'
       Then, from this folder, run, with that tag in place of <tag>:
       claude plugin marketplace add aplyca/AgenticDevelopmentFramework#<tag> --scope project
-      claude plugin install adf@aplyca --scope project
+      claude plugin install adf@<marketplace> --scope project
+      with the marketplace's name the first command printed in place of <marketplace>: each release
+      is its own, aplyca-v2-15-0 for v2.15.0, and a bare adf takes whichever marketplace lists it.
       Never add it without the tag: this machine's copy of the marketplace stays at the ref it was
       first added with, and with none, it follows the default branch and its unreleased changes.
-   4. Show me the diff of .claude/settings.json: it should add only the aplyca marketplace, with
+   4. Show me the diff of .claude/settings.json: it should add only that marketplace, with
       "ref": "<tag>", and the plugin. Don't commit it — /adopt or /upgrade puts it in its pull
       request.
    5. If claude plugin list also shows the plugin at user scope, tell me, with the commands that remove
@@ -113,13 +115,16 @@ any code exists. Step by step:
    cd your-project
    tag=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/aplyca/AgenticDevelopmentFramework 'v*' | head -1 | cut -d/ -f3)
    claude plugin marketplace add "aplyca/AgenticDevelopmentFramework#$tag" --scope project
-   claude plugin install adf@aplyca --scope project
+   claude plugin install "adf@aplyca-${tag//./-}" --scope project
    ```
 
    The first line finds the newest release, which `/adf:adopt` pins. The marketplace is added at it
    because Claude Code keeps one copy of it per machine, at the ref it was first added with: added
    without one, it follows the default branch, unreleased changes included, and the pin doesn't
    move it ([decision 0091](docs/decisions/0091-the-install-adds-the-marketplace-at-the-newest-release.md)).
+   Each release is its own marketplace, named for its tag — `aplyca-v2-15-0` for v2.15.0 — so
+   projects on one machine that pin different releases don't share one copy
+   ([decision 0117](docs/decisions/0117-each-release-is-its-own-marketplace.md)).
    The commands write to the project's `.claude/settings.json` and nowhere else: the plugin is on in
    this project only, and teammates get it once they trust the folder. Without `--scope`,
    Claude Code installs at `user` scope — on in every project on your machine — so always pass it. To
