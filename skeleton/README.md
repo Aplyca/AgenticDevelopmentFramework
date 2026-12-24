@@ -54,8 +54,6 @@ agents working under the same rules as people:
    its **lane**: fast (a precise change — its test first, seen failing, then the edit, commit),
    careful (the same in a risk area, plus its checklist, with the risky part named in the pull request), or full (something to
    decide — the steps below).
-   In Claude Code it also names the model: Sonnet for work with a clear spec and a way to check it,
-   Opus for the full lane's spec and plan (`.claude/rules/claude-code.md` § Lanes).
 2. **Spec folder** (full lane) — `specs/NNN-<slug>/`: requirements from every role (`spec.md`), the
    plan and its change surface (`plan.md`), and commit-sized tasks (`tasks.md`).
 3. **Approval gate** — scope, change surface, and assumptions are signed off before implementation.

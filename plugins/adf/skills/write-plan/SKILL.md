@@ -103,12 +103,11 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
      change alters what the followers were told — what they'll get, or what they were asked to try;
      otherwise say in a line that none posts.
    - **What follows** — on approval you run on, with no stop but for a decision, through the docs
-     and the implementation to a pull request ready for review. When the session is on Opus and
+     and the implementation to a pull request ready for review. When
      dozens of calls will follow, offer the optional cost step, taken before approving: *"To run the rest cheaper, first `/compact Keep the lane, the spec folder
      specs/<NNN>-<slug>/ awaiting approval at the gate, its decisions and open questions, and the
-     next steps: /adf:write-docs, then /adf:implement`, and pick Sonnet (`/model sonnet`, or the
-     model menu in the desktop app); then approve."* When the compaction can't pay back — a task or
-     two, or a planning conversation that's still short — name only the model.
+     next steps: /adf:write-docs, then /adf:implement`; then approve."* When the compaction can't pay back — a task or
+     two, or a planning conversation that's still short — leave the offer out.
    - End with: *"No implementation code until you approve. Reply with changes, or approve."*
 
 10. **Wait.** Fold every change the developer asks for into the files — and into the planned update's
@@ -128,12 +127,8 @@ cheaper but checks the wrong thing — the change surface isn't known until the 
     the spec's usage guide — then `/adf:implement`, which runs on through `/adf:open-pr` to a pull
     request ready for review. Don't wait for a command, a compaction, or a model switch: the approval
     was the developer's one stop, and the committed folder carries the detail.
-    - **The model.** These phases fit `sonnet`: an approved plan with named tests is a clear spec
-      with a way to check the result. When the session is on Opus, dozens of calls follow, and the
-      developer didn't choose Opus for the whole task: in the desktop app, set Sonnet yourself
-      (`set_session_model` on `self`) and say so in a line. Where the app refuses, and in a terminal
-      or another tool, keep the current model, say so in one line, and go on — never stop for it. A
-      switch re-reads the conversation once, uncached, so skip it with a task or two left.
+    - **The model.** Keep the session's: it's the developer's choice, so don't switch it or suggest a
+      switch.
     - **The conversation.** No manual compaction: Claude Code compacts it on its own when it grows,
       and the folder, the ticks in `tasks.md`, and the commits carry the task through. A developer
       who wanted the cheaper run took the gate's optional step before approving (step 9).
@@ -159,7 +154,7 @@ outside the table, is recorded in `plan.md` and the pull request, and work goes 
 | "I'll keep the assumptions in mind" | An assumption that isn't written down can't be checked at the gate — it becomes an invented requirement. |
 | "The developer approved the spec earlier, so the plan is approved too" | The gate approves scope **and** change surface together. Spec-level agreement isn't sign-off on the files. |
 | "This change request is small — I'll reuse the old plan" | Add the CR's own plan and tasks to the folder; the delta is what gets approved. |
-| "Approved — I'll stop so the developer can compact and switch the model" | The approval was the one stop. Switch the model yourself where the client allows it, otherwise keep it; Claude Code compacts the conversation on its own. Go on to the next phase. |
+| "Approved — I'll stop so the developer can compact and switch the model" | The approval was the one stop. The session keeps its model; Claude Code compacts the conversation on its own. Go on to the next phase. |
 
 ## Red flags (stop and reassess)
 

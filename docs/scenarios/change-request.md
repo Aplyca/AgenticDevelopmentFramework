@@ -47,7 +47,7 @@ but the wording is given, it touches one component and its test, and no trigger 
 ```
 Fast lane — the email field's label reads "Your email" instead of "Email address"; done when the form
 shows it and the label test asserts it; files: NewsletterForm.client.tsx, NewsletterForm.test.tsx,
-specs/007-newsletter-signup/spec.md (light CR 3); model: sonnet.
+specs/007-newsletter-signup/spec.md (light CR 3).
 ```
 
 `spec.md` gains, in the same commit as the change (`feat: label the newsletter email field "Your
@@ -172,7 +172,6 @@ Triage — Newsletter signup: show the chosen topics after signing up (https://t
 - Deliverable: change
 - Kind: change request on specs/007-newsletter-signup/ — CR 1 recorded a generic success message as the requester's decision
 - Lane: full — the copy's home and the empty case are open (source: triggers)
-- Model: opus for the spec and plan; sonnet after the gate, in this session
 - Environment: needed later, for the TDD loop — not for planning
 - Spec folder: amend specs/007-newsletter-signup/ as CR 2
 - Open questions: 1) Is the lead-in ("You'll hear about:") editable in Contentful like the rest of the copy?

@@ -60,7 +60,6 @@ Triage — Newsletter signup on article pages (https://tracker.example.com/t/MKT
 - Kind: new feature — no spec folder mentions newsletters or MKT-412; no branch or open PR touches it
 - Lane: full — a new feature with plenty to decide: failure behavior, rate limiting, personal data
   (source: triggers)
-- Model: opus for the spec and plan; sonnet after the gate, in this session
 - Environment: not yet — the spec and the plan only read code; tests start with /implement
 - Open questions (for /write-spec's clarification round): 1) An address already on the list — its
   own message? 2) Mailchimp down — what does the reader see? 3) Contentful down — hide the form?
@@ -280,7 +279,7 @@ is only known once the plan exists. The agent stops and shows:
 > > Thanks!
 >
 > **What follows.** On approval I go straight on to the docs and the implementation. To run them
-> cheaper, first compact and pick Sonnet (the two commands below), then approve.
+> cheaper, first compact (the command below), then approve.
 >
 > No implementation code until you approve. Reply with changes, or approve.
 
@@ -319,20 +318,17 @@ git commit -m "spec: approve newsletter-signup scope and plan"
 The `spec:` commit records intent **and** the approved change surface. Every later diff is reviewed
 against it.
 
-The rest runs in this same session, in the same turn: the approval was Sam's one stop. Planning
-needed Opus; an approved plan with named tests is work for Sonnet, and the committed folder now
-carries what the long planning conversation held. The agent can't compact itself, so its gate
-message offered Sam an optional step before approving, to run the rest cheaper — the two commands
-it named:
+The rest runs in this same session, in the same turn: the approval was Sam's one stop. The
+committed folder now carries what the long planning conversation held. The agent can't compact
+itself, so its gate message offered Sam an optional step before approving, to run the rest cheaper —
+the command it named:
 
 ```
 /compact Keep the lane, the spec folder specs/007-newsletter-signup/ awaiting approval at the gate, its decisions and open questions, and the next steps: /write-docs, then /implement
-/model sonnet
 ```
 
-Sam took it, then approved. Had Sam simply approved, the agent would have switched to Sonnet itself
-where the app allows it, or kept its model and said so, and gone on either way; Claude Code compacts
-the conversation on its own when it grows. Step 5 starts at once.
+Sam took it, then approved. Had Sam simply approved, the agent would have gone on just the same:
+Claude Code compacts the conversation on its own when it grows. Step 5 starts at once.
 
 ---
 

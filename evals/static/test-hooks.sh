@@ -258,7 +258,7 @@ title_check() { # title_check <description> <got> <want>
     if [ "$2" = "$3" ]; then PASS=$((PASS+1)); echo "✓ session-title.sh: $1"; else FAIL=$((FAIL+1)); echo "✘ session-title.sh: $1 (got '$2', want '$3')"; fi
 }
 said full $'Read the task and its comments.\n\n**Triage — Newsletter signup: double opt-in ([CU-86a1](https://app.clickup.com/t/86a1))**\n- Deliverable: change\n- Lane: full'
-said fast 'Fast lane — make the "Company" field optional on the signup form; done when an empty value submits; files: SignupForm.tsx; model: sonnet.'
+said fast 'Fast lane — make the "Company" field optional on the signup form; done when an empty value submits; files: SignupForm.tsx.'
 said none 'Reading the task first. Triage-first is a hook; the format is `Triage — <task title> (<link>)`.'
 title_check "names the session after the triage's task title, without its link" "$(named n1 full)" "Newsletter signup: double opt-in"
 title_check "once per session: a later prompt leaves the title alone" "$(named n1 full)" ""

@@ -308,9 +308,8 @@ try:
 except ValueError as error:
     print(f"invalid JSON: {error}")
     sys.exit(0)
-model = settings.get("model", "")
-if model not in ("haiku", "sonnet", "opus", "fable") and not model.startswith("claude-"):
-    problems.append(f"model '{model}' is not an alias or full model ID")
+if "model" in settings:
+    problems.append("it sets a model, which is the developer's choice (0123)")
 for event, entries in settings.get("hooks", {}).items():
     for entry in entries:
         if "command" in entry or not isinstance(entry.get("hooks"), list):
@@ -393,7 +392,7 @@ print("\n".join(problems) if problems else "OK")
 PY
 )
     if [ "$report" = "OK" ]; then
-        pass "settings.json: valid JSON, alias model, nested hooks pointing at executable scripts, git, gh, and glab allowed broadly, with what must still prompt asked by name — merging, reviews, release and secret writes, auth, API writes, tags — and their reads running"
+        pass "settings.json: valid JSON, no model, nested hooks pointing at executable scripts, git, gh, and glab allowed broadly, with what must still prompt asked by name — merging, reviews, release and secret writes, auth, API writes, tags — and their reads running"
     else
         fail "settings.json: structural problems" "$(printf '%s' "$report" | tr '\n' ';')"
     fi
@@ -877,7 +876,10 @@ check_practices() {
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" '^5\. \*\*Ask once' || missing+=("/wrap-up: one yes for the whole close-up (0036)")
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" "unless the developer's own word ended the task" || missing+=("/wrap-up: the developer's own word closes up a merged task with nothing left or to choose (0055)")
     file_contains "$SKILLS_DIR/open-pr/sync.md" '^# Sync — bring the base branch in' || missing+=("/open-pr: the sync procedure lives in the skill (0055)")
-    file_contains "$SKILLS_DIR/triage/SKILL.md" "fit the session's model and effort to the lane" || missing+=("/triage: fits the session's model and effort to the lane (0055)")
+    file_contains "$SKILLS_DIR/triage/SKILL.md" "fit the session's effort to the lane" || missing+=("/triage: fits the session's effort to the lane (0055, 0123)")
+    for file in "$REPO_ROOT"/plugins/adf/skills/*/*.md "$REPO_ROOT"/plugins/adf/hooks/*.sh "$SKELETON/AGENTS.md" "$SKELETON/README.md" "$SKELETON"/.claude/rules/*.md; do
+        ! grep -vE '^model: ' "$file" | grep -qiE 'set_session_model|/model (sonnet|opus|haiku|fable)|`(sonnet|opus|fable)`|model: *(<?sonnet|<?opus|<?fable)' || missing+=("${file#"$REPO_ROOT"/}: names or switches the session's model, the developer's choice (0123)")
+    done
     for name in context-audit spec-drift; do
         frontmatter "$SKILLS_DIR/$name/SKILL.md" | grep -q '^context: fork$' || missing+=("/$name: runs in a forked subagent (0055)")
     done
@@ -906,15 +908,15 @@ check_practices() {
     file_contains "$SKILLS_DIR/wrap-up/SKILL.md" 'the follow-ups start before it' || missing+=("/wrap-up: starts the follow-ups before the worktree is removed (0061)")
     file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'Never start another' || missing+=("/write-plan: the phases after the gate stay in this session (0062)")
     file_contains "$SKILLS_DIR/write-plan/SKILL.md" "Don't wait for a command, a compaction, or a model" || missing+=("/write-plan: goes on after the approval, with no stop for a compaction or a model switch (0097)")
-    file_contains "$SKILLS_DIR/write-plan/SKILL.md" '/compact Keep the lane, the spec folder' || missing+=("/write-plan: the gate offers the compaction and the switch before approving (0097)")
+    file_contains "$SKILLS_DIR/write-plan/SKILL.md" '/compact Keep the lane, the spec folder' || missing+=("/write-plan: the gate offers the compaction before approving (0097)")
     ! file_contains "$SKILLS_DIR/implement/SKILL.md" 'send this command again' || missing+=("/implement: never stops for a model switch (0097)")
     file_contains "$SKILLS_DIR/implement/SKILL.md" 'One run, from the approval to a pull request ready for review' || missing+=("/implement: the approval authorizes the run to a ready pull request, with no check-ins (0097)")
     file_contains "$SKELETON/AGENTS.md" 'the approval authorizes steps 4–7' || missing+=("AGENTS.md: the approval gate authorizes the rest of the full lane (0097)")
     file_contains "$SKILLS_DIR/open-pr/SKILL.md" 'go on to ready with no stop but for a decision' || missing+=("/open-pr: the end of the run the approval authorized (0097)")
     python3 -c 'import json,sys; sys.exit("autoCompactWindow" in json.load(open(sys.argv[1])))' "$SETTINGS" || missing+=("settings.json: sets no autoCompactWindow, so the developer's /autocompact holds (0104)")
-    file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'When the compaction can.t pay back' || missing+=("/write-plan: offers only the model switch when the compaction can't pay back (0062, 0097)")
+    file_contains "$SKILLS_DIR/write-plan/SKILL.md" 'When the compaction can.t pay back' || missing+=("/write-plan: leaves the compaction out when it can't pay back (0062, 0097, 0123)")
     file_contains "$REPO_ROOT/plugins/adf/docs/COST-MODEL.md" '^\*\*A phase never moves to another session\*\*' || missing+=("COST-MODEL.md: a phase never moves to another session (0062)")
-    file_contains "$SKILLS_DIR/triage/SKILL.md" 'refuses a session.s change to itself' || missing+=("/triage: names the switch where the desktop app refuses it (0062)")
+    file_contains "$SKILLS_DIR/triage/SKILL.md" 'refuses a session.s change to itself' || missing+=("/triage: names the effort menu where the desktop app refuses the change (0062)")
     for file in "$REPO_ROOT"/plugins/adf/skills/*/SKILL.md "$REPO_ROOT"/plugins/adf/docs/*.md "$SKELETON/AGENTS.md" "$SKELETON/.claude/rules/claude-code.md" "$REPO_ROOT/README.md"; do
         ! grep -qiE 'fresh `?sonnet`? session|fresh session (on|after|from)' "$file" || missing+=("${file#"$REPO_ROOT"/}: no fresh session for a task's next phase (0062)")
     done

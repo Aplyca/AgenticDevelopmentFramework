@@ -56,8 +56,8 @@ it fail, and go on to the fix.
    Prefer a debugger or a REPL; otherwise log at the boundary that separates two hypotheses, each
    line tagged with one prefix (`[DEBUG-7f3a]`) so a single search removes them all. For a
    performance problem, measure a baseline first, then bisect. When two hypotheses have been
-   disproven, or the bug involves concurrency, caching, or distributed state, suggest `opus` (and a
-   higher effort) for the rest of the diagnosis — `sonnet` is the right default before that.
+   disproven, or the bug involves concurrency, caching, or distributed state, suggest a
+   higher effort for the rest of the diagnosis.
 
 7. **Name the root cause** — the first point where behavior diverges from intent: a line, a
    condition, a state. Not the error message (a symptom) and not a downstream failure (a
