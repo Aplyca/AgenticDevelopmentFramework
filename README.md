@@ -181,11 +181,12 @@ Updates are deliberate: `/adf:upgrade` moves a project from one release to the n
 pull request and keeps its customizations. Read the **Upgrade impact** of each release in
 [CHANGELOG.md](CHANGELOG.md) first. From v1.0.0, releases follow semantic versioning ([decision
 0017](docs/decisions/0017-semantic-versioning.md)), so a major release asks something of your team.
-The latest, **v2.14.0** (2026-12-23), is a minor release: `/adf:review` checks correctness with Claude
-Code's `/code-review` in every lane; `/adf:debug` is now `/adf:diagnose`; `/adf:orchestrate`,
-`/adf:cost-report`, and the Cursor rules are gone; the ticket's review update waits for the
-developer's review; and the unit module can test components in a real browser. **v2.13.1**
-(2026-12-02), a patch release: `/adf:upgrade` asks about permission changes once, in its first round.
+The latest, **v2.15.0** (2026-12-24), is a minor release: the rules state outcomes and leave the method
+to the model; a merge brings the session back, with no hook on each prompt; the session's model is the
+developer's choice; `/adf:triage` checks what a task says; `@adf:spec-writer` and `@adf:test-runner` are
+gone; and `/adf-connect:connect` knows Google Analytics and Sentry. **v2.14.0** (2026-12-23), a minor
+release: `/adf:review` checks correctness with Claude Code's `/code-review` in every lane; `/adf:debug`
+is now `/adf:diagnose`; and `/adf:orchestrate`, `/adf:cost-report`, and the Cursor rules are gone.
 This README describes `main`: what has landed since the latest release is under **Unreleased** in the
 changelog, and reaches projects with the next one.
 
