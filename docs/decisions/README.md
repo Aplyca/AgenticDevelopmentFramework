@@ -59,7 +59,7 @@ projects.
 | [0045](0045-agent-local-check-opens-the-draft.md) | The agent's own local check opens the draft, and the developer tests after it, locally and on the preview | accepted; amended by 0047, 0070, 0071, 0072 |
 | [0046](0046-a-scripted-upgrade-from-the-new-release.md) | An upgrade runs a script from the new release, and the developer approves only what needs a person | accepted |
 | [0047](0047-sessions-move-to-done.md) | Sessions move to done: each turn ends with what's next, fewer stops, and a close-up for every ending | accepted; amended by 0049, 0070, 0072, 0081, 0110 |
-| [0048](0048-end-user-docs-in-the-doc-tool.md) | End-user docs live in the doc tool end users read, drafted before the code and published once it ships (end-user-docs module) | accepted; scope clarified in 0059; amended by 0064, 0121 |
+| [0048](0048-end-user-docs-in-the-doc-tool.md) | End-user docs live in the doc tool end users read, drafted before the code and published once it ships (end-user-docs module) | accepted; scope clarified in 0059; amended by 0064, 0121, 0122 |
 | [0049](0049-every-lane-pushes-without-asking.md) | Every lane commits, pushes, and opens its draft without asking — a standing go-ahead | accepted; amended by 0070 |
 | [0050](0050-spec-records-name-roles-and-contracts.md) | Spec folders name roles, a change request can ride the open pull request, and a split feature shares one written contract | accepted; refined by 0054 |
 | [0051](0051-agent-owned-sections-of-the-pull-request.md) | The agent owns marked sections of its pull request's description and refreshes them from the record | accepted; amended by 0055 |
@@ -131,6 +131,7 @@ projects.
 | [0119](0119-a-modules-always-loaded-rule-ships-with-the-module.md) | A rule only a module's projects need ships with the module: the docker module carries `.claude/rules/docker.md` (`make run`, the configured mode), out of `claude-code.md`; `AGENTS.md` loses text its pointers already give | accepted |
 | [0120](0120-the-frameworks-rule-wins-a-conflict-case-by-case.md) | When a project rule conflicts with a framework rule, `/adf:upgrade` and `/adf:adopt` apply the framework's by default and evaluate each case: it applies, both hold once narrowed, or the project's stays for a reason that holds today; a constitution principle is amended in its own pull request | accepted |
 | [0121](0121-a-task-delivered-in-parts.md) | A task delivered in parts lists them in each part's spec (`parts:`), tells its followers as each part goes live, and is delivered with the last one; an end-user page is published once every part it describes is live | accepted |
+| [0122](0122-where-end-user-pages-live-is-settled-first.md) | Where end-user pages live is settled when the `end-user-docs` module is added: a guide is a page of the doc its readers already use, a draft goes where the team chose, and a new doc is created only when the developer names it | accepted |
 
 Changes that follow from these records are listed, with their upgrade impact, in
 [`CHANGELOG.md`](../../CHANGELOG.md).

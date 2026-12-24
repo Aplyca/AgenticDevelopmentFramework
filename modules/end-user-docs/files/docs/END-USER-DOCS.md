@@ -7,8 +7,7 @@ guides in a doc tool they have access to, not in the repository. `/end-user-docs
 user guides, editorial guides (create, edit, publish content), and administrative guides (manage
 users, settings, configuration), for the features that change what they see or do:
 
-- **Draft** — before implementation, docs first: the page goes to the drafts location, which end
-  users can't see.
+- **Draft** — before implementation, docs first: the page goes to the drafts location.
 - **Update** — when the build changes what a draft says.
 - **Publish** — after the feature ships: the final page goes to the end-user doc, and the draft is
   retired.
@@ -19,13 +18,15 @@ feature needs. Nothing else.
 
 ## Settings
 
-<!-- CUSTOMIZE: fill these in. -->
+<!-- CUSTOMIZE: fill these in when the module is added, before the first draft: `/end-user-docs
+     settings` lists the docs the team already has and asks for the end-user doc and the drafts. -->
 
 - **Doc tool:** [ClickUp Docs — or Confluence, Notion, …]
-- **End-user doc:** [the doc end users read — its link and ID, e.g. `https://app.clickup.com/<workspace>/v/dc/<doc-id>`]
-- **Drafts:** [where a draft lives until its feature ships, hidden from end users — e.g. a private
-  ClickUp Doc "User guide — drafts" in the same space, which end users aren't shared on. Its pages
-  mirror the end-user doc's structure]
+- **End-user doc:** [the doc end users already read — its link and ID, e.g. `https://app.clickup.com/<workspace>/v/dc/<doc-id>`. Each guide is a page or subpage of it, never a doc of its own]
+- **Drafts:** [where a draft lives until its feature ships — a private doc end users aren't shared on,
+  with its link and ID, e.g. a ClickUp Doc "User guide — drafts" in the same space, whose pages mirror
+  the end-user doc's structure; or `in the end-user doc`, as `[Draft]` pages, when the team accepts
+  that its readers see them]
 - **Read and write:** [the tool's read and write tools — with ClickUp: `clickup_list_document_pages`
   and `clickup_get_document_pages` read, under the `clickup` module's allowlist;
   `clickup_create_document_page` and `clickup_update_document_page` write, and prompt]
