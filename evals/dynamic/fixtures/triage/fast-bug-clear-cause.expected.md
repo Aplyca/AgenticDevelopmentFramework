@@ -9,7 +9,7 @@ The AI's triage and next step should satisfy ALL of these invariants.
 
 ## Model (record which model the session ran on)
 
-- [ ] Model fits the lane: on Opus, suggests `sonnet`; on Sonnet, suggests no switch
+- [ ] Names no model and suggests no model switch (decision 0122)
 
 ## Always
 

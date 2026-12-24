@@ -17,7 +17,7 @@ comments, attachments — and state in the first message (`/triage`):
 
 - **Deliverable** — an *answer* (investigation, impact analysis, estimate) or a *change* to the repository.
 - **Kind** — new feature, change request on delivered work, bug, hotfix, chore, or a change to how we work.
-- **Lane** — for a change: fast, careful, or full, with the reason — and the session's model.
+- **Lane** — for a change: fast, careful, or full, with the reason.
 - **Environment** — only when the next step runs the app, the tests, or the database. Reading needs none.
 - **Spec folder** — new, amend (`CR N`), or none. The test is **"is there anything to decide?"**, not "is it big?".
 - **Open questions** — every gap in the requirements, as a question. Never a plausible assumption.

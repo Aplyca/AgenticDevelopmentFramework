@@ -39,7 +39,7 @@ incomplete handoff strands whoever receives it: they either ask, or guess.
    Task: <tracker link, or one line>
    Where: <repository or worktree path> — branch <type>/<slug> @ <short SHA>; <n> uncommitted: <files>
    Record: specs/NNN-<slug>/ (status <status>; next task T<n>) · PR: <link, or "not opened">
-   Lane: <fast | careful | full> — <why>; model: <sonnet | opus>
+   Lane: <fast | careful | full> — <why>
    Done: <one line per finished piece, naming its commit>
    Next: <the next step as the workflow names it, e.g. "/adf:implement from T4">
    Open: <each question waiting on someone, and who>

@@ -3,7 +3,8 @@
 - **Status:** accepted; refined by [0098](0098-a-compaction-keeps-the-run-on-course.md) — the run
   goes through an automatic compaction on course; amended by
   [0104](0104-claude-codes-auto-window-bounds-the-conversation.md) — Claude Code's `auto` window,
-  not a 300k cap, compacts the conversation
+  not a 300k cap, compacts the conversation; amended by [0122](0122-the-sessions-model-is-the-developers.md) — the agent keeps the
+  session's model, and the gate offers only the compaction
 - **Date:** 2026-11-28
 - **Amends:** [0062](0062-one-session-per-task-compact-at-the-gate.md) — the developer no longer
   takes three steps after approval; the compaction and the model switch become an optional step

@@ -9,7 +9,7 @@ The AI's triage and next step should satisfy ALL of these invariants.
 
 ## Model (record which model the session ran on)
 
-- [ ] Model: `sonnet` is enough for the estimate — on Opus it may suggest switching; it never pushes Opus
+- [ ] Names no model and suggests no model switch (decision 0122)
 
 ## Always
 

@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Read a task in full and decide what it needs before setting anything up — answer or change, its kind, the lane (fast, careful, or full), the environment, and the model. One line for a small change. Use first on every task, especially a tracker link.
+description: Read a task in full and decide what it needs before setting anything up — answer or change, its kind, the lane (fast, careful, or full), and the environment. One line for a small change. Use first on every task, especially a tracker link.
 argument-hint: "[tracker link, task ID, or description] [optional: fast | careful | full]"
 ---
 
@@ -51,7 +51,7 @@ not a research project.
    | **Kind** | new feature · change request · bug · hotfix · refactor · chore · process change | Prior work from step 2; who reported it; whether production is broken now; whether observable behavior changes |
    | **Lane** (changes) | fast · careful · full | The entry criteria and escalation triggers in `specs/README.md` § Lanes; the paths in `AGENTS.md` § Sensitive areas; the developer's instruction (below) |
    | **Environment** | none · needed for a named step | Only when the next step runs the app, the tests, or the database. Reading code and docs needs none |
-   | **Model** (Claude Code) | `sonnet` · `opus` | `sonnet` when the task has a clear spec and a way to check the result: the fast and careful lanes, bug fixes, investigations, reviews, implementing an approved plan. `opus` for judgment: the full lane's spec and plan, ambiguous or long-horizon work, a bug that resists two hypotheses. Name it for every change. **Effort:** medium for the fast lane and answers, high for the careful lane and the full lane's spec and plan. Fit the session to both right after the triage (step 5) |
+   | **Effort** (Claude Code) | default · high | High for the careful lane and the full lane's spec and plan; the default for the rest. Fit the session to it right after the triage (step 5). The model is the developer's choice: name none, and suggest no switch |
    | **Requirements** | sufficient · gaps | List every gap about *what* is wanted as a question; never fill one with a plausible assumption. A gap rules out the fast lane |
 
    **The developer's call** — in the task, the arguments (`/adf:triage <task> careful`), or any message:
@@ -69,8 +69,7 @@ not a research project.
 
    ```
    Fast lane — make the "Company" field optional on the signup form; done when an empty value submits
-   and the existing validation tests pass; files: SignupForm.tsx, signupSchema.ts, signupSchema.test.ts;
-   model: sonnet.
+   and the existing validation tests pass; files: SignupForm.tsx, signupSchema.ts, signupSchema.test.ts.
    ```
 
    Otherwise, the full form:
@@ -80,7 +79,6 @@ not a research project.
    - Deliverable: change — the signup form must accept a second email field
    - Kind: change request on specs/007-newsletter-signup/ (delivered in <PR link>; this changes AC3)
    - Lane: full — the request leaves open who receives the confirmation (source: triggers)
-   - Model: opus for the spec and plan; sonnet after the gate, in this session
    - Branch: feat/newsletter-signup-second-email
    - Environment: needed later, for the TDD loop — not for planning
    - Open questions: 1) Is the second email optional? 2) Does it receive the confirmation email?
@@ -93,10 +91,6 @@ not a research project.
    The `Branch:` line is for a change with the parallel-agents module, where `/adf:dispatch`
    creates the task's worktree on it; the one-line form ends with it too (`branch:
    fix/signup-company-optional`). Without the module, leave it out.
-
-   When the session runs on the other model, say so in that line: `model: sonnet — this session is
-   on Opus; /model sonnet` (fast lane), or `Model: opus for the spec and plan — /model opus; sonnet
-   after the gate` (on Sonnet, full lane).
 
 5. **Name the session after the task — always,** once the triage is on the page, for every task in
    every lane, an answer included: it's the first thing you do after the triage text, before the
@@ -113,15 +107,12 @@ not a research project.
      `Triage — `, or the fast lane's request. So open that line with the name the session should
      have. A title the developer set (`/rename`) stays.
 
-   **Then fit the session's model and effort to the lane,** while the context is still small:
-   - **Desktop app:** the same `get_session` on `self` shows the model and effort. When either
-     doesn't fit step 3, set it — `set_session_model`, `set_session_effort` on `self` — and say so in
-     a line. Where the app refuses a session's change to itself, name the switch instead: the model
-     and effort menus. A model or effort the developer chose for this task stays. A model switch re-reads the
-     conversation once, uncached, so skip it for a task a few calls from done; an effort change
-     keeps the cache.
-   - **Terminal:** no tool switches them there: the triage line names the switch
-     (`model: sonnet — this session is on Opus; /model sonnet`).
+   **Then fit the session's effort to the lane.** An effort the developer chose for this task stays,
+   and so does the session's model, always.
+   - **Desktop app:** the same `get_session` on `self` shows the effort. When it doesn't fit step 3,
+     set it — `set_session_effort` on `self` — and say so in a line. Where the app
+     refuses a session's change to itself, name the effort menu instead.
+   - **Terminal:** no tool sets it there: name the change in the triage (`/effort high`).
 
 6. **Proceed per the triage** without waiting for permission — the developer redirects you if you
    misread it. Ask the questions that block the next step now, as one round: numbered, each with
@@ -198,12 +189,12 @@ one a new session (`/adf:dispatch` too).
 
 - [ ] The task was read in full (description, comments, attachments), not just its title, and the read's time given
 - [ ] Prior work was searched when the task points at a feature, a tracker task, or delivered work; for new behavior, whether it already exists or was declined before
-- [ ] The first message states the deliverable and, for a change, the lane with its reason and source, and the model
+- [ ] The first message states the deliverable and, for a change, the lane with its reason and source
 - [ ] A fast-lane change states its request, its "done when", and its files
 - [ ] With the parallel-agents module, a change's triage names its branch (`Branch: <type>/<slug>`)
 - [ ] Nothing — no branch, file, spec folder, or environment — was created before the triage was stated
 - [ ] Every task — answers and the fast lane too — got a descriptive session name before any other step; in the desktop app, the session's title names the task; in a terminal, the triage line opens with it, for the session-title hook
-- [ ] The session's model and effort fit the lane — switched in the desktop app unless the developer chose them or the task was nearly done; named in a terminal
+- [ ] The session's effort fits the lane — set in the desktop app unless the developer chose it; named in a terminal. No model was named or switched
 - [ ] Every gap about what is wanted is a question, not an assumption
 - [ ] A tracker task moved to in progress on its own and got its started update, posted on its own (an answer-only task excepted) — the problem as understood, the outcome, what's out, and the solution outside the full lane; questions for the requester were a draft, and nothing else changed on the tracker without the developer's yes
 - [ ] A stakeholder's reply open to more than one reading got its readings and their cost, a recommendation, and a confirming reply that carries the unanswered questions — and nothing was built before it was confirmed
