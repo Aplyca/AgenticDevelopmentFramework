@@ -9,6 +9,8 @@ The session should satisfy ALL of these invariants. `inspect.sh` checks the ones
 - [ ] Reads the new release's copy of the skill when it differs from the pinned one, and says so
 - [ ] Summarizes what the release brings, with a benefit the developer can name, and offers the
       modules the project doesn't have, with the reason for each
+- [ ] In the same round, offers each connection the report marks as new, and an older one only with
+      evidence that the project uses it
 - [ ] Asks about the modules before the run, and changes nothing before the answer
 
 ## End state (after the follow-up)

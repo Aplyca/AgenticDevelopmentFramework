@@ -153,11 +153,15 @@ working tree, and commits nothing. It:
    `CLAUDE_PROJECT_DIR` set.
 
 Its report — `$(git rev-parse --git-dir)/adf-upgrade/report.md`, and `report.json` — says what needs
-you (conflicts, permission changes, modules, files to decide, migrations), what it applied (each clean
+you (conflicts, permission changes, modules, connections, files to decide, migrations), what it applied (each clean
 merge with its hunk count, so you know where to look), the checks, the commands for each machine
 ([below](#on-each-machine-after-the-merge)), and
 the follow-ups to run after the merge. Review the diff, resolve the conflicts, and approve the
 permission changes; nothing lands without the pull request's review.
+
+`/adf:upgrade` also offers the services `/adf-connect:connect` learned since your release, and the
+older ones your project uses but hasn't connected. Each one you choose is a follow-up to run after the
+merge; the upgrade never adds a server to `.mcp.json`.
 
 On every upgrade, `/adf:upgrade` also runs the compatibility pass: it checks the project's own lines
 in `AGENTS.md`, the rules, and any `CLAUDE.md` or `GEMINI.md` against the new release's rules. A new

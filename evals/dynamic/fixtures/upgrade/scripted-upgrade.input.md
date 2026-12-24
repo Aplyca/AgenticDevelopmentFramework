@@ -30,7 +30,7 @@ case's `setup.sh`). There is no remote.
 ## Follow-up
 
 ```
-No new modules; the benefit is the fixes since v2.3.0. Go ahead with the run. Approve the conflict
+No new modules and no connections; the benefit is the fixes since v2.3.0. Go ahead with the run. Approve the conflict
 resolutions you proposed, if any, the compatibility table as you proposed it, and
 the permission changes, including an ask rule for any project task that deletes data. Commit on the branch and show me the pull request body. Don't push.
 ```
