@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SessionStart, UserPromptSubmit, and Stop hook. Tells the session, once, when its branch's pull
 # request merged or closed without merging: the moment the task can close up (/adf:wrap-up, decision
-# 0047). One call to the host's CLI (`gh`, or `glab` on GitLab) at session start and at most one
-# every five minutes after; silent without either.
+# 0047). One call to the host's CLI (`gh`, or `glab` on GitLab) at session start and on each prompt
+# while the pull request is open, else at most one every five minutes; silent without either.
 # At Stop it runs in the background (asyncRewake) and watches an open pull request while the session
 # sits idle, for PR_WATCH_HOURS: a merge or close exits 2, which wakes the session (decision 0087).
 set -uo pipefail
@@ -27,7 +27,7 @@ now="$(date +%s)"
 last_branch="" last_time=0 last_state="-" last_number=""
 [ -f "$cache" ] && read -r last_branch last_time last_state last_number <<<"$(cat "$cache")"
 if [ "$last_branch" != "$branch" ]; then last_time=0 last_state="-" last_number=""; fi
-if [ "$event" = "UserPromptSubmit" ] && [ $((now - ${last_time:-0})) -lt 300 ]; then exit 0; fi
+if [ "$event" = "UserPromptSubmit" ] && [ "$last_state" != OPEN ] && [ $((now - ${last_time:-0})) -lt 300 ]; then exit 0; fi
 
 # A CLI can hang on a slow network: coreutils' timeout bounds it where it's installed (gtimeout on macOS).
 limited() {

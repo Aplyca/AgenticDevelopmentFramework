@@ -713,7 +713,11 @@ git -C "$PS" switch -q -c feat/newsletter-signup
 out="$(ps SessionStart "42 OPEN")"
 ps_check "an open pull request is nothing to report" $([ -z "$out" ]; echo $?)
 out="$(ps UserPromptSubmit "42 MERGED")"
-ps_check "asks gh at most every five minutes on a prompt" $([ -z "$out" ]; echo $?)
+ps_check "with an open pull request, every prompt asks: a merge seconds after the last check is noticed" $(echo "$out" | grep -q 'PR #42 .*merged.*wrap-up'; echo $?)
+printf 'feat/newsletter-signup %s -\n' "$(date +%s)" >"$ps_cache"
+: >"$WORK/gh-calls"
+out="$(ps UserPromptSubmit "42 OPEN")"
+ps_check "with no open pull request known, a prompt asks gh at most every five minutes" $([ -z "$out" ] && [ ! -s "$WORK/gh-calls" ]; echo $?)
 printf 'feat/newsletter-signup 0 OPEN 42\n' >"$ps_cache"
 out="$(ps UserPromptSubmit "42 MERGED")"
 ps_check "a merge noticed on a prompt points at the wrap-up" $(echo "$out" | grep -q 'PR #42 .*merged.*wrap-up'; echo $?)

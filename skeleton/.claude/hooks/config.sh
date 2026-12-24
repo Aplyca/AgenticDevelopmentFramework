@@ -51,8 +51,9 @@ APPROVE_STATUS_MOVE=""
 STATUS_MOVE_FIELDS="task_id status"
 
 # A session hears once when its branch's pull request merged (offer /wrap-up) or closed without
-# merging (ask whether the task is dropped). "1" asks gh, or glab on GitLab, at session start and at
-# most every five minutes after, on a work branch only; without either it does nothing. Empty disables.
+# merging (ask whether the task is dropped). "1" asks gh, or glab on GitLab, at session start, on
+# each prompt while the pull request is open, and otherwise at most every five minutes, on a work
+# branch only; without either it does nothing. Empty disables.
 PR_STATE="1"
 # While the session sits idle after a turn, the same hook watches an open pull request in the
 # background and wakes the session when it merges or closes, so the wrap-up is offered without a

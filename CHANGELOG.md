@@ -11,6 +11,21 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **A merge is noticed on the developer's next prompt, however recent the last check.**
+  - **Why:** the `pr-state.sh` hook asked the host at most every five minutes, so a developer who merged
+    and then wrote could get a session that didn't know.
+  - **Now:** while the branch's pull request is open, every prompt asks. With none known, the five
+    minutes stand. This repository's own sessions run the hook too.
+  - **Where:** `plugins/adf/hooks/{pr-state.sh,README.md}`, `skeleton/.claude/hooks/config.sh` (a
+    comment), `docs/ONBOARDING.md`, `docs/decisions/0087-a-merge-wakes-an-idle-session.md`,
+    `.claude/settings.json`, `AGENTS.md`, `evals/static/test-hooks.sh`.
+
+  **Upgrade impact:**
+  - **Overwrite (committed install):** `.claude/hooks/pr-state.sh`. Packaged, it comes with the plugin.
+  - **Merge:** `.claude/hooks/config.sh`, a comment only.
+  - **Behavior on upgrade:** one short call to `gh` or `glab` on each prompt while a pull request is
+    open.
+
 - **`/adf:triage` checks what a task says before building on it.**
   - **Why:** the requirements often sit in a page the task links to, and a procedure written in a task
     was easy to follow even when it was wrong.

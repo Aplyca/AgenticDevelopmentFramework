@@ -45,6 +45,13 @@ waits for the next turn, and a `Notification` hook's never reaches the model.
     not Claude Code's wake. A session closed while its watcher sleeps may leave the watcher running
     until its deadline, depending on how Claude Code ends background hooks.
 
+## Update (2026-12-24)
+
+The prompt check no longer waits five minutes while the last known state is open: a developer who
+merges and then writes got silence when the last check was recent. A prompt now asks each time until
+the pull request merges or closes. With none known, the five minutes stand. The idle wake is still
+untested in a live session.
+
 ## Alternatives considered
 
 - **The desktop app's own pull request monitor.** It exists only in the app, and only for a pull
