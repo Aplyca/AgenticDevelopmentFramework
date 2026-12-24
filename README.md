@@ -459,7 +459,7 @@ skeleton/                 Portable project skeleton — the layer an adopting re
                           infrastructure/, getting-started/
 
 plugins/adf/              The source of the framework's machinery, written by hand: 21 workflow skills,
-                          6 agents, 4 dynamic workflows, 12 guardrail hooks, the reference docs
+                          6 agents, 4 dynamic workflows, 11 guardrail hooks, the reference docs
                           (SPEC-MODEL, COST-MODEL, MEMORY-STRATEGY, MCP-INTEGRATION, PROSE-PATTERNS,
                           PARALLEL-AGENTS),
                           the process modules' skills, the installer (/adf:adopt, :upgrade), and bin/

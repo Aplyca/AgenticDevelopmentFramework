@@ -1,6 +1,6 @@
 # 0087: A merge wakes an idle session
 
-- **Status:** accepted
+- **Status:** superseded by [0125](0125-one-watch-per-pull-request.md)
 - **Date:** 2026-11-16
 - **Amends:** [0047](0047-sessions-move-to-done.md) — when the merge is noticed
 

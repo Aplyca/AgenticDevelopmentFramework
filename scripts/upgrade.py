@@ -905,7 +905,7 @@ class Upgrade:
             return
         plugin_root = os.path.join(FRAMEWORK, "plugins", "adf")
         # The smoke run checks that each hook starts and answers, not what the network says: gh and
-        # glab are stubs that fail at once, so pr-state.sh never reaches the developer's account.
+        # glab are stubs that fail at once, so no hook reaches the developer's account.
         stubs = tempfile.mkdtemp(prefix="adf-upgrade-smoke-")
         for cli in ("gh", "glab"):
             with open(os.path.join(stubs, cli), "w", encoding="utf-8") as f:

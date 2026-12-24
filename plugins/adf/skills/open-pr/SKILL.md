@@ -131,9 +131,8 @@ the run stood, not these steps.
    deploy — `gh pr checks <n> --watch`, run as a background command, never a polling loop; with no
    preview to check, start it right after step 6. Run it even when the host app watches the pull
    request and says not to poll CI, as the Claude desktop app's Auto-fix does: that wakes you for a
-   failing check, never a green one, so only this command's exit brings you back to mark it ready. A
-   failure both wake you for is one fix. Then, once all of these hold, write the review
-   instructions (below) and run `gh pr ready <n>` — no prompt, no question:
+   failing check, never a green one, so only this command's exit wakes you to mark it ready. Then,
+   once all of these hold, write the review instructions (below) and run `gh pr ready <n>` — no prompt, no question:
    - the full gate passed, with no commit that changed app files after it (step 2);
    - every acceptance criterion, or the "done when", worked on a test environment — locally, and on
      the preview when there is one — or, with nothing to run, the full gate passed;
@@ -159,14 +158,16 @@ the run stood, not these steps.
 
    **Then request the reviewers** — the people who decide — from the **Reviewers** line in
    `CONTRIBUTING.md` § Pull requests: `gh pr edit <n> --add-reviewer <name>,<name>`, right after
-   `gh pr ready`, without asking. Usernames, or a GitHub team. Never the author — the developer who
-   runs this session opened it under their own name, and a self-review decides nothing. `CODEOWNERS`:
+   `gh pr ready`, without asking. Never the author — the developer who runs this session opened it under their own name, and a self-review decides nothing. `CODEOWNERS`:
    GitHub requested them when it turned ready, so add no one. `none`, or no line: request no one, and
    the report says so. A draft requests no one.
 
+   **Once it's ready, watch for the merge:** start the one background command in
+   `<this skill's base directory>/merge-watch.md`.
+
    **Once it's ready, stop the local environment you started,** to free this machine's memory and
-   CPU — stop, never down, kill, or remove (decision 0071):
-   end the background commands you started (the dev server), and stop the services with the
+   CPU — stop, never down, kill, or remove:
+   end the background commands you started (the dev server, not the merge watch), and stop the services with the
    project's stop task (`make stop` with the docker module; `AGENTS.md` § Quick reference), so
    `make up` resumes it for the next adjustment. Never `make down`, `make reset`, the worktree's
    `STOP_CMD`, or anything that removes containers, volumes, data, dependencies, or the worktree;
@@ -174,7 +175,7 @@ the run stood, not these steps.
    runs. Kill only a process you started that ignores the stop. An environment that ran before this
    session is the developer's: leave it. A draft keeps its environment running.
 
-9. **Update the tracker task** — a ClickUp task, a GitHub or GitLab issue — once the pull request
+9. **Update the tracker task** once the pull request
    is ready; with none, skip this step. Read `<this skill's base directory>/tracker.md` and follow
    it. In short:
    - **The status:** move the task to the project's review status on your own — no yes needed, and
