@@ -1,6 +1,6 @@
 # 0087: A merge wakes an idle session
 
-- **Status:** accepted
+- **Status:** superseded by [0125](0125-one-watch-per-pull-request.md)
 - **Date:** 2026-11-16
 - **Amends:** [0047](0047-sessions-move-to-done.md) — when the merge is noticed
 
@@ -44,13 +44,6 @@ waits for the next turn, and a `Notification` hook's never reaches the model.
   - **Untested in a live session** when this was written: the evals run the hook with a fake CLI,
     not Claude Code's wake. A session closed while its watcher sleeps may leave the watcher running
     until its deadline, depending on how Claude Code ends background hooks.
-
-## Update (2026-12-24)
-
-The prompt check no longer waits five minutes while the last known state is open: a developer who
-merges and then writes got silence when the last check was recent. A prompt now asks each time until
-the pull request merges or closes. With none known, the five minutes stand. The idle wake is still
-untested in a live session.
 
 ## Alternatives considered
 

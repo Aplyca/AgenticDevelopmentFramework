@@ -11,20 +11,27 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
-- **A merge is noticed on the developer's next prompt, however recent the last check.**
-  - **Why:** the `pr-state.sh` hook asked the host at most every five minutes, so a developer who merged
-    and then wrote could get a session that didn't know.
-  - **Now:** while the branch's pull request is open, every prompt asks. With none known, the five
-    minutes stand. This repository's own sessions run the hook too.
-  - **Where:** `plugins/adf/hooks/{pr-state.sh,README.md}`, `skeleton/.claude/hooks/config.sh` (a
-    comment), `docs/ONBOARDING.md`, `docs/decisions/0087-a-merge-wakes-an-idle-session.md`,
-    `.claude/settings.json`, `AGENTS.md`, `evals/static/test-hooks.sh`.
+- **`/adf:open-pr` watches its pull request for the merge, and the `pr-state.sh` hook goes**
+  ([decision 0125](docs/decisions/0125-one-watch-per-pull-request.md)).
+  - **Why:** the hook ran at every session start, prompt, and reply, with or without a pull request, and
+    could still miss a merge made just after its last check.
+  - **Now:** opening a pull request starts one background command, which asks the host every two minutes
+    and ends at the merge or the close. Its end brings the session back, to `/adf:wrap-up`'s check or to
+    ask whether the task is dropped. Nothing runs on a prompt or a reply.
+  - **Where:** `plugins/adf/skills/open-pr/{SKILL.md,merge-watch.md}` (`merge-watch.md` is new),
+    `plugins/adf/skills/wrap-up/SKILL.md`, `plugins/adf/hooks/{hooks.json,_lib.sh,README.md}`,
+    `plugins/adf/hooks/pr-state.sh` (removed), `skeleton/.claude/{settings.json,hooks/config.sh}`,
+    `docs/ONBOARDING.md`, `AGENTS.md`, `evals/static/`.
 
   **Upgrade impact:**
-  - **Overwrite (committed install):** `.claude/hooks/pr-state.sh`. Packaged, it comes with the plugin.
-  - **Merge:** `.claude/hooks/config.sh`, a comment only.
-  - **Behavior on upgrade:** one short call to `gh` or `glab` on each prompt while a pull request is
-    open.
+  - **Overwrite (committed install):** the skills, `.claude/hooks/_lib.sh`.
+  - **Additive (committed install):** `.claude/skills/open-pr/merge-watch.md`.
+  - **Merge:** `.claude/hooks/config.sh` loses `PR_STATE` and `PR_WATCH_HOURS`; a project that keeps the
+    lines isn't affected. On a committed install, `.claude/settings.json` loses the three `pr-state.sh`
+    entries: remove them with the script, or each event reports a missing file.
+  - **Removed (committed install):** `.claude/hooks/pr-state.sh`.
+  - **Behavior on upgrade:** a session resumed after its pull request merged is no longer told: say
+    "merged".
 
 - **`/adf:triage` checks what a task says before building on it.**
   - **Why:** the requirements often sit in a page the task links to, and a procedure written in a task
