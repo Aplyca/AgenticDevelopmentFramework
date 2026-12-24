@@ -32,6 +32,9 @@ with its link. At delivered, edit the existing guide from the spec's text as it 
 change the CR draft's first line to `**Usage guide (draft, CR N) — now in the usage guide.**`, with
 its link. A CR on a task of its own posts there, as step 3 does.
 
+**One part of the task** (`parts:` in the spec): each part's spec has its own guide, in a comment or a
+section of its own, brought up to date when that part is live.
+
 **No spec folder** — the fast and careful lanes: there's no draft. A guide the change needs is a
 short "how to use it" paragraph in the delivered update.
 

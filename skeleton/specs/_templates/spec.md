@@ -5,6 +5,7 @@ status: draft                 # draft → in-review → approved → implemented
 feature-type: ui | api | infra | content | mixed
 personal-data: yes | no
 tracker: ""                   # link to the business requirement (task, ticket, issue) — link it, never copy or quote it
+parts: []                     # a tracker task delivered in parts: every part in order, this one included — "008-newsletter-topics · readers pick their topics" (specs/README.md § Granularity)
 approvals: []                 # one line per sign-off at the approval gate: "YYYY-MM-DD · <role> · initial scope" / "… · CR 1" — a role (developer, tech lead), never a name
 pull-requests: []             # one line per PR: "<url> · initial delivery" / "<url> · CR 1" (a CR on the open PR adds to its line: "· initial delivery, CR 1")
 owners:

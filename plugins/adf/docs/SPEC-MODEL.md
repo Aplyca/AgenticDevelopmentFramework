@@ -199,6 +199,7 @@ status: draft                  # draft → in-review → approved → implemente
 feature-type: ui | api | infra | content | mixed
 personal-data: yes | no        # collecting email/name/IP/etc. counts as yes
 tracker: ""                    # link to the requirement — never a copy or a quote of it
+parts: []                      # a task delivered in parts: every part in order, this one included — "<folder, or to come> · <what people can do with it>"
 approvals: []                  # "YYYY-MM-DD · <role> · initial scope" / "… · CR 1" — a role, never a name
 pull-requests: []              # "<url> · initial delivery" / "<url> · CR 1"
 owners:
