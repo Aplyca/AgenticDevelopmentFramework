@@ -1770,6 +1770,14 @@ check_compatibility_pass() {
         file_contains_literal "$pass_file" 'At an upgrade:' || missing+=("the pass: says which lines an upgrade checks")
         file_contains_literal "$pass_file" "they don't decide their own class" || missing+=("the pass: a hard case decides its line, whatever the session loads")
     fi
+    # On a conflict the framework's rule wins by default, each case evaluated on its own (decision 0120).
+    file_contains_literal "$pass_file" "**The framework's rule wins by default, and each conflict is evaluated on its own**" || missing+=("the pass: the framework's rule wins a conflict, case by case (0120)")
+    for class in "**The framework's rule applies**" '**Both, narrowed**' "**The project's line stays**"; do
+        file_contains_literal "$pass_file" "| $class |" || missing+=("the pass: the conflict outcome $class (0120)")
+    done
+    file_contains_literal "$pass_file" '**A constitution principle is never edited here.**' || missing+=("the pass: a constitution principle takes its own amendment (0120)")
+    file_contains_literal "$upgrade" "**On a conflict, the framework's rule wins by default, case by case**" || missing+=("/adf:upgrade: the ground rule on conflicts (0120)")
+    file_contains_literal "$upgrade" "isn't reapplied by default" || missing+=("/adf:upgrade Bucket 2: evaluates a customization that contradicts a framework rule (0120)")
     file_contains_literal "$adopt" "<this skill's base directory>/compatibility.md" || missing+=("/adf:adopt: names the pass in Step 2, beside the facts table")
     file_contains_literal "$adopt" 'merges by the compatibility table' || missing+=("/adf:adopt: merges an existing AGENTS.md or rule by the table")
     [ "$(grep -c 'Sort it by' "$(dirname "$adopt")/ai-tools.md")" -ge 2 ] || missing+=("/adf:adopt: sorts an existing CLAUDE.md and GEMINI.md by the table (ai-tools.md, 0098)")

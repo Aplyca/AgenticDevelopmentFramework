@@ -25,6 +25,9 @@ release's tree once step 2 of *The scripted upgrade* hands over to that copy.
   row. The developer approves the module choices and each permission-rule change in the first round,
   before anything runs, and each conflict's resolution and the compatibility table before anything
   is committed. A permission change that only shows up later joins that second approval.
+- **On a conflict, the framework's rule wins by default, case by case** (decision 0120). Evaluate each
+  conflict between a project rule and a framework rule on its own; the project's stays only for a
+  reason that holds.
 - **Modules are offered, never imposed.** Recommend the ones the facts support; the developer chooses.
 - **An upgrade needs a nameable benefit.** If the user can't name one, say so and suggest
   cherry-picking the one or two changes they actually want.
@@ -62,7 +65,7 @@ manual procedure (Steps 1–6) is for what it refuses.
    leaves the conflicts marked, and writes the report to `$(git rev-parse --git-dir)/adf-upgrade/`.
 6. **The judgment is yours:**
    - **Conflicts:** propose a resolution for each, keeping the project's customizations and the new
-     release's structure (*Bucket 2* below).
+     release's structure, and the framework's rule where the two contradict (*Bucket 2* below).
    - **Clean merges:** read each one the report lists with its hunk count — a clean merge can still be
      wrong, a section added twice.
    - **Tasks to fix:** with `docker`, read the project's `Makefile` and mode files for a task C9 or
@@ -75,7 +78,8 @@ manual procedure (Steps 1–6) is for what it refuses.
    - **The compatibility pass, on every upgrade** (decision 0099): read
      `<this skill's base directory>/../adopt/compatibility.md` and run it on the merged files against
      this release's rules. A rule the release adds can collide with a project line that merged
-     cleanly.
+     cleanly. Each conflict gets its own row: the framework's rule wins unless the evaluation finds
+     a reason to keep the project's.
 7. **One approval** covers the conflict resolutions, the compatibility table, any permission
    change step 3 didn't show — each rule the report or you added or removed that changes what runs
    without a prompt — and the draft pull request. Revert a rule the developer rejects. Dropped allow
@@ -91,7 +95,8 @@ manual procedure (Steps 1–6) is for what it refuses.
      as it stands, the heading and one `- [ ] \`<command>\` — <why> (<source>)` line per item, or
      `- none`. The merged PR is what survives the upgrade branch, and `/adf:wrap-up` reads it from there
      after the merge to offer each one in its own session. Don't rename the heading or reword the lines,
-     and don't run the commands during the upgrade.
+     and don't run the commands during the upgrade. Add a line in the same form for each
+     constitution amendment the compatibility table proposes.
 
 ## What to offer
 
@@ -144,6 +149,10 @@ same pull request, which amends PDR-0001.
 
 Apply the new template, then reapply each detected customization; where the new template restructured
 a section, place the customization where it now belongs and flag it in the PR body.
+
+A customization that contradicts a framework rule isn't reapplied by default: evaluate it by
+`<this skill's base directory>/../adopt/compatibility.md` § *When a line conflicts with a framework
+rule*, and give it a row in the compatibility table.
 
 ## The project's tasks, with `docker`
 

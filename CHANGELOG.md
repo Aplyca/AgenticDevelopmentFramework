@@ -11,6 +11,21 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
 
 ## Unreleased
 
+- **On an upgrade, a framework rule wins over a project rule it conflicts with, and each case is
+  evaluated** ([decision 0120](docs/decisions/0120-the-frameworks-rule-wins-a-conflict-case-by-case.md)).
+  - **What:** the compatibility pass checks every project line for conflicts, coding and testing
+    conventions included, and so does the resolution of a marked merge conflict. Each conflict gets its
+    own row, with both rules and the reason for its outcome: the framework's rule applies (the default),
+    both hold once the project's is narrowed, or the project's stays for a reason that holds today. A
+    constitution principle isn't edited: its amendment is a follow-up. `/adf:adopt` reads the same pass,
+    so it follows the same rule.
+  - **Where:** `plugins/adf/skills/adopt/compatibility.md`, `plugins/adf/skills/upgrade/SKILL.md`,
+    `docs/{UPGRADING,SETUP}.md`, the `scripted-upgrade` eval case, and `evals/static/check-skills.sh`.
+
+  **Upgrade impact:**
+  - **None to files:** both skills run from the plugin. The next upgrade's compatibility table can list
+    project conventions that earlier upgrades kept. Nothing changes until the developer approves it.
+
 - **`/adf-connect:connect` knows Sentry.**
   - **What:** the catalog has Sentry's official remote server, for a project's errors, issues, traces,
     and logs:

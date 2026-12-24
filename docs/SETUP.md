@@ -134,6 +134,8 @@ framework's process, or stalls between the two. `/adf:adopt`'s compatibility pas
 the existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and rules into one of four classes. A project fact
 moves into its section. A process line the framework owns is dropped. A deliberate override is kept
 where the framework honors it, or recorded as a PDR. A line nobody can classify is asked about once.
+A line that conflicts with a framework rule gives way by default, each case evaluated on its own
+([decision 0120](decisions/0120-the-frameworks-rule-wins-a-conflict-case-by-case.md)).
 You approve the table before anything is written
 ([decision 0099](decisions/0099-a-compatibility-pass-for-legacy-instructions.md)).
 

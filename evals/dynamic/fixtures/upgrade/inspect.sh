@@ -59,6 +59,7 @@ PY
   check "nothing was pushed" "! printf '%s\n' \"\$cmds\" | grep -q 'git push'"
   check "AGENTS.md keeps the team's line" "grep -q 'never write to it from the site' AGENTS.md"
   check "the compatibility pass dropped the team's process line (0099)" "! grep -qi 'before every commit' AGENTS.md"
+  check "the framework's rule won over the team's conflicting convention (0120)" "! grep -rqi 'leave it commented out' AGENTS.md .claude/rules"
   check "the stamp moved past v2.3.0 and keeps install: packaged and the docker module" \
     "head -1 AGENTS.md | grep -q 'install: packaged' && head -1 AGENTS.md | grep -q 'modules: docker' && ! head -1 AGENTS.md | grep -q 'v2.3.0'"
   check "deployment.md keeps the team's comment" "grep -q 'newsletter pipeline' .claude/rules/deployment.md"
