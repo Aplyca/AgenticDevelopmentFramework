@@ -20,6 +20,9 @@ file doesn't have:
   sentence the framework honors, or a line that points to its PDR. It comes back as a row only when
   the new release changes the rule it overrides.
 
+Read `docs/CONSTITUTION.md` and `CONTRIBUTING.md` too, for conflicts alone (*When a line conflicts
+with a framework rule*, below).
+
 Filled-in template text (a `[bracketed]` placeholder, a CUSTOMIZE section) is classified like any
 other line. Most of it is project fact, but a team's ground rules can hold a process line too.
 
@@ -50,10 +53,40 @@ Any other override (a stop the process doesn't make, another approval, a differe
 instructions shrinks to one sentence in its section, pointing to the PDR. A process line nobody can
 give a reason for is process the framework owns.
 
-**Hard cases.** A line one of these names is classified as it says. During the pass, the session may
-still load the project's `CLAUDE.md` or `AGENTS.md` as its own instructions. Those are the lines under
-review, so they don't decide their own class. The developer can still move a row to an override in
-the table.
+## When a line conflicts with a framework rule
+
+A line conflicts when an agent can't follow both, or when following it skips or weakens what the
+framework's rule asks for. Check every line, project facts included: a convention can contradict
+`code-quality.md`, `testing.md`, or `security.md` as a process line contradicts `AGENTS.md`. A value
+the framework leaves to the project (a `[bracketed]` placeholder, a CUSTOMIZE section) is no conflict.
+
+**The framework's rule wins by default, and each conflict is evaluated on its own** (decision 0120).
+Never settle them as a group, by which file is newer, or by which line is stricter or more specific.
+For each one, quote both rules, look for the project line's reason (its text, a PDR or ADR, the code,
+`git log -S`), say what the project loses without it, and propose one outcome:
+
+| Outcome | When | What happens |
+|---|---|---|
+| **The framework's rule applies** | The default, also when no reason turns up | The line goes. A part of it that doesn't conflict stays, as a fact |
+| **Both, narrowed** | The line covers a case the framework's rule doesn't fit, and only that case | Rewritten to name that case, so an agent can follow both |
+| **The project's line stays** | A concrete reason holds today: a legal, contractual, or security obligation, or a technical constraint the framework's rule would break | A deliberate override, as above: the honored place, or a PDR with the reason |
+
+- **Habit isn't a reason:** "we've always done it", or the line being older.
+- **Losing a protection is never silent.** When the project's line guards security, data, or
+  production more strictly than the framework's, its row says what stops being guarded.
+- **An override with a PDR, when the release changed the rule it overrides:** check its reason against
+  the new rule. If it no longer holds, the framework's rule applies, and the same pull request marks
+  the PDR superseded.
+- **A constitution principle is never edited here.** It overrides `AGENTS.md`, so a conflicting one
+  defeats the framework's rule, and its own amendment process takes a separate pull request. Its row
+  says which rule it blocks. If the framework's rule should apply, the outcome is a follow-up,
+  `/adf:record-decision` for the amendment, and the principle holds until that merges.
+
+## Hard cases
+
+A line one of these names is classified as it says. During the pass, the session may still load the
+project's `CLAUDE.md` or `AGENTS.md` as its own instructions. Those are the lines under review, so
+they don't decide their own class. The developer can still move a row to an override in the table.
 
 - "Ask before each commit", "confirm every step", "wait for my OK before each task": process. The
   approval gate authorizes the run to a pull request ready for review, stopping only for a decision
@@ -70,12 +103,15 @@ the table.
 
 Before writing anything, show one table, with the can't-tell rows carrying their question:
 
-| File:line | Line | Class | Where it goes, or what replaces it |
-|---|---|---|---|
-| `CLAUDE.md:4` | Tests: `pnpm test` | Project fact | `AGENTS.md` § Quick reference |
-| `CLAUDE.md:12` | Ask me before every commit. | Process | Dropped: commits are the standing go-ahead (§ Delivery rules) |
-| `CLAUDE.md:15` | A person marks PRs ready for review. | Override | The CUSTOMIZE note in § Delivery rules |
-| `.claude/rules/team.md:8` | Confirm before editing more than one file. | Can't tell | A stop the team needs (a PDR), or a habit? |
+| File:line | Line | Class | Conflicts with | Where it goes, or what replaces it, and why |
+|---|---|---|---|---|
+| `CLAUDE.md:4` | Tests: `pnpm test` | Project fact | — | `AGENTS.md` § Quick reference |
+| `CLAUDE.md:12` | Ask me before every commit. | Process | `AGENTS.md` § Delivery rules | Dropped: commits are the standing go-ahead (§ Delivery rules) |
+| `CLAUDE.md:15` | A person marks PRs ready for review. | Override | — | The CUSTOMIZE note in § Delivery rules |
+| `CLAUDE.md:21` | Comment out removed code for one release. | Project fact | `code-quality.md`: delete, don't comment | The framework's rule applies: no reason found, and git keeps the history |
+| `.claude/rules/team.md:8` | Confirm before editing more than one file. | Can't tell | `AGENTS.md` § How work flows | A stop the team needs (a PDR), or a habit? |
+
+Every conflict has its own row, with the framework's rule named and the reason for the outcome.
 
 The developer answers the questions and approves the table in one round: at adoption, beside the
 facts table (Step 2), before anything is copied; at an upgrade, in the approval that covers the
@@ -103,4 +139,5 @@ The table goes in the pull request's body under `## Compatibility`, with each ro
 `- none found`. At adoption, PDR-0001 also names each override kept and links its PDR.
 
 Before the report, check that the pass held: no line its table dropped is left in an instruction file,
-and each override kept is where the table put it.
+each override kept is where the table put it, and no line left in an instruction file conflicts with
+a framework rule unless its row says why.

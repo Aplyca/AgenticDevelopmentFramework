@@ -165,6 +165,14 @@ framework rule can collide with an old project line that merged cleanly. You app
 the conflict resolutions, and the pull request's body lists it under `## Compatibility`
 ([decision 0099](decisions/0099-a-compatibility-pass-for-legacy-instructions.md)).
 
+**When a project rule and a framework rule conflict, the framework's wins by default, and each case is
+evaluated** ([decision 0120](decisions/0120-the-frameworks-rule-wins-a-conflict-case-by-case.md)). The
+table gives each conflict its own row, with both rules, the outcome, and why: the framework's rule
+applies, both hold once the project's is narrowed, or the project's stays for a reason that holds today
+(a legal, contractual, or security obligation, or a technical constraint), recorded as an override. A
+constitution principle that conflicts isn't edited: its amendment is a follow-up in its own pull
+request.
+
 A project below v2.0.0, or a release before the script, follows the procedure below.
 
 ## On each machine, after the merge
@@ -267,7 +275,9 @@ cp /path/to/AgenticDevelopmentFramework/skeleton/AGENTS.md /tmp/agents-new.md
 git merge-file --diff3 -p AGENTS.md /tmp/agents-old.md /tmp/agents-new.md > /tmp/agents-merged.md
 ```
 
-Resolve conflicts manually. The principle: keep your customizations (project identity, custom paths, team-specific notes), accept structural changes (new sections, reorganized tables, updated wording in framework boilerplate).
+Resolve conflicts manually. The principle: keep your customizations (project identity, custom paths, team-specific notes), accept structural changes (new sections, reorganized tables, updated wording in framework boilerplate). Where a customization
+contradicts a framework rule, the framework's wins unless evaluating that case shows a reason to keep
+yours (decision 0120).
 
 **Bucket 3 — leave alone**: no action.
 
@@ -323,7 +333,10 @@ Refer to docs/UPGRADING.md in that repo for the file taxonomy and procedure.
 Step 1 (now): produce the merge plan as a checklist — for each
 changed file in the framework's git log between those SHAs, classify
 it as overwrite / merge / skip, and for merge files note what my
-project has customized. Wait for my approval before executing.
+project has customized. Where a project rule conflicts with a framework
+rule, list each case on its own with both rules: the framework's wins
+unless you find a concrete reason to keep mine. Wait for my approval
+before executing.
 
 Step 2 (after approval): execute file by file. For merge files, show
 me the proposed merged content before writing.
@@ -489,7 +502,7 @@ diff /tmp/arch-old.md /path/to/AgenticDevelopmentFramework/skeleton/.claude/rule
 # architecture.md, preserving your "Custom: API client patterns" section.
 ```
 
-If the same heading was edited in both (yours and the framework's), read both and decide — usually the framework version is more current; reapply your local notes underneath.
+If the same heading was edited in both (yours and the framework's), read both and evaluate the case: where they contradict, the framework's version wins unless a concrete reason keeps yours (decision 0120). Reapply the local notes that don't contradict it underneath.
 
 ### "An agent's model changed (Sonnet → Haiku)"
 
