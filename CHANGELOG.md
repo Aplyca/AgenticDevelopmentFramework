@@ -37,6 +37,19 @@ For each entry, **Upgrade impact** classifies the change against the [three-buck
   - **Migration, by hand:** only when `docs/END-USER-DOCS.md` doesn't name the end-user doc or the
     drafts location: run `/adf:end-user-docs settings`.
 
+- **`/adf:upgrade` offers the connections a release adds.**
+  - **What:** the upgrade's report lists the services `/adf-connect:connect` knows that the project's
+    `.mcp.json` doesn't connect, and marks the ones new since the project's release. The skill offers
+    every new one, and an older one when the project shows it uses the service. Each one chosen turns
+    on `adf-connect` and becomes a follow-up, `/adf-connect:connect <service>`.
+  - **Where:** `scripts/upgrade.py` (Needs you → Connections), `plugins/adf/skills/upgrade/{SKILL,manual}.md`,
+    `modules/README.md`, `docs/UPGRADING.md`, `evals/static/{test-upgrade,check-skills}.sh`, and the
+    `scripted-upgrade` eval case.
+
+  **Upgrade impact:**
+  - **None to files:** the skill and the script come from the release. The upgrade asks one more thing in
+    its first round.
+
 - **On an upgrade, a framework rule wins over a project rule it conflicts with, and each case is
   evaluated** ([decision 0120](docs/decisions/0120-the-frameworks-rule-wins-a-conflict-case-by-case.md)).
   - **What:** the compatibility pass checks every project line for conflicts, coding and testing

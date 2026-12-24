@@ -88,6 +88,21 @@ check "machines: a pin that stays, or a local directory, only refreshes" \
     "has x 'd[\"stays\"][0] == d[\"directory\"][0] == \"claude plugin marketplace update aplyca\"'"
 check "machines: nothing when no plugin from aplyca is on" "has x 'd[\"off\"] == []'"
 
+# ─── the connections catalog ────────────────────────────────────────────────
+out=$(python3 - "$REPO_ROOT" <<'PY'
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("upgrade", sys.argv[1] + "/scripts/upgrade.py")
+u = importlib.util.module_from_spec(spec); spec.loader.exec_module(u)
+c = u.connect_catalog(open(sys.argv[1] + "/plugins/adf-connect/skills/connect/SKILL.md").read())
+servers = {"analytics": {"command": "pipx", "args": ["run", "analytics-mcp==1.0.0"]}, "errors": {"url": "https://mcp.sentry.dev/mcp/a/b"}}
+print(json.dumps({"services": list(c), "on": [s for s, m in c.items() if u.is_connected(m, servers)]}))
+PY
+)
+check "connections: reads the catalog's table, and only it" \
+    "has x '\"Supabase\" in d[\"services\"] and \"Jira, Confluence\" in d[\"services\"] and not any(\"Agent says\" in s for s in d[\"services\"])'"
+check "connections: a local server is found by its package, a remote one by its host" \
+    "has x 'sorted(d[\"on\"]) == [\"Google Analytics\", \"Sentry\"]'"
+
 # ─── a project adopted at $FROM ─────────────────────────────────────────────
 FW="$WORK/fw-$FROM"
 mkdir -p "$FW" && git -C "$REPO_ROOT" archive "$FROM" skeleton modules | tar -x -C "$FW"
@@ -210,6 +225,10 @@ check "run: the docker spec change gives a dev-env follow-up, or none when it di
     "report '$P' 'all(set(f) == {\"command\", \"why\", \"source\", \"plugin\", \"when\"} for f in r[\"follow_ups\"])'"
 check "run: Vercel and Contentful servers get /adf-connect:connect follow-ups, found by name and by host (0057)" \
     "report '$P' '{(f[\"command\"], f[\"plugin\"]) for f in r[\"follow_ups\"]} >= {(\"/adf-connect:connect vercel\", \"adf-connect\"), (\"/adf-connect:connect contentful\", \"adf-connect\")}'"
+check "run: offers the services the catalog gained since $FROM, marked new" \
+    "report '$P' '{\"Sentry\", \"Google Analytics\", \"Slack\"} <= {c[\"service\"] for c in r[\"needs_you\"][\"connections\"] if c[\"new\"]}' && grep -q '^- New in this upgrade: .*Sentry' '$WORK/run.md'"
+check "run: an older service isn't new; a connected one, or one without a server of its own, isn't offered" \
+    "report '$P' '(lambda c: c.get(\"Supabase\") is False and not {\"Vercel\", \"Contentful\", \"GitHub\", \"GitLab\", \"ClickUp\"} & set(c))({c[\"service\"]: c[\"new\"] for c in r[\"needs_you\"][\"connections\"]})'"
 check "run: .mcp.json is left as it was" "[ -z \"\$(git -C '$P' diff HEAD -- .mcp.json)\" ]"
 check "run: commits nothing (the skill commits after approval)" "[ \"\$(git -C '$P' rev-parse HEAD)\" = '$HEAD_BEFORE' ]"
 
